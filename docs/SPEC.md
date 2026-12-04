@@ -30,14 +30,18 @@ Air flows generator charge -> ship air -> suit air. Each buffer buys time for th
 | Buffer | Fills when | Drains when | At zero |
 | --- | --- | --- | --- |
 | Generator charge | Player presses the pump button | Always, slowly | Generator stalls |
-| Ship air | Generator charge is above zero | Generator is stalled | Player suffocates inside the ship |
-| Suit air | Player is inside the ship and ship air is above zero | Player is outside the ship | Player suffocates outside |
+| Ship air | Generator is running | Generator is stalled | Player starts breathing suit air inside the ship |
+| Suit air | Player is inside the ship and ship air is above zero | Player is outside the ship, or the ship has no air | Player suffocates |
+
+Suit air is the only thing that kills: the ship running out of air starts the last countdown and does not end the run on its own.
 
 Starting values (all `@export`, expect to tune them by playing):
 
 | Value | Default |
 | --- | --- |
 | Charge added per button press | 4% |
+| Generator charge at the start of a run | 60% |
+| Charge needed to restart a stalled generator | 20% |
 | Charge decay, full to empty | 90 s |
 | Ship air, full to empty with generator stalled | 60 s |
 | Ship air refill, empty to full with generator running | 30 s |
