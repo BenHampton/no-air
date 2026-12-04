@@ -1,0 +1,273 @@
+{
+  "equipment/oxygen_tank": {
+    "based_on": "6.8 litre 300 bar composite SCBA breathing cylinder (about 155 to 162 mm diameter and 550 to 650 mm long with its valve)",
+    "category": "equipment",
+    "dimensions": [
+      0.17,
+      0.16,
+      0.6
+    ],
+    "name": "oxygen_tank",
+    "notes": "",
+    "order": 1,
+    "parts": [],
+    "references": [
+      "https://survitecgroup.com/media/346490/s_compositecylinders_datasheets.pdf",
+      "https://www.draeger.com/en_uk/Products/Compressed-Air-Breathing-Cylinders",
+      "https://www.viking-life.com/products/firefighting-equipment/breathing-and-respiratory/cylinders/cylinder-68-liter-300-bar-composite-full-scott-safety/"
+    ],
+    "triangles": 348
+  },
+  "equipment/power_cell": {
+    "based_on": "spacesuit and station battery modules (the EMU Long Life lithium-ion battery and ISS battery replacement units): a sealed cell block in a handling frame with a carry handle and one connector. No published dimensions were found, so the size is set for one-handed carrying",
+    "category": "equipment",
+    "dimensions": [
+      0.31,
+      0.18,
+      0.4
+    ],
+    "name": "power_cell",
+    "notes": "`ChargeIndicator` is four emissive bars on the front.",
+    "order": 4,
+    "parts": [
+      "ChargeIndicator"
+    ],
+    "references": [
+      "https://ntrs.nasa.gov/citations/20100030503",
+      "https://ntrs.nasa.gov/api/citations/20100030503/downloads/20100030503.pdf"
+    ],
+    "triangles": 308
+  },
+  "equipment/toolbox": {
+    "based_on": "5-tray steel cantilever toolbox, 530 x 200 x 200 mm closed (two lidded top trays over two trays and a base tub, linked by pivot arms on each end)",
+    "category": "equipment",
+    "dimensions": [
+      0.55,
+      0.21,
+      0.25
+    ],
+    "name": "toolbox",
+    "notes": "",
+    "order": 2,
+    "parts": [],
+    "references": [
+      "https://lasertools.co.uk/Product/1310/Tool-Box-5-Tray-525mm-22inch",
+      "https://products.elora.de/en/Cantilever-Tool-Box-with-5-trays-800L-810L.html",
+      "https://hoffmann-group.com/p/693460-5%402F530"
+    ],
+    "triangles": 360
+  },
+  "equipment/wrench": {
+    "based_on": "12 inch (300 mm) adjustable wrench: about 300 to 311 mm long, 38 to 44 mm jaw capacity, head about 80 mm wide and 17 mm thick",
+    "category": "equipment",
+    "dimensions": [
+      0.08,
+      0.3,
+      0.02
+    ],
+    "name": "wrench",
+    "notes": "Below the usual triangle range because the item is tiny in view.",
+    "order": 3,
+    "parts": [],
+    "references": [
+      "https://www.kleintools.com/catalog/adjustable-wrenches/adjustable-wrench-extra-capacity-12-inch",
+      "https://www.dewalt.com/en-us/product/dwht80269/12-all-steel-adjustable-wrench",
+      "https://www.toolstop.co.uk/milwaukee-48227412-adjustable-wrench-12-inch-300mm-p80160/"
+    ],
+    "triangles": 116
+  },
+  "ship_interior/air_generator": {
+    "based_on": "ISS Oxygen Generation System rack (a 2.0 x 1.05 x 0.86 m standard payload rack holding an electrolysis cell stack in a pressure dome, plumbing and a power supply), laid out as a skid-mounted industrial unit with a hand pump pedestal",
+    "category": "ship_interior",
+    "dimensions": [
+      1.6,
+      1.01,
+      2.01
+    ],
+    "name": "air_generator",
+    "notes": "`Button` moves down along its local Z. `GaugeFill` has its origin at the bottom of the bar, so scaling it on Z shows charge. `StatusLight` and `AlarmLight` are emissive and can be recoloured.",
+    "order": 1,
+    "parts": [
+      "AlarmLight",
+      "Button",
+      "GaugeFill",
+      "StatusLight"
+    ],
+    "references": [
+      "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Node-3_Cupola/Oxygen_Generation_System_Rack",
+      "https://en.wikipedia.org/wiki/International_Standard_Payload_Rack",
+      "https://ntrs.nasa.gov/api/citations/20150016494/downloads/20150016494.pdf"
+    ],
+    "triangles": 918
+  },
+  "ship_interior/airlock_door": {
+    "based_on": "ISS common hatch (about 1.27 m square opening with rounded corners, a viewport and a rotating latch handle) and the Apollo lunar module hatches, stretched to the ship's 1.4 x 2.1 m doorway",
+    "category": "ship_interior",
+    "dimensions": [
+      1.4,
+      0.33,
+      2.1
+    ],
+    "name": "airlock_door",
+    "notes": "Fits the greybox doorways (1.4 x 2.1 m; the bulkhead doorway is 1.2 m wide, so scale or rebuild for that one). `Leaf` pivots about its local Z at the hinge edge; `Wheel` (child of `Leaf`) spins about its local Y; `StatusLight` is emissive.",
+    "order": 4,
+    "parts": [
+      "Leaf",
+      "Wheel",
+      "StatusLight"
+    ],
+    "references": [
+      "https://en.wikipedia.org/wiki/Common_Berthing_Mechanism",
+      "https://www.nasa.gov/wp-content/uploads/2023/12/ochmo-tb-028-vehicle-hatches.pdf",
+      "https://www.xmission.com/~jwindley/lmdoors.html"
+    ],
+    "triangles": 564
+  },
+  "ship_interior/control_console": {
+    "based_on": "Soyuz descent-module cosmonaut console (Neptun family): one front panel carrying multifunction displays above rows of keys and guarded switches, here widened into a two-seat cockpit desk",
+    "category": "ship_interior",
+    "dimensions": [
+      1.54,
+      0.77,
+      1.05
+    ],
+    "name": "control_console",
+    "notes": "The operator stands or sits on the +Y side. `Screen` is the centre display (the ship computer terminal).",
+    "order": 2,
+    "parts": [
+      "Screen"
+    ],
+    "references": [
+      "https://web.mit.edu/slava/space/essays/essay-tiapchenko4.htm",
+      "https://en.wikipedia.org/wiki/Information_display_systems",
+      "https://spectrum.ieee.org/digital-soyuz-return-could-be-rocky"
+    ],
+    "triangles": 368
+  },
+  "ship_interior/emergency_light": {
+    "based_on": "oval caged marine bulkhead light (real fittings run about 175 x 130 x 100 mm to 254 x 118 mm): cast back plate, lens dome and a wire guard",
+    "category": "ship_interior",
+    "dimensions": [
+      0.25,
+      0.1,
+      0.15
+    ],
+    "name": "emergency_light",
+    "notes": "Wall-mounted, so the origin is the centre of the mounting face (the back, on the XZ plane) and the fitting projects along +Y. The preview shows it on a stand-in wall panel. `Lens` is emissive.",
+    "order": 5,
+    "parts": [
+      "Lens"
+    ],
+    "references": [
+      "https://www.aquafax.co.uk/products/ag-oval-caged-bulkhead-light-in-brass-no-bulb-vl-112",
+      "https://uk.rs-online.com/web/p/bulkhead-lights/7055470"
+    ],
+    "triangles": 240
+  },
+  "ship_interior/pilot_seat": {
+    "based_on": "Soyuz Kazbek shock-absorbing couch (a rigid shell with raised sides and head wings holding a body-moulded liner, mounted on a damper strut), set upright as a cockpit seat",
+    "category": "ship_interior",
+    "dimensions": [
+      0.7,
+      0.78,
+      1.43
+    ],
+    "name": "pilot_seat",
+    "notes": "The occupant faces +Y.",
+    "order": 3,
+    "parts": [],
+    "references": [
+      "https://www.russianspaceweb.com/cheget.html",
+      "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/MagISStra/Facts_about_the_Soyuz",
+      "https://www.nasa.gov/history/SP-4225/nasa1/photo/nasa1-photo-39.htm"
+    ],
+    "triangles": 312
+  },
+  "ship_interior/storage_crate": {
+    "based_on": "ISS Cargo Transfer Bag sizing (a single CTB is about 0.50 x 0.42 x 0.25 m; this is roughly a double) built as a ribbed hard-shell transit case",
+    "category": "ship_interior",
+    "dimensions": [
+      0.84,
+      0.52,
+      0.43
+    ],
+    "name": "storage_crate",
+    "notes": "`Lid` pivots about its local X at the back hinge line.",
+    "order": 6,
+    "parts": [
+      "Lid"
+    ],
+    "references": [
+      "https://ntrs.nasa.gov/api/citations/20160002631/downloads/20160002631.pdf",
+      "https://spacearchitect.org/pubs/AIAA-2012-3599.pdf"
+    ],
+    "triangles": 228
+  },
+  "story/pilot_suit": {
+    "based_on": "Apollo A7L-type extravehicular suit: bubble helmet with a dark outer visor, chest control unit, and a backpack sized like the Apollo PLSS (66 x 46 x 25 cm) with the oxygen purge unit on top, posed sitting as the story's static suit on the ridge",
+    "category": "story",
+    "dimensions": [
+      0.84,
+      1.68,
+      0.99
+    ],
+    "name": "pilot_suit",
+    "notes": "Faces +Y; the backpack is meant to rest against a rock. `ChestDisplay` is emissive (the suit clock).",
+    "order": 1,
+    "parts": [
+      "ChestDisplay"
+    ],
+    "references": [
+      "https://en.wikipedia.org/wiki/Primary_life_support_system",
+      "https://www.nasa.gov/wp-content/uploads/static/history/alsj/alsj-flightplss.pdf",
+      "https://www.nasa.gov/wp-content/uploads/static/history/alsj/plss.html"
+    ],
+    "triangles": 538
+  },
+  "surface/antenna_dish": {
+    "based_on": "Apollo erectable S-band antenna (a 3 m parabolic dish on a tripod, set up beside the lunar module) and the lunar module's steerable S-band dish, at about half the erectable's size",
+    "category": "surface",
+    "dimensions": [
+      1.5,
+      1.32,
+      2.47
+    ],
+    "name": "antenna_dish",
+    "notes": "`Dish` (reflector, feed and struts) has its origin at the gimbal on top of the mast and is exported aimed 40 degrees above the horizon along +Y; rotate it to steer. `StatusLight` is emissive.",
+    "order": 2,
+    "parts": [
+      "Dish",
+      "StatusLight"
+    ],
+    "references": [
+      "https://nasa.gov/wp-content/uploads/static/history/alsj/WOTM/WOTM-Erectable-S-Band.html",
+      "https://airandspace.si.edu/collection-objects/antenna-assembly-s-band-lunar-module-2/nasm_A19711598018",
+      "https://spectrum.ieee.org/apollo-communications"
+    ],
+    "triangles": 532
+  },
+  "surface/escape_pod": {
+    "based_on": "Soyuz descent module (a 2.2 m diameter, 2.1 m tall 'headlight' capsule: shallow heat shield, bell-shaped hull narrowing to a top hatch, small portholes), stood on landing legs over a launch engine",
+    "category": "surface",
+    "dimensions": [
+      2.4,
+      2.25,
+      3.15
+    ],
+    "name": "escape_pod",
+    "notes": "`Hatch` pivots about its local Z-ish hinge edge (the hull leans 10 degrees there). `PowerSocket` is where the power cell is installed; `SocketLight` and `Beacon` are emissive.",
+    "order": 1,
+    "parts": [
+      "Beacon",
+      "Hatch",
+      "PowerSocket",
+      "SocketLight"
+    ],
+    "references": [
+      "https://russianspaceweb.com/soyuz_sa.html",
+      "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/The_Russian_Soyuz_spacecraft",
+      "https://en.wikipedia.org/wiki/Reentry_capsule"
+    ],
+    "triangles": 920
+  }
+}
