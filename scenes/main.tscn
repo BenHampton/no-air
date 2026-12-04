@@ -1,12 +1,20 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/ship/ship.tscn" id="2_ship"]
 [ext_resource type="Script" path="res://scripts/world/terrain.gd" id="3_terrain"]
+[ext_resource type="Script" path="res://scripts/world/rocks.gd" id="4_rocks"]
+[ext_resource type="Shader" path="res://assets/shaders/space_sky.gdshader" id="5_sky"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("5_sky")
+
+[sub_resource type="Sky" id="Sky_space"]
+sky_material = SubResource("ShaderMaterial_sky")
 
 [sub_resource type="Environment" id="Environment_space"]
-background_mode = 1
-background_color = Color(0, 0, 0, 1)
+background_mode = 2
+sky = SubResource("Sky_space")
 ambient_light_source = 2
 ambient_light_color = Color(0.35, 0.4, 0.5, 1)
 ambient_light_energy = 0.25
@@ -16,19 +24,29 @@ tonemap_mode = 2
 albedo_color = Color(0.45, 0.45, 0.47, 1)
 roughness = 1.0
 
+[sub_resource type="StandardMaterial3D" id="Material_rock"]
+albedo_color = Color(0.33, 0.33, 0.35, 1)
+roughness = 1.0
+
 [node name="Main" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_space")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.766, -0.272, 0.583, 0, 0.906, 0.423, -0.643, -0.324, 0.694, 0, 20, 0)
-light_energy = 1.6
+transform = Transform3D(0.766, -0.2198, 0.604, 0, 0.9397, 0.342, -0.6428, -0.262, 0.7198, 0, 20, 0)
+light_energy = 2.0
 shadow_enabled = true
+shadow_blur = 0.5
+directional_shadow_max_distance = 160.0
 
 [node name="Terrain" type="StaticBody3D" parent="."]
 script = ExtResource("3_terrain")
 material = SubResource("Material_regolith")
+
+[node name="Rocks" type="StaticBody3D" parent="Terrain"]
+script = ExtResource("4_rocks")
+material = SubResource("Material_rock")
 
 [node name="Ship" parent="." instance=ExtResource("2_ship")]
 
