@@ -4,6 +4,7 @@ Short first-person, low-poly survival game with a horror element, targeting Stea
 
 - Design and scope: `docs/SPEC.md` (source of truth; update it when a design decision changes)
 - Story: `docs/STORY.md`
+- Code style: `docs/CODE_STYLE.md`
 
 ## Stack
 
@@ -13,38 +14,51 @@ Short first-person, low-poly survival game with a horror element, targeting Stea
 
 ## Commands
 
-Requires the `godot` binary on PATH (`brew install --cask godot`).
+Requires `godot` and `blender` on PATH (`brew install --cask godot blender`).
 
 ```sh
 godot --path .                      # run the game
 godot --path . --editor             # open the editor
-godot --path . --headless --quit    # import + parse check, prints script errors
+blender --background --python tools/blender/build_all.py   # rebuild every model and preview
 ```
 
-After changing scripts or scenes, run the headless check and fix anything it reports.
+After changing scripts, scenes or shaders, run the three verification commands in `docs/CODE_STYLE.md` ("Verification") and fix anything they report.
 
 ## Layout
 
 ```
 project.godot        engine config, input map, physics settings
 scenes/              .tscn files; main.tscn is the entry scene
-  player/  ship/
+  creatures/  player/  ship/  ui/
 scripts/             .gd files, mirroring scenes/
-  player/  ship/  world/
-assets/              models, textures, audio (none yet)
-docs/                SPEC.md, STORY.md
+  creatures/  player/  ship/  ui/  world/
+assets/
+  models/            .glb exports, by category (the only asset folder Godot imports models from)
+  source/            .blend sources, by category
+  previews/          screenshots of every model, by category; README.md is the index
+  audio/  shaders/
+tools/               generator scripts, not imported by Godot
+  blender/           one Python script per model, plus common.py and build_all.py
+  audio/             sound synthesis scripts
+docs/                SPEC.md, STORY.md, CODE_STYLE.md
 ```
 
 ## Conventions
 
-- GDScript style guide: tabs, `snake_case` files/functions/variables, `PascalCase` node and class names, static typing everywhere (`var x: float`, `:=`, typed returns)
-- One script per scene root or per self-contained behaviour. Scripts live in `scripts/`, not next to scenes
-- Tunable values are `@export` variables on the node that uses them, not constants buried in code. The numbers in `docs/SPEC.md` are the defaults
-- Input goes through named actions in the input map (`move_forward`, `move_back`, `move_left`, `move_right`, `jump`, `sprint`, `interact`). No hard-coded keycodes
-- Nodes talk upward with signals and downward with direct calls. No autoload singletons until two unrelated systems need the same state
+Code style is defined in `docs/CODE_STYLE.md`. Read it before writing or reviewing code, scenes, shaders or tool scripts; it is the source of truth and this list is only a reminder of the rules that matter most.
+
+- Static typing everywhere. An untyped declaration is a parse error (`untyped_declaration` is set to Error in `project.godot`)
+- Scripts live in `scripts/<area>/`, mirroring `scenes/<area>/`. Each script follows the layout order in the style guide
+- Tunable values are `@export` variables with the defaults from `docs/SPEC.md`; fixed values are constants; no magic numbers
+- Input goes through named actions in the input map, never keycodes
+- Signals go up the tree, direct calls go down, and siblings are wired by their common parent. No autoloads, groups or string-based calls
+- Node names and paths are an API: search the scripts before renaming or moving a node in a `.tscn`
+- After every change, run the three verification commands in the style guide and fix anything they report
+
+Project facts:
+
 - World scale is 1 unit = 1 metre. The player is 1.8 m tall with eyes at 1.6 m
 - Level geometry is greyboxed with CSG nodes (`use_collision = true`) until real low-poly models replace it
-- Scenes are hand-editable text: keep node names stable, since scripts reference them by path
 - Art direction: low-poly, flat shaded, no textures beyond flat colours unless the spec says otherwise
 
 ## Assets
