@@ -59,6 +59,7 @@ Starting values (all `@export`, expect to tune them by playing):
 ### Player
 
 - Walk, sprint, jump, look. Low gravity (1.62 m/s^2): jumps are slow and long.
+- Flashlight on F.
 - `interact` (E) on whatever is under the crosshair within about 2 m.
 - Carries one item at a time (a repair part).
 - No combat, no inventory screen.
@@ -80,6 +81,7 @@ Starting values (all `@export`, expect to tune them by playing):
 ### Repairs and winning
 
 - Three to five repair tasks, each "bring part X to system Y and interact". Final list comes from `docs/STORY.md`.
+- Some repairs can only be done at night, each for a reason the player can see (the story gives the reasons). Night repairs come later and are harder: the cold allows only short dashes from the ship, in the dark, with the creature about. Trying one by day tells the player to come back after dark.
 - Completing the last repair triggers the ending (launch or rescue).
 - Death restarts from the last completed repair.
 
@@ -87,7 +89,8 @@ Starting values (all `@export`, expect to tune them by playing):
 
 The moon turns fast: a full cycle takes a few minutes. Day is for long surface trips; night is cold and is when the horror happens.
 
-- The sun moves across the sky and sets. At night the surface is lit only by stars and the planet, and the player's helmet lamp.
+- The sun moves across the sky and sets. At night the surface is lit only by stars and the planet, which is close to black.
+- The player carries a flashlight, toggled with F. Without it, night outside shows little more than the horizon and large shapes, and the ship interior is dark at night or when generator charge is low. Gauges and the generator button glow, so they stay readable. No battery in the base game.
 - The clock is visible in the world (light through the cockpit window, a clock or indicator in the ship), so the player can plan a trip before sunset.
 
 | Value | Default |
