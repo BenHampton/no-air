@@ -1,76 +1,114 @@
 # No Air: Story Outline
 
-Working title: "No Air" (alternative: "Last Breath"). This is a high-level outline to build on, not a script.
+Working title: "No Air" (alternative: "Last Breath"). This is a high-level outline to build on, not a script. Mechanics and numbers live in `docs/SPEC.md`; where the two disagree, the spec wins.
 
 ## Logline
 
-After a crash on an airless moon, a lone astronaut must keep a broken air generator alive by hand while making short, timed trips to repair a way off the surface. The lower the air gets, the less they can trust what they see and hear, including the voice on the radio that sounds like their missing crewmate.
+After a crash on an airless moon, a lone astronaut must keep a broken air generator alive by hand while repairing a way off the surface. The short days are for fetching parts. The nights are black, too cold to survive outside for more than a few seconds, and the only time the last repairs can be done. At night something walks around the wreck and knocks on the hull, and the lower the air gets, the less the astronaut can trust that it is real.
 
 ## Setting and player character
 
-- **Place:** the wreck of a small two-person survey ship, the *Kestrel*, lying broken on the floor of a crater on an unnamed moon. Grey dust, black sky, hard shadows. The playable space is the wreck (generator room, cockpit, crew cabin, cargo bay, airlock) and a small patch of surface around it (debris field, the torn-off antenna mast, the escape pod thrown clear in the crash, a ridge on the crater rim).
-- **Player:** the ship's flight engineer. No name, no face, no voice beyond breathing. They know how to fix things, which is why the repairs are plausible. Everything else is left to the player.
-- **The other crew member:** the pilot. Never seen alive. Their suit is missing from the rack when the player wakes up, and the airlock log shows one exit and no return.
+- **Place:** the wreck of a small two-person survey ship, the *Kestrel*, on a crater floor on an unnamed moon. The playable space is the wreck and a small patch of surface: the debris field, the torn-off antenna mast (a few seconds from the airlock), the escape pod thrown clear in the crash, and a ridge on the crater rim.
+- **Day and night:** the moon turns fast. About four minutes of hard sunlight, then about three minutes of night. At night the suit loses its warmth outside in about 40 seconds, and it is truly dark: without the flashlight the player sees stars, the horizon line and little else. Unlit parts of the wreck are the same.
+- **Player:** the ship's flight engineer. No name, no face, no voice beyond breathing. They carry a flashlight and can fix things.
+- **The pilot:** never seen alive. Their suit is missing from the rack, and the airlock log shows one exit, at night, and no return.
+
+## The repairs
+
+Five, in order. The ship computer gives the reason for each night one in a line.
+
+| # | Repair | When | Why then |
+| --- | --- | --- | --- |
+| 1 | Antenna cable, from the debris field | Day | Nearest part, first trip outside |
+| 2 | Dish panel, from further out | Day | Needs a fuller charge |
+| 3 | Signal amplifier, from the foot of the ridge | Day | Furthest trip, at the limit of suit air |
+| 4 | Align the dish at the mast | Night | The relay is only above the horizon at night. Several short dashes: turn the dish, go back in to warm up and read the signal, go again |
+| 5 | Power cell into the escape pod | Night | The pod lies in open sun and its cell bay is heat-locked until the hull is cold. The pickup pass is also at night. One way, with no warm ship to return to |
 
 ## Three-act outline
 
-### Act 1: Breathe (about 10 minutes)
+The rhythm of every cycle: **by day** go out for parts, **at dusk** get back in, **at night** pump, install, read logs and listen.
 
-1. **Wake up.** Alarms, dark cabin, thin air. The player finds the generator and learns to pump it. First full charge, first moment of quiet.
-2. **First trips inside.** Short runs from the generator to the cockpit and cabin teach the loop: pump, go, come back before the charge is gone. The ship computer lists what is broken: antenna, power to the escape pod, the generator itself (not repairable).
-3. **The missing pilot.** Empty suit rack, airlock log, a half-finished note. Goal set: get the radio working.
-4. **First low-air moment.** A scripted trip that runs slightly long. The player hears knocking on the hull on the way back. It stops once the air is restored.
+### Act 1: Breathe (about 10 minutes, first day and night)
 
-### Act 2: Reach (about 20 to 30 minutes)
+1. **Wake up (mid-morning).** Alarms, thin air, dead lights. The player finds the flashlight, then the generator, and learns to pump. In the thin air they hear knocking on the hull; it stops as the air comes back. Lesson: low air makes noises.
+2. **First trips inside.** Runs to the cockpit and cabin teach the loop. The rooms away from the generator are dark and are searched by flashlight. The computer lists what is broken: antenna, pod power, the generator (not repairable).
+3. **The missing pilot.** Empty suit rack, airlock log, a half-finished note. Goal: get the radio working.
+4. **Repair 1 (day).** First trip outside, for the cable. The shadows are long on the way back.
+5. **First night.** The sun sets while the player installs the cable. The computer warns the suit is not rated for night. Then, with the air full, something hits the hull once, on a wall the player can point to. Lesson: it is not only the air.
 
-5. **First surface trip.** Suit on, small air tank, a second timer on top of the generator's. The player collects the first antenna part from the debris field.
-6. **Repairs in stages.** Three or four parts, each further out than the last, each needing a longer absence. Between trips: pump, read logs, install the part.
-7. **The voice.** With the radio partly working, a weak transmission comes through on the suit channel. It sounds like the pilot. It asks the player to come outside. It is clearest when the air is lowest.
-8. **Things that do not add up.** Footprints by the airlock that were not there before. Log entries on the ship computer written in the player's own name during low-air periods, which the player does not remember writing.
-9. **The discovery.** On the furthest trip, the player finds the pilot's suit sitting against a rock on the ridge, facing the ship, tank at zero. The suit's clock shows the air ran out hours before the first radio call.
+### Act 2: Reach (about 20 to 30 minutes, three or four cycles)
 
-### Act 3: Leave (about 10 to 15 minutes)
+6. **Repairs 2 and 3 (days).** Each further out, each a longer absence.
+7. **The nights between.** While the player pumps: a scrape that travels the length of a wall, weight on the roof, each night closer to the generator room. From the cockpit window the flashlight shows only its own reflection; with it off, a tall still shape stands on the ridge against the stars. In the morning there are drag marks in the dust that are not boot prints.
+8. **The voice.** With the radio partly working, a weak transmission comes through on the suit channel, only after dark. It sounds like the pilot and asks the player to come outside. It is clearest when the air is lowest.
+9. **Things that do not add up.** Log entries in the player's own name, written at low air, that they do not remember writing. One describes the shape.
+10. **The discovery (day, on repair 3).** In full sunlight the player finds the pilot's suit sitting against a rock on the ridge, facing the ship, tank at zero. It is where the shape stands at night, but it is sitting and is the size of a person. Its clock shows the air ran out hours before the first radio call.
+11. **Repair 4 (night).** The first time the player opens the airlock in the dark. Three or four dashes to the mast, each inside the cold limit. The beam shows a few metres of dust and the mast; everything else is black. On one dash the shape is at the edge of the light by the debris field. When the beam swings to it, there is only a rock.
 
-10. **Contact.** The antenna is finished. A real, dry, text-only reply arrives from a relay in orbit: a pickup is possible, but only from orbit. The player must launch in the escape pod.
-11. **The catch.** The pod has no power. The only working power cell on the ship is the one in the air generator. Pulling it stops the generator for good.
-12. **One last full charge.** The player pumps the generator to full one final time, knowing it will not be pumped again.
-13. **The last run.** Pull the cell, cross the surface to the pod, install the cell, launch. No return trip is possible. The hallucinations are at their worst here, and the voice asks the player not to leave.
+### Act 3: Leave (about 10 to 15 minutes, last day and night)
+
+12. **Contact.** A dry, text-only reply from the relay: pickup is possible, from orbit, on the next night's pass. The player must launch in the pod.
+13. **The catch (day).** The pod has no power. The only working cell is the one in the generator. Pulling it stops the air and the heat for good. The player walks the route to the pod in daylight and finds the cell bay locked by heat.
+14. **One last full charge (dusk).** The player pumps to full one final time. The banging starts before the sun is fully down and comes from every wall.
+15. **Repair 5, the last run (night).** Pull the cell; the ship goes dark. Cross to the pod by flashlight, install the cell, launch. Air and warmth both run down. The shape stands just outside the beam, to one side of the route, and the voice asks the player not to leave.
+
+## The night creature
+
+One thing, never named in the game. Internally: "the shape".
+
+- **Silhouette:** upright, two legs, two arms, roughly a person but wrong. About one and a half times the player's height, narrow, arms hanging past the knees, head set low between the shoulders with no neck. No face, no lamp, no suit, no markings. One dark matte colour, so it reads as a black cut-out against starlit dust or the sky. No fine detail is needed: it is never closer than about 30 metres and the beam never lands on it.
+- **Behaviour:** always standing still, facing the ship or the player. Never seen moving. Seen where the light falls off or against the stars with the light off; aim the beam at it, get close, or look away and back, and it is gone. A different place each time, and only after sunset.
+- **What it does to the ship:** heavy single blows, long scrapes along a wall, weight on the roof, late on the outer airlock handle being tried. By morning: shallow dents and drag marks. It never gets in and never touches the player.
+- **Never explained:** what it is, where it comes from, why only at night, what it wants, whether it is connected to the pilot, and whether it is there at all.
+
+**How it relates to the pilot and the voice.** The pilot's suit is real: a fixed object found by day, at high air, that never moves. The figure on the ridge at night is the shape, not the suit; at that distance it passes for a person until the daytime discovery shows the sizes do not match. The voice is left unclear: the pilot, the shape using the pilot's voice, or the player's own low-air mind. It speaks only at night and asks for the one thing that would kill the player.
 
 ## The horror element
 
-The core idea is the developer's: **low air makes the player an unreliable witness.** There is no enemy and no AI. A single "air level" value, already needed for the core mechanic, drives everything.
+Three inputs drive everything: **time of day**, **air level** and **the flashlight**. There is no enemy and no AI.
 
-- **High air:** the world is quiet and literal. What the player sees is true.
-- **Falling air:** audio first. Knocking, breathing that is not in sync with the player's own, footsteps on the hull, the radio voice. Then visuals: tunnel vision, shadows that move at the edge of view, a suited figure standing still on the ridge that is gone when looked at again, doors that are closed when they were left open.
-- **Restored air:** most of it stops. Some of it leaves traces that stay (footprints, the log entries, a moved object). This is what keeps it ambiguous: the player can explain almost everything as hypoxia, but not quite all of it.
+- **Day, high air:** quiet and literal. What the player sees is true. The pilot's suit belongs here.
+- **Night:** the shape. Positional bangs and scrapes at random intervals while the player is inside; noises and distant glimpses outside. These happen at any air level, including full.
+- **The dark:** the beam is narrow and short. The player chooses where to point it, and so chooses what they cannot see. Light on means a small safe circle and blindness beyond it; light off means the stars, the horizon and whatever is standing on it.
+- **Low air, day or night:** hypoxia. Tunnel vision, distorted sound, breathing out of sync with the player's own, and copies of the night events: knocking in daylight, something in the beam that is not there a moment later. The voice gets clearer.
+- **Traces:** dents, drag marks and the unremembered log entries stay after the sun is up and the air is back. Some point to the shape and some to the player.
 
-Escalation comes from the structure, not from scripting more scares: each repair needs a longer trip, so each act pushes the player deeper into low air, where the effects are stronger. The player chooses how much risk to take, and the game punishes greed with fear before it punishes it with death.
+The ambiguity is the overlap: the night sounds happen at full air, so hypoxia cannot explain all of it, but hypoxia makes the same sounds by day, so the night ones cannot be fully trusted either.
 
-A rule that makes it fair: **nothing seen at low air can hurt the player.** Only running out of air kills. The danger of the hallucinations is that they waste time and pull the player away from the generator.
+Escalation comes from the structure. Day trips get longer, pushing the player into low air. Night events get more frequent and closer: far wall, near wall, roof, airlock; ridge, rocks, debris field, edge of the beam. Then the repairs themselves move into the night.
 
-Build cost: audio cues, screen effects, a static suit mesh shown and hidden at a few fixed points, and decals or text swapped by trigger.
+A rule that makes it fair: **nothing the player sees or hears can hurt them.** Only air and cold kill. The shape costs time: hesitating at the airlock, stopping the pump to listen, standing in the cold looking.
+
+Build cost: one static creature mesh shown and hidden at fixed points by distance, line of sight and beam direction; positional audio emitters on the hull; decals swapped at dawn; the static pilot suit; a spotlight on the camera; screen effects; text swapped by trigger. A story-progress counter sets how often and how close.
 
 ## Endings
 
-- **Launch (main ending).** The player reaches the pod, installs the cell and launches. Black screen, then relay text confirming pickup. One last line of doubt is left open: the relay's crew count for the pod reads two.
-- **Stay (optional second ending).** On the last run, the figure is standing on the ridge and the voice is calling. If the player walks to it instead of to the pod, the air runs out beside the pilot's suit. The final shot is two suits against the rock, facing the ship. Cheap to build, since it reuses the death sequence and one static scene.
-- **Failure.** If the air runs out at any other time, vision narrows, the sounds peak, and the screen fades. The player restarts at the generator from the last completed repair. No game-over lore; dying is just the mechanic.
+- **Launch (main ending).** The player installs the cell and launches. Black screen, then relay text confirming pickup. One doubt is left open: the relay's crew count for the pod reads two.
+- **Stay (optional second ending).** On the last run the shape is on the ridge and the voice is calling. If the player walks to it instead of the pod, the cold or the air runs out beside the pilot's suit; the shape is not there when they arrive. Final shot at sunrise: two suits against the rock, facing the ship. Reuses the death sequence and one static scene.
+- **Failure.** If the air runs out or the player freezes at any other time, vision narrows or frosts over, the sounds peak, and the screen fades. Restart at the generator from the last completed repair. No game-over lore.
 
 ## How the story is delivered
 
-- **Ship computer terminals:** damage report, airlock log, crew logs, and the player's own unremembered entries. Text only.
-- **Radio:** the voice (audio, heavily distorted, so it is cheap to record) and the relay (text on screen).
-- **Environment:** the empty suit rack, the unfinished note, footprints, the pilot's suit on the ridge, small objects that change position.
-- **The generator itself:** its sound and gauge are the story's heartbeat. The player always knows how the ship is doing by ear.
-- **No cutscenes, no faces, no animated characters.**
+- **The cycle:** sunlight through the cockpit window and lengthening shadows tell the player how long they have. Sunset is the recurring deadline.
+- **The flashlight:** what the beam catches (the note, the suit rack, drag marks, a dent) and what stays outside it.
+- **Ship computer terminals:** damage report, airlock log, crew logs, the reason each night repair must wait for dark, and the player's own unremembered entries. Text only.
+- **Radio:** the voice (audio, night only, heavily distorted, so cheap to record) and the relay (text).
+- **Sound at night:** positional bangs and scrapes. Inside, the player knows where the shape is by ear only.
+- **Environment:** the empty suit rack, the pilot's suit on the ridge, dents and drag marks in the morning, the shape at a distance.
+- **The generator:** its sound and gauge are the story's heartbeat. At night it is also the only heat and most of the light.
+- **No cutscenes, no faces, no animated characters.** The shape is a static mesh.
 
 ## Open questions for the developer
 
-1. Is the voice ever confirmed as real or false, or is it left fully open? This outline leaves it open.
-2. Is the "Stay" ending worth the extra work, or is one ending enough for a 30 to 60 minute game?
-3. Checkpoints: restart from the last repair, or from the very beginning (shorter game, higher tension)?
-4. How many repair trips fit the target length? Three to four is assumed here.
-5. Should the pilot have recorded audio logs (more atmosphere, needs voice work) or text only?
-6. Should hallucinations be fixed scripted moments, random from a pool, or a mix? A mix gives replay value at low cost.
-7. Does the player's suit air refill at the generator, or from separate tanks that are a limited resource?
-8. Title: "No Air" or "Last Breath"? Check Steam for existing games with either name.
+1. Is the voice ever confirmed as real or false, and is it connected to the shape? This outline leaves both open.
+2. Is the "Stay" ending worth the extra work for a 30 to 60 minute game?
+3. Repair split: two day and three night repairs would lean harder on the night idea, or a sixth repair could pad the length. Three day and two night is assumed.
+4. Night pacing: on nights with no repair, three minutes of pumping and logs may drag. Let the player shorten a night, or give every night a small indoor task?
+5. Repair 5 is one-way at night, so warmth (40 seconds), not suit air, is the limit. Is the pod close enough, or should the cell extend warmth, or the run start at dusk?
+6. Does the flashlight have a battery or flicker at low air, or is it always reliable? Always reliable is assumed, to avoid a fifth meter.
+7. Does the shape ever come closer than about 30 metres for one scripted moment (for example at the airlock window)? That needs a more detailed model.
+8. Is the shape silent outside and only heard through the hull, or does it have a sound of its own?
+9. Night events: the spec says random intervals; a few fixed ones (first bang, repair 4, the last run) are assumed on top.
+10. Pilot logs: recorded audio (needs voice work) or text only?
+11. Title: "No Air" or "Last Breath"? Check Steam for clashes.
