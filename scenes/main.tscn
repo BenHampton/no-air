@@ -7,6 +7,18 @@
 [ext_resource type="Shader" path="res://assets/shaders/space_sky.gdshader" id="5_sky"]
 [ext_resource type="Script" path="res://scripts/game.gd" id="6_game"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="7_hud"]
+[ext_resource type="Script" path="res://scripts/world/day_night.gd" id="8_day_night"]
+[ext_resource type="Script" path="res://scripts/world/night_events.gd" id="9_night_events"]
+[ext_resource type="Script" path="res://scripts/creatures/creature_glimpses.gd" id="10_creature_glimpses"]
+[ext_resource type="PackedScene" path="res://scenes/creatures/creature.tscn" id="11_creature"]
+[ext_resource type="AudioStream" path="res://assets/audio/night/hull_bang_1.wav" id="12_hull_bang_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/night/hull_bang_2.wav" id="13_hull_bang_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/night/hull_scrape_1.wav" id="14_hull_scrape_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/night/hull_scrape_2.wav" id="15_hull_scrape_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/night/surface_call_1.wav" id="16_surface_call_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/night/surface_call_2.wav" id="17_surface_call_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/night/surface_thud_1.wav" id="18_surface_thud_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/night/surface_skitter_1.wav" id="19_surface_skitter_1"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("5_sky")
@@ -33,10 +45,13 @@ roughness = 1.0
 [node name="Main" type="Node3D"]
 script = ExtResource("6_game")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="DayNight" type="Node3D" parent="."]
+script = ExtResource("8_day_night")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="DayNight"]
 environment = SubResource("Environment_space")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
+[node name="Sun" type="DirectionalLight3D" parent="DayNight"]
 transform = Transform3D(0.766, -0.2198, 0.604, 0, 0.9397, 0.342, -0.6428, -0.262, 0.7198, 0, 20, 0)
 light_energy = 2.0
 shadow_enabled = true
@@ -55,5 +70,18 @@ material = SubResource("Material_rock")
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.1, 0)
+
+[node name="NightEvents" type="Node3D" parent="."]
+script = ExtResource("9_night_events")
+hull_sounds = Array[AudioStream]([ExtResource("12_hull_bang_1"), ExtResource("13_hull_bang_2"), ExtResource("14_hull_scrape_1"), ExtResource("15_hull_scrape_2")])
+surface_sounds = Array[AudioStream]([ExtResource("16_surface_call_1"), ExtResource("17_surface_call_2"), ExtResource("18_surface_thud_1"), ExtResource("19_surface_skitter_1")])
+
+[node name="Voice" type="AudioStreamPlayer3D" parent="NightEvents"]
+
+[node name="CreatureGlimpses" type="Node3D" parent="."]
+script = ExtResource("10_creature_glimpses")
+
+[node name="Creature" parent="CreatureGlimpses" instance=ExtResource("11_creature")]
+visible = false
 
 [node name="Hud" parent="." instance=ExtResource("7_hud")]

@@ -2,9 +2,14 @@ class_name Hud
 extends CanvasLayer
 
 const LOW_AIR: float = 0.25
+const LOW_WARMTH: float = 0.25
+const FROST_AMOUNT: StringName = &"amount"
 
 @onready var _prompt: Label = $Prompt
 @onready var _suit_air: ProgressBar = $SuitAir
+@onready var _suit_warmth: ProgressBar = $SuitWarmth
+@onready var _frost: ColorRect = $Frost
+@onready var _frost_material: ShaderMaterial = _frost.material
 @onready var _fade: ColorRect = $Fade
 @onready var _message: Label = $Fade/Message
 
@@ -16,6 +21,13 @@ func set_prompt(text: String) -> void:
 func set_suit_air(value: float) -> void:
 	_suit_air.value = value
 	_suit_air.modulate = Color.RED if value < LOW_AIR else Color.WHITE
+
+
+## Also frosts the screen edges over as warmth falls.
+func set_suit_warmth(value: float) -> void:
+	_suit_warmth.value = value
+	_suit_warmth.modulate = Color.RED if value < LOW_WARMTH else Color.WHITE
+	_frost_material.set_shader_parameter(FROST_AMOUNT, 1.0 - value)
 
 
 ## Fades to black with a message. Await it to continue once the fade is done.

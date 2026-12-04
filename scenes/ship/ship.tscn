@@ -13,6 +13,11 @@ albedo_color = Color(0.3, 0.7, 1, 1)
 emission_enabled = true
 emission = Color(0.3, 0.7, 1, 1)
 
+[sub_resource type="StandardMaterial3D" id="Material_clock_gauge"]
+albedo_color = Color(1, 0.8, 0.3, 1)
+emission_enabled = true
+emission = Color(1, 0.8, 0.3, 1)
+
 [sub_resource type="BoxMesh" id="BoxMesh_charge_gauge"]
 size = Vector3(1.2, 0.12, 0.02)
 
@@ -128,14 +133,29 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.6, 2.05, 2.68)
 pixel_size = 0.003
 text = "SHIP AIR"
 
+[node name="ClockGaugePivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.9, 2.68)
+
+[node name="Gauge" type="MeshInstance3D" parent="ClockGaugePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+material_override = SubResource("Material_clock_gauge")
+mesh = SubResource("BoxMesh_air_gauge")
+
+[node name="ClockLabel" type="Label3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.6, 2.05, 2.68)
+pixel_size = 0.003
+text = "DAYLIGHT"
+
 [node name="MainBayLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.6, 0)
 light_color = Color(1, 0.45, 0.35, 1)
 light_energy = 1.5
+shadow_enabled = true
 omni_range = 8.0
 
 [node name="CockpitLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.6, 0)
 light_color = Color(0.5, 0.7, 1, 1)
 light_energy = 0.8
+shadow_enabled = true
 omni_range = 5.0

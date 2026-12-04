@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/player_camera.gd" id="2_camera"]
 [ext_resource type="Script" path="res://scripts/player/interactor.gd" id="3_interactor"]
+[ext_resource type="Script" path="res://scripts/player/flashlight.gd" id="4_flashlight"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -28,3 +29,14 @@ far = 1000.0
 [node name="Interactor" type="RayCast3D" parent="Head/Camera"]
 target_position = Vector3(0, 0, -2.2)
 script = ExtResource("3_interactor")
+
+[node name="Flashlight" type="SpotLight3D" parent="Head/Camera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.1, 0)
+visible = false
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 10.0
+shadow_enabled = true
+spot_range = 60.0
+spot_angle = 20.0
+spot_angle_attenuation = 1.5
+script = ExtResource("4_flashlight")

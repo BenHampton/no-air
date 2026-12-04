@@ -1,3 +1,4 @@
+class_name Terrain
 extends StaticBody3D
 ## Generates a flat-shaded low-poly moon surface with matching collision:
 ## rolling regolith, a few craters, hills that rise toward the edge to hide the

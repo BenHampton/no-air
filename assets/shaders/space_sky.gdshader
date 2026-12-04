@@ -58,7 +58,9 @@ void sky() {
 
 	if (LIGHT0_ENABLED) {
 		float sun_angle = acos(clamp(dot(EYEDIR, LIGHT0_DIRECTION), -1.0, 1.0));
-		if (sun_angle < radians(sun_radius_degrees)) {
+		// Nothing is drawn below the horizon, so the sun cannot show under the
+		// edge of the terrain while it is down for the night.
+		if (sun_angle < radians(sun_radius_degrees) && EYEDIR.y > 0.0) {
 			color = vec3(sun_brightness);
 		}
 	}

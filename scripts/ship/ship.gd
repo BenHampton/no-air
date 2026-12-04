@@ -1,11 +1,18 @@
 class_name Ship
 extends Node3D
 ## Owns the ship's air supply: it refills while the generator runs and drains
-## while it is stalled. Interior lights follow the generator's charge.
+## while it is stalled. Interior lights follow the generator's charge, and a
+## wall gauge shows how much of the day or night is left.
 
 ## The pressurised interior in the ship's local space. Matches Hull/Interior.
 const INTERIOR := AABB(Vector3(-5.7, 0.05, -2.7), Vector3(11.4, 2.95, 5.4))
+## The outside of the hull in the ship's local space. Matches Hull/Outer.
+const HULL := AABB(Vector3(-6.0, -0.2, -3.0), Vector3(12.0, 3.5, 6.0))
 const MIN_LIGHT: float = 0.1
+const DAY_CLOCK_TEXT: String = "DAYLIGHT"
+const NIGHT_CLOCK_TEXT: String = "NIGHT"
+const DAY_CLOCK_COLOR := Color(1.0, 0.8, 0.3)
+const NIGHT_CLOCK_COLOR := Color(0.45, 0.4, 1.0)
 
 ## Seconds for a full ship to empty with the generator stalled.
 @export var drain_time: float = 60.0
@@ -16,6 +23,10 @@ var air: float = 1.0
 
 @onready var generator: Generator = $Generator
 @onready var _air_gauge: Node3D = $AirGaugePivot
+@onready var _clock_gauge: Node3D = $ClockGaugePivot
+@onready var _clock_gauge_mesh: MeshInstance3D = $ClockGaugePivot/Gauge
+@onready var _clock_material: StandardMaterial3D = _clock_gauge_mesh.material_override
+@onready var _clock_label: Label3D = $ClockLabel
 @onready var _lights: Array[OmniLight3D] = [$MainBayLight, $CockpitLight]
 @onready var _light_energies: Array[float] = [$MainBayLight.light_energy, $CockpitLight.light_energy]
 
@@ -34,3 +45,31 @@ func _process(delta: float) -> void:
 ## Whether a world-space point is inside the pressurised interior.
 func contains(point: Vector3) -> bool:
 	return INTERIOR.has_point(to_local(point))
+
+
+## A random world-space point on the outside of the hull: one of the four
+## walls or the roof.
+func random_hull_point() -> Vector3:
+	var point := HULL.position + HULL.size * Vector3(randf(), randf(), randf())
+	match randi_range(0, 4):
+		0:
+			point.x = HULL.position.x
+		1:
+			point.x = HULL.end.x
+		2:
+			point.z = HULL.position.z
+		3:
+			point.z = HULL.end.z
+		4:
+			point.y = HULL.end.y
+	return to_global(point)
+
+
+## Shows the time of day on the wall clock. remaining is how much of the
+## current day or night is left, from 1 down to 0.
+func set_clock(night: bool, remaining: float) -> void:
+	var color := NIGHT_CLOCK_COLOR if night else DAY_CLOCK_COLOR
+	_clock_gauge.scale.y = maxf(remaining, 0.001)
+	_clock_material.albedo_color = color
+	_clock_material.emission = color
+	_clock_label.text = NIGHT_CLOCK_TEXT if night else DAY_CLOCK_TEXT
