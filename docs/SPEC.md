@@ -83,15 +83,47 @@ Starting values (all `@export`, expect to tune them by playing):
 - Completing the last repair triggers the ending (launch or rescue).
 - Death restarts from the last completed repair.
 
+### Day and night
+
+The moon turns fast: a full cycle takes a few minutes. Day is for long surface trips; night is cold and is when the horror happens.
+
+- The sun moves across the sky and sets. At night the surface is lit only by stars and the planet, and the player's helmet lamp.
+- The clock is visible in the world (light through the cockpit window, a clock or indicator in the ship), so the player can plan a trip before sunset.
+
+| Value | Default |
+| --- | --- |
+| Day length | 240 s |
+| Night length | 180 s |
+| Dusk / dawn transition | 20 s each, inside the lengths above |
+| Time of day at the start of a run | Mid-morning |
+
+### Cold (suit warmth)
+
+A fourth buffer next to the three air buffers. It limits night trips more tightly than suit air does.
+
+| Buffer | Fills when | Drains when | At zero |
+| --- | --- | --- | --- |
+| Suit warmth | Player is inside the ship with the generator running, or outside in daylight | Player is outside at night; slowly inside the ship at night while the generator is stalled | Player freezes to death |
+
+| Value | Default |
+| --- | --- |
+| Warmth, full to empty outside at night | 40 s |
+| Warmth, full to empty inside a ship with a stalled generator at night | 120 s |
+| Warmth refill | 15 s |
+
+Freezing uses the same death and restart as running out of air, with its own message. The HUD shows warmth next to suit air, and the screen frosts at the edges as it falls.
+
 ### Horror element
 
-- No enemy AI in the base game.
-- Low air causes hypoxia: vision narrows, sound distorts, and the player starts seeing and hearing things that may not be there. The lower the air, the less the world can be trusted.
-- Scripted events on the surface as the story escalates. Details in `docs/STORY.md`.
+- Night is when it happens. Something is out there after dark: it bangs on the hull, scrapes along it, and makes noises out on the surface, at random intervals. The sounds are positional, so the player can tell which wall or which direction.
+- The creature is glimpsed, never met: a shape at a distance at night, on a ridge or beside a rock, gone when the player gets close or looks away and back. It does not chase or attack in the base game, so there is still no enemy AI. Cold and air are what kill.
+- Night events get more frequent and closer as the story goes on.
+- Low air causes hypoxia: vision narrows, sound distorts, and the player starts seeing and hearing things that may not be there. This keeps it uncertain whether the creature is real.
+- Details and escalation in `docs/STORY.md`.
 
 ### HUD
 
-Minimal: suit air gauge, crosshair dot, interaction prompt. Generator charge and ship air are read from the ship itself.
+Minimal: suit air gauge, suit warmth gauge, crosshair dot, interaction prompt. Generator charge and ship air are read from the ship itself.
 
 ## Milestones
 
@@ -101,7 +133,7 @@ Minimal: suit air gauge, crosshair dot, interaction prompt. Generator charge and
 | 1 | Air loop | Interaction raycast, generator pumping, three air buffers, death and restart, HUD |
 | 2 | Repairs | Carryable parts, repair points, win condition |
 | 3 | Surface | Points of interest, airlock, final terrain layout |
-| 4 | Horror | Hypoxia effects, scripted events |
+| 4 | Night and horror | Day/night cycle, cold, night sounds and creature glimpses, hypoxia effects |
 | 5 | Story | Logs, radio, ending |
 | 6 | Polish | Low-poly models replace greybox, audio, menus, settings, save |
 | 7 | Steam | GodotSteam, achievements, store page, builds |
