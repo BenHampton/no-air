@@ -2,7 +2,7 @@ extends Node3D
 ## Runs the survival loop for the player. Suit air refills while breathing
 ## ship air and drains everywhere else; suit warmth drains in the cold of the
 ## night and refills in a powered ship or in daylight. Running out of either
-## restarts the scene. Also tells the ship, the HUD and the night systems what
+## restarts the scene. The flashlight recharges in a powered ship. Also tells the ship, the HUD and the night systems what
 ## the time of day and the player's whereabouts are.
 
 const SUFFOCATED_MESSAGE: String = "You ran out of air"
@@ -61,6 +61,8 @@ func _process(delta: float) -> void:
 
 	_hud.set_suit_air(suit_air)
 	_hud.set_suit_warmth(suit_warmth)
+	_player.flashlight.charging = inside and _ship.generator.running
+	_hud.set_flashlight_battery(_player.flashlight.battery)
 	_ship.set_clock(night, _day_night.get_phase_remaining())
 	_night_events.set_conditions(night, inside)
 	_creature_glimpses.set_conditions(night, not inside, _player.flashlight.visible)

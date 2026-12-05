@@ -1,6 +1,6 @@
 class_name Player
 extends CharacterBody3D
-## First-person movement. Exposes the flashlight so Main can read whether it is on.
+## First-person movement. Exposes the flashlight so Main can read its state and charge it.
 
 @export var walk_speed: float = 3.5
 @export var sprint_speed: float = 5.5
@@ -10,7 +10,7 @@ extends CharacterBody3D
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
-@onready var flashlight: SpotLight3D = $Head/Camera/Flashlight
+@onready var flashlight: Flashlight = $Head/Camera/Flashlight
 
 
 func _physics_process(delta: float) -> void:

@@ -90,7 +90,8 @@ Starting values (all `@export`, expect to tune them by playing):
 The moon turns fast: a full cycle takes a few minutes. Day is for long surface trips; night is cold and is when the horror happens.
 
 - The sun moves across the sky and sets. At night the surface is lit only by stars and the planet, which is close to black.
-- The player carries a flashlight, toggled with F. Without it, night outside shows little more than the horizon and large shapes, and the ship interior is dark at night or when generator charge is low. Gauges and the generator button glow, so they stay readable. No battery in the base game.
+- The player carries a flashlight, toggled with F. Without it, night outside shows little more than the horizon and large shapes, and the ship interior is dark at night or when generator charge is low. Gauges and the generator button glow, so they stay readable.
+- The flashlight runs on a battery: 120 s of light from full. It recharges in 20 s inside the ship while the generator runs, whether the light is on or off. Below 20% the beam dims and flickers; at zero it goes out and will not switch on until it has some charge.
 - The clock is visible in the world (light through the cockpit window, a clock or indicator in the ship), so the player can plan a trip before sunset.
 
 | Value | Default |
@@ -126,7 +127,7 @@ Freezing uses the same death and restart as running out of air, with its own mes
 
 ### HUD
 
-Minimal: suit air gauge, suit warmth gauge, crosshair dot, interaction prompt. Generator charge and ship air are read from the ship itself.
+Minimal: suit air gauge, suit warmth gauge, flashlight battery gauge, crosshair dot, interaction prompt. Generator charge and ship air are read from the ship itself.
 
 ## Milestones
 
