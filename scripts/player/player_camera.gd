@@ -1,4 +1,7 @@
 extends Node3D
+## The player's head: turns the view with the mouse while it is captured and
+## bobs the camera while walking. The pause menu decides when the mouse is
+## captured.
 
 const PITCH_LIMIT: float = deg_to_rad(89.0)
 const BOB_MIN_SPEED: float = 0.2
@@ -19,21 +22,8 @@ var _bob_phase: float = 0.0
 @onready var _camera_rest: Vector3 = _camera.position
 
 
-func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-
 func _unhandled_input(event: InputEvent) -> void:
-	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-
-	if event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and not captured:
-		var click := event as InputEventMouseButton
-		if click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and captured:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		# screen_relative is not scaled by the window stretch mode, so the
 		# sensitivity feels the same at every resolution.
 		var motion := (event as InputEventMouseMotion).screen_relative

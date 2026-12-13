@@ -29,6 +29,7 @@ var air: float = 1.0
 ## The cell that runs the generator, in its socket until the player pulls it.
 @onready var power_cell: Carryable = $Generator/PowerCell
 @onready var signal_readout: SignalReadout = $SignalReadout
+@onready var terminal: Terminal = $Terminal
 @onready var _air_gauge: Node3D = $AirGaugePivot
 @onready var _clock_gauge: Node3D = $ClockGaugePivot
 @onready var _clock_gauge_mesh: MeshInstance3D = $ClockGaugePivot/Gauge
@@ -56,6 +57,7 @@ func _process(delta: float) -> void:
 
 func set_conditions(conditions: GameConditions) -> void:
 	signal_readout.set_active(conditions.repairs_completed == ALIGNMENT_REPAIR)
+	terminal.set_conditions(conditions)
 
 
 ## Whether a world-space point is inside the pressurised interior.

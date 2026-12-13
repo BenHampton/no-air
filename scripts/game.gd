@@ -87,6 +87,8 @@ var _conditions := GameConditions.new()
 @onready var _terrain: Terrain = $Terrain
 @onready var _night_events: NightEvents = $NightEvents
 @onready var _creature_glimpses: CreatureGlimpses = $CreatureGlimpses
+@onready var _hypoxia_effects: HypoxiaEffects = $HypoxiaEffects
+@onready var _radio: Radio = $Radio
 
 
 func _ready() -> void:
@@ -143,6 +145,9 @@ func _wire() -> void:
 	_ship.signal_readout.read_requested.connect(_surface.read_signal)
 	_ship.power_cell.pick_up_requested.connect(_on_item_pick_up_requested)
 	_ship.power_cell.refused.connect(_hud.show_message)
+	_ship.terminal.text_opened.connect(_hud.show_text)
+	_ship.terminal.text_closed.connect(_hud.hide_text)
+	_radio.subtitle_changed.connect(_hud.set_subtitle)
 
 
 ## Refills the shared conditions and tells every system that follows the state
@@ -173,8 +178,11 @@ func _push_conditions(inside: bool, night: bool) -> void:
 	_ship.set_conditions(_conditions)
 	_ship.power_cell.lock_message = _get_cell_lock_message(night)
 	_surface.set_conditions(_conditions)
-	_night_events.set_conditions(night, inside)
-	_creature_glimpses.set_conditions(night, not inside, _conditions.flashlight_on)
+	_night_events.set_conditions(_conditions)
+	_creature_glimpses.set_conditions(_conditions)
+	_hypoxia_effects.set_conditions(_conditions)
+	_radio.set_conditions(_conditions)
+	_player.suit_audio.set_conditions(_conditions)
 
 
 func _on_player_carried_changed(item: Carryable) -> void:
@@ -291,8 +299,4 @@ func _escape() -> void:
 	for line in ENDING_LINES:
 		await _hud.show_fade_text(line, ENDING_LINE_TIME)
 
-	# The menu arrives in a later milestone; until then the run starts over.
-	if ResourceLoader.exists(ScenePaths.MAIN_MENU):
-		get_tree().change_scene_to_file(ScenePaths.MAIN_MENU)
-	else:
-		get_tree().reload_current_scene()
+	get_tree().change_scene_to_file(ScenePaths.MAIN_MENU)

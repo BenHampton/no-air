@@ -43,7 +43,7 @@ var _night: bool = false
 var _player_inside: bool = false
 var _countdown: float = 0.0
 
-@onready var _voice: AudioStreamPlayer3D = $Voice
+@onready var _emitter: AudioStreamPlayer3D = $Emitter
 
 
 func _process(delta: float) -> void:
@@ -68,9 +68,9 @@ func setup(hull_point: Callable, height_at: Callable) -> void:
 	_height_at = height_at
 
 
-func set_conditions(night: bool, player_inside: bool) -> void:
-	_night = night
-	_player_inside = player_inside
+func set_conditions(conditions: GameConditions) -> void:
+	_night = conditions.night
+	_player_inside = conditions.inside
 
 
 func _next_wait() -> float:
@@ -81,10 +81,10 @@ func _play_event() -> void:
 	var at: Vector3
 	if _player_inside:
 		at = _hull_point.call()
-		_voice.stream = hull_sounds.pick_random()
-		_voice.volume_db = hull_volume_db
-		_voice.unit_size = hull_unit_size
-		_voice.max_distance = hull_max_distance
+		_emitter.stream = hull_sounds.pick_random()
+		_emitter.volume_db = hull_volume_db
+		_emitter.unit_size = hull_unit_size
+		_emitter.max_distance = hull_max_distance
 	else:
 		var listener := get_viewport().get_camera_3d().global_position
 		var angle := randf_range(0.0, TAU)
@@ -93,11 +93,11 @@ func _play_event() -> void:
 		at = listener + Vector3(cos(angle), 0.0, sin(angle)) * distance
 		var ground: float = _height_at.call(at.x, at.z)
 		at.y = ground + SOURCE_HEIGHT
-		_voice.stream = surface_sounds.pick_random()
-		_voice.volume_db = surface_volume_db
-		_voice.unit_size = surface_unit_size
-		_voice.max_distance = surface_max_distance
+		_emitter.stream = surface_sounds.pick_random()
+		_emitter.volume_db = surface_volume_db
+		_emitter.unit_size = surface_unit_size
+		_emitter.max_distance = surface_max_distance
 
-	_voice.global_position = at
-	_voice.play()
+	_emitter.global_position = at
+	_emitter.play()
 	event_played.emit(_player_inside, at)

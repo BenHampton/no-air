@@ -20,6 +20,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/night/surface_thud_1.wav" id="18_surface_thud_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/night/surface_skitter_1.wav" id="19_surface_skitter_1"]
 [ext_resource type="PackedScene" path="res://scenes/world/surface.tscn" id="20_surface"]
+[ext_resource type="Script" path="res://scripts/world/hypoxia_effects.gd" id="21_hypoxia_effects"]
+[ext_resource type="Script" path="res://scripts/world/radio.gd" id="22_radio"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="23_pause_menu"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("5_sky")
@@ -79,7 +82,7 @@ script = ExtResource("9_night_events")
 hull_sounds = Array[AudioStream]([ExtResource("12_hull_bang_1"), ExtResource("13_hull_bang_2"), ExtResource("14_hull_scrape_1"), ExtResource("15_hull_scrape_2")])
 surface_sounds = Array[AudioStream]([ExtResource("16_surface_call_1"), ExtResource("17_surface_call_2"), ExtResource("18_surface_thud_1"), ExtResource("19_surface_skitter_1")])
 
-[node name="Voice" type="AudioStreamPlayer3D" parent="NightEvents"]
+[node name="Emitter" type="AudioStreamPlayer3D" parent="NightEvents"]
 bus = &"World"
 
 [node name="CreatureGlimpses" type="Node3D" parent="."]
@@ -88,4 +91,12 @@ script = ExtResource("10_creature_glimpses")
 [node name="Creature" parent="CreatureGlimpses" instance=ExtResource("11_creature")]
 visible = false
 
+[node name="HypoxiaEffects" type="Node" parent="."]
+script = ExtResource("21_hypoxia_effects")
+
+[node name="Radio" type="Node" parent="."]
+script = ExtResource("22_radio")
+
 [node name="Hud" parent="." instance=ExtResource("7_hud")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("23_pause_menu")]

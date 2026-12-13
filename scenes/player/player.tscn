@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/player/player_camera.gd" id="2_camera"]
 [ext_resource type="Script" path="res://scripts/player/interactor.gd" id="3_interactor"]
 [ext_resource type="Script" path="res://scripts/player/flashlight.gd" id="4_flashlight"]
+[ext_resource type="Script" path="res://scripts/player/vitals_audio.gd" id="5_vitals_audio"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -44,3 +45,6 @@ script = ExtResource("4_flashlight")
 
 [node name="HoldPoint" type="Node3D" parent="Head/Camera"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -0.35, -0.6)
+
+[node name="SuitAudio" type="Node" parent="."]
+script = ExtResource("5_vitals_audio")

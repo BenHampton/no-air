@@ -1,8 +1,9 @@
 class_name Player
 extends CharacterBody3D
 ## First-person movement and the one item carried in the hand. Exposes the
-## flashlight so Main can read its state and charge it, and the interactor so
-## Main can wire it to the HUD.
+## flashlight so Main can read its state and charge it, the interactor so
+## Main can wire it to the HUD, and the suit audio so Main can tell it the
+## state of the run.
 
 signal carried_changed(item: Carryable)
 
@@ -27,6 +28,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 @onready var interactor: Interactor = $Head/Camera/Interactor
 @onready var flashlight: Flashlight = $Head/Camera/Flashlight
+@onready var suit_audio: VitalsAudio = $SuitAudio
 @onready var _head: Node3D = $Head
 @onready var _hold_point: Node3D = $Head/Camera/HoldPoint
 

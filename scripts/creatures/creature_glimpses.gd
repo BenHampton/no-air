@@ -81,10 +81,10 @@ func setup(height_at: Callable) -> void:
 	_height_at = height_at
 
 
-func set_conditions(night: bool, player_outside: bool, flashlight_on: bool) -> void:
-	_night = night
-	_player_outside = player_outside
-	_flashlight_on = flashlight_on
+func set_conditions(conditions: GameConditions) -> void:
+	_night = conditions.night
+	_player_outside = not conditions.inside
+	_flashlight_on = conditions.flashlight_on
 
 
 func _update_shown(camera: Camera3D, delta: float) -> void:
