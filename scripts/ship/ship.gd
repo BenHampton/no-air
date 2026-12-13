@@ -1,12 +1,16 @@
 class_name Ship
 extends Node3D
 ## Owns the ship's air supply: it refills while the generator runs and drains
-## while it is stalled. Interior lights follow the generator's charge and go
-## out when its power cell is pulled, a wall gauge shows how much of the day
-## or night is left, and the cockpit readout shows the relay signal.
+## while it is stalled. The airlock chamber shares that air only while it is
+## pressurised. Interior lights follow the generator's charge and go out when
+## its power cell is pulled, a wall gauge shows how much of the day or night
+## is left, and the cockpit readout shows the relay signal.
 
 ## The pressurised interior in the ship's local space. Matches Hull/Interior.
 const INTERIOR := AABB(Vector3(-5.7, 0.05, -2.7), Vector3(11.4, 2.95, 5.4))
+## The airlock chamber and its walls in the ship's local space. Matches
+## Hull/AirlockWallWest, AirlockWallEast and AirlockWallInner.
+const AIRLOCK_CHAMBER := AABB(Vector3(2.1, 0.05, 0.9), Vector3(1.8, 2.95, 1.8))
 ## The outside of the hull in the ship's local space. Matches Hull/Outer.
 const HULL := AABB(Vector3(-6.0, -0.2, -3.0), Vector3(12.0, 3.5, 6.0))
 const MIN_LIGHT: float = 0.1
@@ -25,21 +29,30 @@ const ALIGNMENT_REPAIR: int = 3
 
 var air: float = 1.0
 
+## The energy each of _lights has in the scene, at full charge.
+var _light_energies: Array[float] = []
+
 @onready var generator: Generator = $Generator
 ## The cell that runs the generator, in its socket until the player pulls it.
 @onready var power_cell: Carryable = $Generator/PowerCell
 @onready var signal_readout: SignalReadout = $SignalReadout
 @onready var terminal: Terminal = $Terminal
+@onready var airlock: Airlock = $Airlock
 @onready var _air_gauge: Node3D = $AirGaugePivot
 @onready var _clock_gauge: Node3D = $ClockGaugePivot
 @onready var _clock_gauge_mesh: MeshInstance3D = $ClockGaugePivot/Gauge
 @onready var _clock_material: StandardMaterial3D = _clock_gauge_mesh.material_override
 @onready var _clock_label: Label3D = $ClockLabel
-@onready var _lights: Array[OmniLight3D] = [$MainBayLight, $CockpitLight]
-@onready var _light_energies: Array[float] = [$MainBayLight.light_energy, $CockpitLight.light_energy]
+@onready var _lights: Array[OmniLight3D] = [
+	$MainBayLight,
+	$CockpitLight,
+	$Airlock/ChamberLight,
+]
 
 
 func _ready() -> void:
+	for light in _lights:
+		_light_energies.append(light.light_energy)
 	power_cell.picked_up.connect(_on_power_cell_picked_up)
 
 
@@ -58,11 +71,16 @@ func _process(delta: float) -> void:
 func set_conditions(conditions: GameConditions) -> void:
 	signal_readout.set_active(conditions.repairs_completed == ALIGNMENT_REPAIR)
 	terminal.set_conditions(conditions)
+	airlock.set_player_position(airlock.to_local(conditions.player_position))
 
 
-## Whether a world-space point is inside the pressurised interior.
+## Whether a world-space point is inside the pressurised interior. The airlock
+## chamber is part of it only while the airlock is pressurised.
 func contains(point: Vector3) -> bool:
-	return INTERIOR.has_point(to_local(point))
+	var local := to_local(point)
+	if not INTERIOR.has_point(local):
+		return false
+	return airlock.pressurised or not AIRLOCK_CHAMBER.has_point(local)
 
 
 ## A random world-space point on the outside of the hull: one of the four

@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ship/airlock_door.gd" id="1_airlock_door"]
+[ext_resource type="PackedScene" path="res://assets/models/ship_interior/airlock_door.glb" id="2_airlock_door"]
+[ext_resource type="AudioStream" path="res://assets/audio/ship/door_clunk.wav" id="3_door_clunk"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jamb"]
+size = Vector3(0.2, 2.1, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_header"]
+size = Vector3(1, 0.15, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_blocker"]
+size = Vector3(1, 1.95, 0.3)
+
+[node name="AirlockDoor" type="Node3D"]
+script = ExtResource("1_airlock_door")
+
+[node name="Model" parent="." instance=ExtResource("2_airlock_door")]
+
+[node name="Frame" type="StaticBody3D" parent="."]
+
+[node name="JambLeft" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 1.05, 0)
+shape = SubResource("BoxShape3D_jamb")
+
+[node name="JambRight" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.05, 0)
+shape = SubResource("BoxShape3D_jamb")
+
+[node name="Header" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.025, 0)
+shape = SubResource("BoxShape3D_header")
+
+[node name="Blocker" type="StaticBody3D" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="Blocker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.975, 0)
+shape = SubResource("BoxShape3D_blocker")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+stream = ExtResource("3_door_clunk")
+bus = &"World"
