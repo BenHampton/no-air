@@ -1,6 +1,7 @@
 class_name Player
 extends CharacterBody3D
-## First-person movement. Exposes the flashlight so Main can read its state and charge it.
+## First-person movement. Exposes the flashlight so Main can read its state
+## and charge it, and the interactor so Main can wire it to the HUD.
 
 @export var walk_speed: float = 3.5
 @export var sprint_speed: float = 5.5
@@ -10,7 +11,9 @@ extends CharacterBody3D
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
+@onready var interactor: Interactor = $Head/Camera/Interactor
 @onready var flashlight: Flashlight = $Head/Camera/Flashlight
+@onready var _head: Node3D = $Head
 
 
 func _physics_process(delta: float) -> void:
@@ -30,3 +33,14 @@ func _physics_process(delta: float) -> void:
 	velocity.z = horizontal.y
 
 	move_and_slide()
+
+
+## Turns movement, looking around, interacting and switching the flashlight
+## on or off together. A player without controls stays where they are.
+func set_controls_enabled(enabled: bool) -> void:
+	set_physics_process(enabled)
+	_head.set_process_unhandled_input(enabled)
+	interactor.set_interaction_enabled(enabled)
+	flashlight.set_process_unhandled_input(enabled)
+	if not enabled:
+		velocity = Vector3.ZERO
