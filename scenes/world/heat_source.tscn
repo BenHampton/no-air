@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/heat_source.gd" id="1_heat_source"]
+
+[sub_resource type="StandardMaterial3D" id="Material_debris"]
+albedo_color = Color(0.16, 0.14, 0.13, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Material_glow"]
+albedo_color = Color(1, 0.4, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.35, 0.05, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_slab"]
+size = Vector3(1.4, 0.5, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fragment"]
+size = Vector3(0.6, 0.35, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_core"]
+size = Vector3(0.5, 0.3, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_collision"]
+size = Vector3(1.6, 0.7, 1.2)
+
+[node name="HeatSource" type="Node3D"]
+script = ExtResource("1_heat_source")
+
+[node name="Debris" type="StaticBody3D" parent="."]
+
+[node name="Slab" type="MeshInstance3D" parent="Debris"]
+transform = Transform3D(0.966, -0.259, 0, 0.259, 0.966, 0, 0, 0, 1, 0, 0.25, 0)
+material_override = SubResource("Material_debris")
+mesh = SubResource("BoxMesh_slab")
+
+[node name="Fragment" type="MeshInstance3D" parent="Debris"]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -0.5, 0.17, 0.35)
+material_override = SubResource("Material_debris")
+mesh = SubResource("BoxMesh_fragment")
+
+[node name="Core" type="MeshInstance3D" parent="Debris"]
+transform = Transform3D(0.966, -0.259, 0, 0.259, 0.966, 0, 0, 0, 1, 0.15, 0.55, 0)
+material_override = SubResource("Material_glow")
+mesh = SubResource("BoxMesh_core")
+
+[node name="Collision" type="CollisionShape3D" parent="Debris"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+shape = SubResource("BoxShape3D_collision")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+light_color = Color(1, 0.5, 0.15, 1)
+light_energy = 2.0
+omni_range = 6.0

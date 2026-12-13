@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/carryable.gd" id="1_carryable"]
+
+[sub_resource type="StandardMaterial3D" id="Material_amplifier"]
+albedo_color = Color(0.2, 0.35, 0.3, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_amplifier"]
+size = Vector3(0.3, 0.2, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_collision"]
+size = Vector3(0.4, 0.3, 0.3)
+
+[node name="Amplifier" type="StaticBody3D"]
+script = ExtResource("1_carryable")
+item_id = &"amplifier"
+display_name = "signal amplifier"
+hold_offset = Vector3(0, -0.1, 0)
+
+[node name="Case" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+material_override = SubResource("Material_amplifier")
+mesh = SubResource("BoxMesh_amplifier")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("BoxShape3D_collision")

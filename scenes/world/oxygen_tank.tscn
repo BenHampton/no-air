@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/carryable.gd" id="1_carryable"]
+[ext_resource type="PackedScene" path="res://assets/models/equipment/oxygen_tank.glb" id="2_oxygen_tank"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_collision"]
+size = Vector3(0.35, 0.6, 0.35)
+
+[node name="OxygenTank" type="StaticBody3D"]
+script = ExtResource("1_carryable")
+item_id = &"oxygen_tank"
+display_name = "oxygen tank"
+use_text = "Breathe"
+hold_offset = Vector3(0, -0.3, 0)
+
+[node name="Model" parent="." instance=ExtResource("2_oxygen_tank")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("BoxShape3D_collision")

@@ -40,3 +40,6 @@ spot_range = 60.0
 spot_angle = 20.0
 spot_angle_attenuation = 1.5
 script = ExtResource("4_flashlight")
+
+[node name="HoldPoint" type="Node3D" parent="Head/Camera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -0.35, -0.6)

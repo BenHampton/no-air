@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/repair_point.gd" id="1_repair_point"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_collision"]
+size = Vector3(0.6, 0.6, 0.6)
+
+[node name="RepairPoint" type="StaticBody3D"]
+script = ExtResource("1_repair_point")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_collision")
+
+[node name="Installed" type="Node3D" parent="."]

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/carryable.gd" id="1_carryable"]
+[ext_resource type="PackedScene" path="res://assets/models/equipment/power_cell.glb" id="2_power_cell"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_collision"]
+size = Vector3(0.4, 0.4, 0.3)
+
+[node name="PowerCell" type="StaticBody3D"]
+script = ExtResource("1_carryable")
+item_id = &"power_cell"
+display_name = "power cell"
+hold_offset = Vector3(0, -0.2, 0)
+
+[node name="Model" parent="." instance=ExtResource("2_power_cell")]
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("BoxShape3D_collision")

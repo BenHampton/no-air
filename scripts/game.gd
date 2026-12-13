@@ -8,6 +8,7 @@ extends Node3D
 const REPAIR_COUNT: int = 5
 const SUFFOCATED_MESSAGE: String = "You ran out of air"
 const FROZEN_MESSAGE: String = "You froze to death"
+const HANDS_FULL_MESSAGE: String = "Your hands are full"
 
 @export_group("Suit")
 ## Seconds for a full suit to empty.
@@ -93,6 +94,7 @@ func _process(delta: float) -> void:
 ## Every signal connection and one-off setup call between the scenes in Main.
 func _wire() -> void:
 	_player.interactor.target_changed.connect(_hud.set_prompt)
+	_player.carried_changed.connect(_on_player_carried_changed)
 	_night_events.setup(_ship.random_hull_point, _terrain.get_height)
 	_creature_glimpses.setup(_terrain.get_height)
 	_surface.setup(_terrain.get_height)
@@ -111,6 +113,7 @@ func _push_conditions(inside: bool, night: bool) -> void:
 	_conditions.hypoxia = hypoxia
 	_conditions.stress = stress
 	_conditions.repairs_completed = repairs_completed
+	_conditions.carried_id = _player.carried.item_id if _player.carried else &""
 	_conditions.flashlight_on = _player.flashlight.visible
 	_conditions.generator_running = _ship.generator.running
 	_conditions.generator_charge = _ship.generator.charge
@@ -125,6 +128,19 @@ func _push_conditions(inside: bool, night: bool) -> void:
 	_surface.set_conditions(_conditions)
 	_night_events.set_conditions(night, inside)
 	_creature_glimpses.set_conditions(night, not inside, _conditions.flashlight_on)
+
+
+func _on_player_carried_changed(item: Carryable) -> void:
+	if item:
+		_hud.set_carried(item.display_name, item.use_text)
+	else:
+		_hud.set_carried("", "")
+
+
+## For the pick_up_requested signal of every Carryable in the game.
+func _on_item_pick_up_requested(item: Carryable) -> void:
+	if not _player.pick_up(item):
+		_hud.show_message(HANDS_FULL_MESSAGE)
 
 
 ## Coroutine: fades out with the cause of death, then restarts the scene.
