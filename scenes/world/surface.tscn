@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/dish_panel.tscn" id="8_dish_panel"]
 [ext_resource type="PackedScene" path="res://scenes/world/amplifier.tscn" id="9_amplifier"]
 [ext_resource type="PackedScene" path="res://scenes/world/heat_source.tscn" id="10_heat_source"]
+[ext_resource type="PackedScene" path="res://assets/models/story/pilot_suit.glb" id="11_pilot_suit"]
 
 [sub_resource type="StandardMaterial3D" id="Material_wreckage"]
 albedo_color = Color(0.22, 0.23, 0.25, 1)
@@ -93,6 +94,19 @@ size = Vector3(1.4, 0.6, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wreckage"]
 size = Vector3(1.4, 0.8, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_suit_rock"]
+albedo_color = Color(0.33, 0.33, 0.35, 1)
+roughness = 1.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pilot_suit"]
+size = Vector3(0.85, 1, 1.68)
+
+[sub_resource type="BoxMesh" id="BoxMesh_suit_rock"]
+size = Vector3(1.8, 1.5, 1.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_suit_rock"]
+size = Vector3(1.8, 1.4, 1.1)
 
 [node name="Surface" type="Node3D"]
 script = ExtResource("1_surface")
@@ -278,6 +292,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 31)
 
 [node name="FieldHeat" parent="." instance=ExtResource("10_heat_source")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 22)
+
+[node name="PilotSuit" type="StaticBody3D" parent="."]
+transform = Transform3D(0.2095, 0, -0.9778, 0, 1, 0, 0.9778, 0, 0.2095, -84, 0, 18)
+
+[node name="Model" parent="PilotSuit" instance=ExtResource("11_pilot_suit")]
+
+[node name="Collision" type="CollisionShape3D" parent="PilotSuit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.02)
+shape = SubResource("BoxShape3D_pilot_suit")
+
+[node name="SuitRock" type="StaticBody3D" parent="."]
+transform = Transform3D(0.2095, 0, -0.9778, 0, 1, 0, 0.9778, 0, 0.2095, -85.3, 0, 18.28)
+
+[node name="Rock" type="MeshInstance3D" parent="SuitRock"]
+transform = Transform3D(0.985, 0.174, 0, -0.174, 0.985, 0, 0, 0, 1, 0, 0.6, 0)
+material_override = SubResource("Material_suit_rock")
+mesh = SubResource("BoxMesh_suit_rock")
+
+[node name="Collision" type="CollisionShape3D" parent="SuitRock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("BoxShape3D_suit_rock")
 
 [editable path="AntennaMast/CableRepair"]
 [editable path="AntennaMast/PanelRepair"]

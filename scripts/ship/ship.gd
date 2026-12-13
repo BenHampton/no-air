@@ -2,9 +2,10 @@ class_name Ship
 extends Node3D
 ## Owns the ship's air supply: it refills while the generator runs and drains
 ## while it is stalled. The airlock chamber shares that air only while it is
-## pressurised. Interior lights follow the generator's charge and go out when
-## its power cell is pulled, a wall gauge shows how much of the day or night
-## is left, and the cockpit readout shows the relay signal.
+## pressurised. Interior lights and their fixtures follow the generator's
+## charge and go out when its power cell is pulled, which also shuts down the
+## terminal. A wall gauge shows how much of the day or night is left, and the
+## cockpit readout shows the relay signal.
 
 ## The pressurised interior in the ship's local space. Matches Hull/Interior.
 const INTERIOR := AABB(Vector3(-5.7, 0.05, -2.7), Vector3(11.4, 2.95, 5.4))
@@ -31,6 +32,10 @@ var air: float = 1.0
 
 ## The energy each of _lights has in the scene, at full charge.
 var _light_energies: Array[float] = []
+## The material of each fixture's lens, and how bright it glows at full
+## charge. In the order of _lights.
+var _lens_materials: Array[StandardMaterial3D] = []
+var _lens_energies: Array[float] = []
 
 @onready var generator: Generator = $Generator
 ## The cell that runs the generator, in its socket until the player pulls it.
@@ -48,12 +53,30 @@ var _light_energies: Array[float] = []
 	$CockpitLight,
 	$Airlock/ChamberLight,
 ]
+# The fixture each of _lights hangs from, in the same order. They are imported
+# scenes, so the lens can only be reached by path.
+@onready var _lenses: Array[MeshInstance3D] = [
+	$MainBayFixture/EmergencyLight/Lens,
+	$CockpitFixture/EmergencyLight/Lens,
+	$AirlockFixture/EmergencyLight/Lens,
+]
 
 
 func _ready() -> void:
 	for light in _lights:
 		_light_energies.append(light.light_energy)
+	for i in _lenses.size():
+		# The imported material is shared by every fixture; each lens takes the
+		# colour of its own light.
+		var material: StandardMaterial3D = _lenses[i].get_active_material(0).duplicate()
+		material.albedo_color = _lights[i].light_color
+		material.emission = _lights[i].light_color
+		_lenses[i].material_override = material
+		_lens_materials.append(material)
+		_lens_energies.append(material.emission_energy_multiplier)
+
 	power_cell.picked_up.connect(_on_power_cell_picked_up)
+	generator.cell_removed.connect(terminal.set_powered.bind(false))
 
 
 func _process(delta: float) -> void:
@@ -66,6 +89,7 @@ func _process(delta: float) -> void:
 	var light_level := lerpf(MIN_LIGHT, 1.0, generator.charge) if generator.has_cell else 0.0
 	for i in _lights.size():
 		_lights[i].light_energy = _light_energies[i] * light_level
+		_lens_materials[i].emission_energy_multiplier = _lens_energies[i] * light_level
 
 
 func set_conditions(conditions: GameConditions) -> void:

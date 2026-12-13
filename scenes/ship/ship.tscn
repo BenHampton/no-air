@@ -8,11 +8,17 @@
 [ext_resource type="Script" path="res://scripts/ship/airlock.gd" id="6_airlock"]
 [ext_resource type="PackedScene" path="res://scenes/ship/airlock_door.tscn" id="7_airlock_door"]
 [ext_resource type="AudioStream" path="res://assets/audio/ship/airlock_cycle.wav" id="8_airlock_cycle"]
-
-[sub_resource type="StandardMaterial3D" id="Material_charge_gauge"]
-albedo_color = Color(0, 1, 0, 1)
-emission_enabled = true
-emission = Color(0, 1, 0, 1)
+[ext_resource type="PackedScene" path="res://assets/models/ship_interior/air_generator.glb" id="9_air_generator"]
+[ext_resource type="AudioStream" path="res://assets/audio/ship/generator_hum.wav" id="10_generator_hum"]
+[ext_resource type="AudioStream" path="res://assets/audio/ship/generator_alarm.wav" id="11_generator_alarm"]
+[ext_resource type="AudioStream" path="res://assets/audio/ship/generator_pump.wav" id="12_generator_pump"]
+[ext_resource type="PackedScene" path="res://assets/models/ship_interior/control_console.glb" id="13_control_console"]
+[ext_resource type="PackedScene" path="res://assets/models/ship_interior/pilot_seat.glb" id="14_pilot_seat"]
+[ext_resource type="PackedScene" path="res://assets/models/ship_interior/storage_crate.glb" id="15_storage_crate"]
+[ext_resource type="PackedScene" path="res://assets/models/equipment/toolbox.glb" id="16_toolbox"]
+[ext_resource type="PackedScene" path="res://assets/models/equipment/wrench.glb" id="17_wrench"]
+[ext_resource type="PackedScene" path="res://assets/models/ship_interior/emergency_light.glb" id="18_emergency_light"]
+[ext_resource type="Script" path="res://scripts/ship/log_entry.gd" id="19_log_entry"]
 
 [sub_resource type="StandardMaterial3D" id="Material_air_gauge"]
 albedo_color = Color(0.3, 0.7, 1, 1)
@@ -28,9 +34,6 @@ emission = Color(1, 0.8, 0.3, 1)
 albedo_color = Color(0.7, 1, 0.8, 1)
 emission_enabled = true
 emission = Color(0.7, 1, 0.8, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_charge_gauge"]
-size = Vector3(1.2, 0.12, 0.02)
 
 [sub_resource type="BoxMesh" id="BoxMesh_air_gauge"]
 size = Vector3(0.15, 1, 0.02)
@@ -49,12 +52,6 @@ roughness = 0.1
 albedo_color = Color(0.3, 0.32, 0.3, 1)
 roughness = 0.8
 
-[sub_resource type="StandardMaterial3D" id="Material_button"]
-albedo_color = Color(0.8, 0.1, 0.1, 1)
-emission_enabled = true
-emission = Color(0.8, 0.1, 0.1, 1)
-emission_energy_multiplier = 1.5
-
 [sub_resource type="StandardMaterial3D" id="Material_readout"]
 albedo_color = Color(0.08, 0.1, 0.11, 1)
 roughness = 0.6
@@ -64,6 +61,107 @@ size = Vector3(0.12, 0.4, 0.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_readout"]
 size = Vector3(0.12, 0.4, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_generator"]
+size = Vector3(1.6, 2, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_console"]
+size = Vector3(1.54, 1.05, 0.77)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_seat"]
+size = Vector3(0.7, 1.43, 0.78)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crate"]
+size = Vector3(0.845, 0.433, 0.5225)
+
+[sub_resource type="Resource" id="Resource_log_damage_report"]
+script = ExtResource("19_log_entry")
+title = "Damage report"
+body = "Main power lost. Life support is on the generator cell.
+AIR GENERATOR: drive failed. Cannot be repaired. Pump by hand.
+ANTENNA: mast down, 8 m outside the airlock. Feed cable torn out.
+ESCAPE POD: thrown clear in the crash. No power.
+The cable is in the debris field, 25 m out, straight on past the mast.
+Fit the cable at the mast to start restoring the radio."
+
+[sub_resource type="Resource" id="Resource_log_airlock_log"]
+script = ExtResource("19_log_entry")
+title = "Airlock log"
+body = "Outer door cycles since impact: 1.
+Exit: PILOT. Local night.
+Return: none recorded.
+Suit rack: 1 of 2 suits present."
+
+[sub_resource type="Resource" id="Resource_log_pilot_note"]
+script = ExtResource("19_log_entry")
+title = "Pilot, personal (unsent)"
+body = "You were still out when I got the door working. I didn't wake you.
+Something has been at the hull since the sun went down.
+Slow knocks, one wall and then the next, like it is looking for
+I am going out to see. If I am not back by the time you read th"
+
+[sub_resource type="Resource" id="Resource_log_suit_advisory"]
+script = ExtResource("19_log_entry")
+title = "Suit advisory"
+body = "Antenna feed restored. Next fault: dish panel missing.
+The panel is 55 m out. From the airlock, ahead and to the right, off the nose.
+Suit air will not cover a long search. Turn back at half.
+WARNING: the suit is not rated for night cold. Outside after dark it holds
+warmth for 40 seconds. Be inside before dusk."
+min_repairs = 1
+
+[sub_resource type="Resource" id="Resource_log_engineer_one"]
+script = ExtResource("19_log_entry")
+title = "Crew log: flight engineer"
+body = "Logged by FLIGHT ENGINEER. Local night. Cabin air 9%.
+The amplifier is at the foot of the ridge. Straight out past the nose, 85 m.
+You can see the place from the cockpit window.
+Go by day. It is the longest walk. Fill the generator before you leave.
+Fit it at the mast like the others.
+Do not go at night. At night someone is standing there."
+min_repairs = 2
+
+[sub_resource type="Resource" id="Resource_log_relay_window"]
+script = ExtResource("19_log_entry")
+title = "Relay window"
+body = "Antenna hardware complete. No carrier.
+The relay is above the horizon only at night. Align the dish after dark.
+1. At the mast, turn the dish.
+2. Come back in and read RELAY SIGNAL on the cockpit wall.
+3. Repeat until it reads RELAY LOCKED. Expect three passes.
+Each dash must fit inside the cold limit. Warm up between them."
+min_repairs = 3
+
+[sub_resource type="Resource" id="Resource_log_engineer_two"]
+script = ExtResource("19_log_entry")
+title = "Crew log: flight engineer (2)"
+body = "Logged by FLIGHT ENGINEER. Local night. Cabin air 6%.
+Saw it from the cockpit with the light off. On the ridge, against the stars.
+Too tall. Arms down past the knees. No neck. No lamp.
+It does not move. It faces the ship.
+Put the light on it and there is only rock.
+It is not the pilot."
+min_repairs = 3
+
+[sub_resource type="Resource" id="Resource_log_relay_reply"]
+script = ExtResource("19_log_entry")
+title = "Relay reply"
+body = "RELAY: Distress received. Kestrel, crew of two.
+RELAY: Pickup from orbit is possible on the next night pass. One pass.
+RELAY: We cannot land. Launch your escape pod and we will collect it.
+RELAY: Confirm crew count at launch."
+min_repairs = 4
+
+[sub_resource type="Resource" id="Resource_log_pod_power"]
+script = ExtResource("19_log_entry")
+title = "Pod power"
+body = "ESCAPE POD: no power. Cell bay empty.
+The only working cell is in the air generator. Pulling it ends air, heat
+and light in the ship for good.
+The pod's cell bay is heat-locked until the hull is cold. It opens after dark.
+The pod is 75 m out. From the airlock, ahead and left, past the debris field.
+Pump to full. After dusk pull the cell, carry it to the pod and fit it."
+min_repairs = 4
 
 [node name="Ship" type="Node3D"]
 script = ExtResource("1_ship")
@@ -135,31 +233,40 @@ material = SubResource("Material_glass")
 script = ExtResource("2_generator")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0.05, -2)
 
-[node name="Body" type="CSGBox3D" parent="Generator"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
-use_collision = true
-size = Vector3(1.6, 1.2, 1)
-material = SubResource("Material_generator")
+[node name="Model" parent="Generator" instance=ExtResource("9_air_generator")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
-[node name="Button" type="CSGCylinder3D" parent="Generator"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
-use_collision = true
-radius = 0.15
-height = 0.1
-sides = 12
-material = SubResource("Material_button")
+[node name="Body" type="StaticBody3D" parent="Generator"]
+collision_layer = 5
+collision_mask = 0
 
-[node name="GaugePivot" type="Node3D" parent="Generator"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.9, 0.51)
+[node name="Collision" type="CollisionShape3D" parent="Generator/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_generator")
 
-[node name="Gauge" type="MeshInstance3D" parent="Generator/GaugePivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, 0)
-material_override = SubResource("Material_charge_gauge")
-mesh = SubResource("BoxMesh_charge_gauge")
+[node name="Hum" type="AudioStreamPlayer3D" parent="Generator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+stream = ExtResource("10_generator_hum")
+unit_size = 4.0
+max_distance = 25.0
+bus = &"World"
+
+[node name="Alarm" type="AudioStreamPlayer3D" parent="Generator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+stream = ExtResource("11_generator_alarm")
+volume_db = -10.0
+unit_size = 4.0
+max_distance = 25.0
+bus = &"World"
+
+[node name="Pump" type="AudioStreamPlayer3D" parent="Generator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.05, 0.32)
+stream = ExtResource("12_generator_pump")
+bus = &"World"
 
 [node name="GaugeLabel" type="Label3D" parent="Generator"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.51)
-pixel_size = 0.003
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.29, 0.172)
+pixel_size = 0.0015
 text = "CHARGE"
 
 [node name="CellSocket" type="CSGBox3D" parent="Generator"]
@@ -196,10 +303,17 @@ modulate = Color(0.4, 1, 0.6, 1)
 text = "NO SIGNAL"
 
 [node name="Terminal" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3, 0.05, 0)
-collision_layer = 4
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.3, 0.05, 0)
+collision_layer = 5
 collision_mask = 0
 script = ExtResource("5_terminal")
+entries = Array[ExtResource("19_log_entry")]([SubResource("Resource_log_damage_report"), SubResource("Resource_log_airlock_log"), SubResource("Resource_log_pilot_note"), SubResource("Resource_log_suit_advisory"), SubResource("Resource_log_engineer_one"), SubResource("Resource_log_relay_window"), SubResource("Resource_log_engineer_two"), SubResource("Resource_log_relay_reply"), SubResource("Resource_log_pod_power")])
+
+[node name="Model" parent="Terminal" instance=ExtResource("13_control_console")]
+
+[node name="Collision" type="CollisionShape3D" parent="Terminal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, -0.01)
+shape = SubResource("BoxShape3D_console")
 
 [node name="Airlock" type="Node3D" parent="."]
 script = ExtResource("6_airlock")
@@ -273,3 +387,63 @@ light_color = Color(0.5, 0.7, 1, 1)
 light_energy = 0.8
 shadow_enabled = true
 omni_range = 5.0
+
+[node name="PilotSeatLeft" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.8, 0.05, -1)
+
+[node name="Model" parent="PilotSeatLeft" instance=ExtResource("14_pilot_seat")]
+
+[node name="Collision" type="CollisionShape3D" parent="PilotSeatLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.715, 0.078)
+shape = SubResource("BoxShape3D_seat")
+
+[node name="PilotSeatRight" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.8, 0.05, 1)
+
+[node name="Model" parent="PilotSeatRight" instance=ExtResource("14_pilot_seat")]
+
+[node name="Collision" type="CollisionShape3D" parent="PilotSeatRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.715, 0.078)
+shape = SubResource("BoxShape3D_seat")
+
+[node name="StorageCrate1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.05, 2.3)
+
+[node name="Model" parent="StorageCrate1" instance=ExtResource("15_storage_crate")]
+
+[node name="Collision" type="CollisionShape3D" parent="StorageCrate1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2165, -0.011)
+shape = SubResource("BoxShape3D_crate")
+
+[node name="StorageCrate2" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.3, 0.05, 1.7)
+
+[node name="Model" parent="StorageCrate2" instance=ExtResource("15_storage_crate")]
+
+[node name="Collision" type="CollisionShape3D" parent="StorageCrate2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2165, -0.011)
+shape = SubResource("BoxShape3D_crate")
+
+[node name="StorageCrate3" type="StaticBody3D" parent="."]
+transform = Transform3D(0.978, 0, 0.208, 0, 1, 0, -0.208, 0, 0.978, 4.5, 0.483, 2.3)
+
+[node name="Model" parent="StorageCrate3" instance=ExtResource("15_storage_crate")]
+
+[node name="Collision" type="CollisionShape3D" parent="StorageCrate3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2165, -0.011)
+shape = SubResource("BoxShape3D_crate")
+
+[node name="Toolbox" parent="." instance=ExtResource("16_toolbox")]
+transform = Transform3D(0.174, 0, 0.985, 0, 1, 0, -0.985, 0, 0.174, 5.3, 0.483, 1.7)
+
+[node name="Wrench" parent="." instance=ExtResource("17_wrench")]
+transform = Transform3D(0.766, 0, 0.643, 0, 1, 0, -0.643, 0, 0.766, 4.45, 0.916, 2.28)
+
+[node name="MainBayFixture" parent="." instance=ExtResource("18_emergency_light")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 2, 3, 0)
+
+[node name="CockpitFixture" parent="." instance=ExtResource("18_emergency_light")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -4, 3, 0)
+
+[node name="AirlockFixture" parent="." instance=ExtResource("18_emergency_light")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 3, 3, 1.95)
