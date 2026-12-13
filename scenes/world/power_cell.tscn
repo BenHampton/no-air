@@ -7,6 +7,8 @@
 size = Vector3(0.4, 0.4, 0.3)
 
 [node name="PowerCell" type="StaticBody3D"]
+collision_layer = 4
+collision_mask = 0
 script = ExtResource("1_carryable")
 item_id = &"power_cell"
 display_name = "power cell"

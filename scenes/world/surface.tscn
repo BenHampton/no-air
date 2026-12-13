@@ -1,6 +1,286 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/world/surface.gd" id="1_surface"]
+[ext_resource type="PackedScene" path="res://assets/models/surface/antenna_dish.glb" id="2_antenna_dish"]
+[ext_resource type="PackedScene" path="res://assets/models/surface/escape_pod.glb" id="3_escape_pod"]
+[ext_resource type="PackedScene" path="res://scenes/world/repair_point.tscn" id="4_repair_point"]
+[ext_resource type="Script" path="res://scripts/world/dish_alignment.gd" id="5_dish_alignment"]
+[ext_resource type="PackedScene" path="res://scenes/world/cable.tscn" id="6_cable"]
+[ext_resource type="PackedScene" path="res://scenes/world/oxygen_tank.tscn" id="7_oxygen_tank"]
+[ext_resource type="PackedScene" path="res://scenes/world/dish_panel.tscn" id="8_dish_panel"]
+[ext_resource type="PackedScene" path="res://scenes/world/amplifier.tscn" id="9_amplifier"]
+[ext_resource type="PackedScene" path="res://scenes/world/heat_source.tscn" id="10_heat_source"]
+
+[sub_resource type="StandardMaterial3D" id="Material_wreckage"]
+albedo_color = Color(0.22, 0.23, 0.25, 1)
+metallic = 0.3
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Material_target"]
+albedo_color = Color(1, 0.7, 0.15, 1)
+emission_enabled = true
+emission = Color(1, 0.6, 0.1, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="StandardMaterial3D" id="Material_installed"]
+albedo_color = Color(0.2, 1, 0.4, 1)
+emission_enabled = true
+emission = Color(0.2, 1, 0.4, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="StandardMaterial3D" id="Material_cable"]
+albedo_color = Color(0.85, 0.45, 0.1, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Material_panel"]
+albedo_color = Color(0.8, 0.8, 0.78, 1)
+metallic = 0.3
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Material_amplifier"]
+albedo_color = Color(0.2, 0.35, 0.3, 1)
+roughness = 0.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_mast"]
+height = 1.7
+radius = 0.4
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_pod"]
+height = 2.7
+radius = 1.1
+
+[sub_resource type="BoxMesh" id="BoxMesh_cable_target"]
+size = Vector3(0.25, 0.2, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cable_installed"]
+size = Vector3(0.08, 0.08, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_panel_target"]
+size = Vector3(0.5, 0.5, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_panel_installed"]
+size = Vector3(0.6, 0.6, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_amplifier_target"]
+size = Vector3(0.36, 0.26, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_amplifier_installed"]
+size = Vector3(0.3, 0.2, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_alignment_target"]
+size = Vector3(0.15, 0.3, 0.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_status_light"]
+size = Vector3(0.1, 0.1, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cell_bay_target"]
+size = Vector3(0.3, 0.08, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hull_plate"]
+size = Vector3(2, 0.5, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hull_plate"]
+size = Vector3(2, 0.7, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_strut"]
+size = Vector3(0.3, 0.3, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_strut"]
+size = Vector3(0.3, 0.3, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wreckage"]
+size = Vector3(1.4, 0.6, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wreckage"]
+size = Vector3(1.4, 0.8, 1)
 
 [node name="Surface" type="Node3D"]
 script = ExtResource("1_surface")
+
+[node name="AntennaMast" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 11)
+
+[node name="Model" parent="AntennaMast" instance=ExtResource("2_antenna_dish")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="AntennaMast"]
+
+[node name="Collision" type="CollisionShape3D" parent="AntennaMast/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CylinderShape3D_mast")
+
+[node name="CableRepair" parent="AntennaMast" instance=ExtResource("4_repair_point")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.3, -0.35)
+required_item = &"cable"
+prompt_text = "Install cable"
+missing_text = "You need the antenna cable"
+
+[node name="Target" type="MeshInstance3D" parent="AntennaMast/CableRepair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+material_override = SubResource("Material_target")
+mesh = SubResource("BoxMesh_cable_target")
+
+[node name="Cable" type="MeshInstance3D" parent="AntennaMast/CableRepair/Installed"]
+transform = Transform3D(1, 0, 0, 0, 0.5, -0.866, 0, 0.866, 0.5, 0.2, 0.1, 0.1)
+material_override = SubResource("Material_cable")
+mesh = SubResource("BoxMesh_cable_installed")
+
+[node name="PanelRepair" parent="AntennaMast" instance=ExtResource("4_repair_point")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -0.2)
+repair_index = 1
+required_item = &"dish_panel"
+prompt_text = "Fit dish panel"
+missing_text = "You need the dish panel"
+
+[node name="Target" type="MeshInstance3D" parent="AntennaMast/PanelRepair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1)
+material_override = SubResource("Material_target")
+mesh = SubResource("BoxMesh_panel_target")
+
+[node name="Panel" type="MeshInstance3D" parent="AntennaMast/PanelRepair/Installed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.15)
+material_override = SubResource("Material_panel")
+mesh = SubResource("BoxMesh_panel_installed")
+
+[node name="AmplifierRepair" parent="AntennaMast" instance=ExtResource("4_repair_point")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -0.4)
+repair_index = 2
+required_item = &"amplifier"
+prompt_text = "Install amplifier"
+missing_text = "You need the signal amplifier"
+
+[node name="Target" type="MeshInstance3D" parent="AntennaMast/AmplifierRepair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.14)
+material_override = SubResource("Material_target")
+mesh = SubResource("BoxMesh_amplifier_target")
+
+[node name="Amplifier" type="MeshInstance3D" parent="AntennaMast/AmplifierRepair/Installed"]
+material_override = SubResource("Material_amplifier")
+mesh = SubResource("BoxMesh_amplifier_installed")
+
+[node name="Alignment" parent="AntennaMast" node_paths=PackedStringArray("dish") instance=ExtResource("4_repair_point")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.65, -0.3)
+script = ExtResource("5_dish_alignment")
+dish = NodePath("../Model/AntennaDish/Dish")
+repair_index = 3
+night_only = true
+prompt_text = "Turn dish"
+day_text = "The relay is only above the horizon at night"
+
+[node name="Target" type="MeshInstance3D" parent="AntennaMast/Alignment"]
+material_override = SubResource("Material_target")
+mesh = SubResource("BoxMesh_alignment_target")
+
+[node name="Light" type="MeshInstance3D" parent="AntennaMast/Alignment/Installed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+material_override = SubResource("Material_installed")
+mesh = SubResource("BoxMesh_status_light")
+
+[node name="DebrisField" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 25)
+
+[node name="HullPlate" type="StaticBody3D" parent="DebrisField"]
+
+[node name="Plate" type="MeshInstance3D" parent="DebrisField/HullPlate"]
+transform = Transform3D(0.966, -0.259, 0, 0.259, 0.966, 0, 0, 0, 1, 0, 0.3, 0)
+material_override = SubResource("Material_wreckage")
+mesh = SubResource("BoxMesh_hull_plate")
+
+[node name="Collision" type="CollisionShape3D" parent="DebrisField/HullPlate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+shape = SubResource("BoxShape3D_hull_plate")
+
+[node name="Strut" type="StaticBody3D" parent="DebrisField"]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 2.6, 0, -1.4)
+
+[node name="Beam" type="MeshInstance3D" parent="DebrisField/Strut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+material_override = SubResource("Material_wreckage")
+mesh = SubResource("BoxMesh_strut")
+
+[node name="Collision" type="CollisionShape3D" parent="DebrisField/Strut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("BoxShape3D_strut")
+
+[node name="Cable" parent="DebrisField" instance=ExtResource("6_cable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, -0.6)
+
+[node name="OxygenTank" parent="DebrisField" instance=ExtResource("7_oxygen_tank")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, 1.4)
+
+[node name="PanelSite" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0, 42)
+
+[node name="Wreckage" type="StaticBody3D" parent="PanelSite"]
+
+[node name="Block" type="MeshInstance3D" parent="PanelSite/Wreckage"]
+transform = Transform3D(0.966, -0.259, 0, 0.259, 0.966, 0, 0, 0, 1, 0, 0.3, 0)
+material_override = SubResource("Material_wreckage")
+mesh = SubResource("BoxMesh_wreckage")
+
+[node name="Collision" type="CollisionShape3D" parent="PanelSite/Wreckage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("BoxShape3D_wreckage")
+
+[node name="DishPanel" parent="PanelSite" instance=ExtResource("8_dish_panel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, -0.5)
+
+[node name="RidgeFoot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, 14)
+
+[node name="Wreckage" type="StaticBody3D" parent="RidgeFoot"]
+
+[node name="Block" type="MeshInstance3D" parent="RidgeFoot/Wreckage"]
+transform = Transform3D(0.966, -0.259, 0, 0.259, 0.966, 0, 0, 0, 1, 0, 0.3, 0)
+material_override = SubResource("Material_wreckage")
+mesh = SubResource("BoxMesh_wreckage")
+
+[node name="Collision" type="CollisionShape3D" parent="RidgeFoot/Wreckage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("BoxShape3D_wreckage")
+
+[node name="Amplifier" parent="RidgeFoot" instance=ExtResource("9_amplifier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0, -0.4)
+
+[node name="EscapePod" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, 62)
+
+[node name="Model" parent="EscapePod" instance=ExtResource("3_escape_pod")]
+transform = Transform3D(-0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, -0.17365, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="EscapePod"]
+
+[node name="Collision" type="CollisionShape3D" parent="EscapePod/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+shape = SubResource("CylinderShape3D_pod")
+
+[node name="CellBay" parent="EscapePod" instance=ExtResource("4_repair_point")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.77, 1.35, -0.92)
+repair_index = 4
+required_item = &"power_cell"
+night_only = true
+prompt_text = "Install power cell"
+missing_text = "You need a power cell"
+day_text = "The cell bay is heat-locked until dark"
+
+[node name="Target" type="MeshInstance3D" parent="EscapePod/CellBay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34, 0)
+material_override = SubResource("Material_target")
+mesh = SubResource("BoxMesh_cell_bay_target")
+
+[node name="Light" type="MeshInstance3D" parent="EscapePod/CellBay/Installed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+material_override = SubResource("Material_installed")
+mesh = SubResource("BoxMesh_status_light")
+
+[node name="RouteHeat" parent="." instance=ExtResource("10_heat_source")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 31)
+
+[node name="FieldHeat" parent="." instance=ExtResource("10_heat_source")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 22)
+
+[editable path="AntennaMast/CableRepair"]
+[editable path="AntennaMast/PanelRepair"]
+[editable path="AntennaMast/AmplifierRepair"]
+[editable path="AntennaMast/Alignment"]
+[editable path="EscapePod/CellBay"]

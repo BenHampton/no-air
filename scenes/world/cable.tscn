@@ -10,6 +10,8 @@ roughness = 0.8
 size = Vector3(0.5, 0.2, 0.5)
 
 [node name="Cable" type="StaticBody3D"]
+collision_layer = 4
+collision_mask = 0
 script = ExtResource("1_carryable")
 item_id = &"cable"
 display_name = "antenna cable"

@@ -6,6 +6,8 @@
 size = Vector3(0.6, 0.6, 0.6)
 
 [node name="RepairPoint" type="StaticBody3D"]
+collision_layer = 4
+collision_mask = 0
 script = ExtResource("1_repair_point")
 
 [node name="Collision" type="CollisionShape3D" parent="."]

@@ -1,8 +1,9 @@
 class_name Ship
 extends Node3D
 ## Owns the ship's air supply: it refills while the generator runs and drains
-## while it is stalled. Interior lights follow the generator's charge, and a
-## wall gauge shows how much of the day or night is left.
+## while it is stalled. Interior lights follow the generator's charge and go
+## out when its power cell is pulled, a wall gauge shows how much of the day
+## or night is left, and the cockpit readout shows the relay signal.
 
 ## The pressurised interior in the ship's local space. Matches Hull/Interior.
 const INTERIOR := AABB(Vector3(-5.7, 0.05, -2.7), Vector3(11.4, 2.95, 5.4))
@@ -13,6 +14,9 @@ const DAY_CLOCK_TEXT: String = "DAYLIGHT"
 const NIGHT_CLOCK_TEXT: String = "NIGHT"
 const DAY_CLOCK_COLOR := Color(1.0, 0.8, 0.3)
 const NIGHT_CLOCK_COLOR := Color(0.45, 0.4, 1.0)
+## The repair, counting from 0, that is done with the signal readout. Matches
+## repair_index of AntennaMast/Alignment in surface.tscn.
+const ALIGNMENT_REPAIR: int = 3
 
 ## Seconds for a full ship to empty with the generator stalled.
 @export var drain_time: float = 60.0
@@ -22,6 +26,9 @@ const NIGHT_CLOCK_COLOR := Color(0.45, 0.4, 1.0)
 var air: float = 1.0
 
 @onready var generator: Generator = $Generator
+## The cell that runs the generator, in its socket until the player pulls it.
+@onready var power_cell: Carryable = $Generator/PowerCell
+@onready var signal_readout: SignalReadout = $SignalReadout
 @onready var _air_gauge: Node3D = $AirGaugePivot
 @onready var _clock_gauge: Node3D = $ClockGaugePivot
 @onready var _clock_gauge_mesh: MeshInstance3D = $ClockGaugePivot/Gauge
@@ -31,6 +38,10 @@ var air: float = 1.0
 @onready var _light_energies: Array[float] = [$MainBayLight.light_energy, $CockpitLight.light_energy]
 
 
+func _ready() -> void:
+	power_cell.picked_up.connect(_on_power_cell_picked_up)
+
+
 func _process(delta: float) -> void:
 	if generator.running:
 		air = minf(air + delta / refill_time, 1.0)
@@ -38,8 +49,13 @@ func _process(delta: float) -> void:
 		air = maxf(air - delta / drain_time, 0.0)
 
 	_air_gauge.scale.y = maxf(air, 0.001)
+	var light_level := lerpf(MIN_LIGHT, 1.0, generator.charge) if generator.has_cell else 0.0
 	for i in _lights.size():
-		_lights[i].light_energy = _light_energies[i] * lerpf(MIN_LIGHT, 1.0, generator.charge)
+		_lights[i].light_energy = _light_energies[i] * light_level
+
+
+func set_conditions(conditions: GameConditions) -> void:
+	signal_readout.set_active(conditions.repairs_completed == ALIGNMENT_REPAIR)
 
 
 ## Whether a world-space point is inside the pressurised interior.
@@ -73,3 +89,8 @@ func set_clock(night: bool, remaining: float) -> void:
 	_clock_material.albedo_color = color
 	_clock_material.emission = color
 	_clock_label.text = NIGHT_CLOCK_TEXT if night else DAY_CLOCK_TEXT
+
+
+func _on_power_cell_picked_up(_item: Carryable) -> void:
+	if generator.has_cell:
+		generator.remove_cell()

@@ -2,13 +2,36 @@ extends Node3D
 ## Runs the survival loop for the player. Suit air refills while breathing
 ## ship air and drains everywhere else; suit warmth drains in the cold of the
 ## night and refills in a powered ship or in daylight. Running out of either
-## restarts the scene. The flashlight recharges in a powered ship. Also tells
-## the ship, the HUD and the other systems what the state of the run is.
+## restarts the scene from the last checkpoint. The flashlight recharges in a
+## powered ship. Counts the repairs, saves a checkpoint after each and ends the
+## run after the last. Also tells the ship, the surface, the HUD and the other
+## systems what the state of the run is.
 
 const REPAIR_COUNT: int = 5
 const SUFFOCATED_MESSAGE: String = "You ran out of air"
 const FROZEN_MESSAGE: String = "You froze to death"
 const HANDS_FULL_MESSAGE: String = "Your hands are full"
+const TANK_USED_MESSAGE: String = "Suit air refilled"
+const CELL_NEEDED_MESSAGE: String = "The generator needs this"
+const CELL_HEAT_LOCKED_MESSAGE: String = "The pod's cell bay is heat-locked until dark"
+## Shown after each repair but the last, by repair index.
+const REPAIR_MESSAGES: Array[String] = [
+	"Cable connected. The antenna has power.",
+	"Dish panel fitted.",
+	"Amplifier installed. The relay is only above the horizon at night.",
+	"Relay locked. Pickup is on the next night pass. The pod has no power cell.",
+]
+const REPAIR_MESSAGE_TIME: float = 6.0
+## Shown one after the other on the black screen once the pod has its cell.
+const ENDING_LINES: Array[String] = [
+	"The pod's engine lights. The wreck falls away.",
+	"RELAY: Beacon acquired.",
+	"RELAY: Pickup confirmed on this pass.",
+	"Crew aboard: 2",
+]
+const ENDING_FADE_TIME: float = 2.0
+## Seconds each ending line stays on screen.
+const ENDING_LINE_TIME: float = 3.0
 
 @export_group("Suit")
 ## Seconds for a full suit to empty.
@@ -22,6 +45,14 @@ const HANDS_FULL_MESSAGE: String = "Your hands are full"
 @export var warmth_ship_drain_time: float = 120.0
 ## Seconds for warmth to refill from empty.
 @export var warmth_refill_time: float = 15.0
+
+@export_group("Checkpoint")
+## A run restored with a night-only repair next starts no earlier than this
+## many seconds before dusk.
+@export var night_retry_lead_time: float = 30.0
+## If the restored night has fewer seconds left than this, the run starts
+## before dusk again instead.
+@export var night_retry_min_time: float = 90.0
 
 @export_group("Hypoxia and stress")
 ## Suit air at which hypoxia starts.
@@ -37,12 +68,15 @@ var suit_air: float = 1.0
 var suit_warmth: float = 1.0
 ## Repairs done so far, from 0 up to REPAIR_COUNT.
 var repairs_completed: int = 0
+## Whether the one oxygen tank has been used up.
+var tank_used: bool = false
 ## From 0 with enough suit air up to 1 when it has almost run out.
 var hypoxia: float = 0.0
 ## From 0 (calm) to 1, following low suit air or warmth with a short lag.
 var stress: float = 0.0
 
 var _dead: bool = false
+var _escaped: bool = false
 var _conditions := GameConditions.new()
 
 @onready var _player: Player = $Player
@@ -57,11 +91,12 @@ var _conditions := GameConditions.new()
 
 func _ready() -> void:
 	_wire()
+	_restore_checkpoint()
 	_hud.fade_in()
 
 
 func _process(delta: float) -> void:
-	if _dead:
+	if _dead or _escaped:
 		return
 
 	# Offset up from the feet so standing on the floor counts as inside.
@@ -75,7 +110,8 @@ func _process(delta: float) -> void:
 
 	if (inside and _ship.generator.running) or (not inside and not night):
 		suit_warmth = minf(suit_warmth + delta / warmth_refill_time, 1.0)
-	elif night:
+	elif night and (inside or not _surface.is_warm_at(_player.global_position)):
+		# A heat source outside holds warmth where it is; it does not refill it.
 		var drain_time := warmth_ship_drain_time if inside else warmth_drain_time
 		suit_warmth = maxf(suit_warmth - delta / drain_time, 0.0)
 
@@ -98,6 +134,15 @@ func _wire() -> void:
 	_night_events.setup(_ship.random_hull_point, _terrain.get_height)
 	_creature_glimpses.setup(_terrain.get_height)
 	_surface.setup(_terrain.get_height)
+
+	_surface.pick_up_requested.connect(_on_item_pick_up_requested)
+	_surface.refused.connect(_hud.show_message)
+	_surface.item_used.connect(_on_surface_item_used)
+	_surface.repair_completed.connect(_on_surface_repair_completed)
+	_surface.reading_changed.connect(_ship.signal_readout.set_reading)
+	_ship.signal_readout.read_requested.connect(_surface.read_signal)
+	_ship.power_cell.pick_up_requested.connect(_on_item_pick_up_requested)
+	_ship.power_cell.refused.connect(_hud.show_message)
 
 
 ## Refills the shared conditions and tells every system that follows the state
@@ -125,6 +170,8 @@ func _push_conditions(inside: bool, night: bool) -> void:
 	_player.flashlight.charging = inside and _ship.generator.running
 	_hud.set_flashlight_battery(_player.flashlight.battery)
 	_ship.set_clock(night, _conditions.phase_remaining)
+	_ship.set_conditions(_conditions)
+	_ship.power_cell.lock_message = _get_cell_lock_message(night)
 	_surface.set_conditions(_conditions)
 	_night_events.set_conditions(night, inside)
 	_creature_glimpses.set_conditions(night, not inside, _conditions.flashlight_on)
@@ -143,9 +190,109 @@ func _on_item_pick_up_requested(item: Carryable) -> void:
 		_hud.show_message(HANDS_FULL_MESSAGE)
 
 
+func _on_surface_item_used(item: Carryable) -> void:
+	if item.item_id != Surface.OXYGEN_TANK_ID or item != _player.carried:
+		return
+
+	suit_air = 1.0
+	tank_used = true
+	_player.take_carried().consume()
+	_hud.show_message(TANK_USED_MESSAGE)
+
+
+func _on_surface_repair_completed(index: int) -> void:
+	if index != repairs_completed or _dead or _escaped:
+		return
+
+	# The repair point has checked that the part it needs is the one carried.
+	if _surface.repair_points[index].required_item != &"":
+		var part := _player.take_carried()
+		if part:
+			part.consume()
+
+	repairs_completed += 1
+	_apply_wear()
+	if repairs_completed == REPAIR_COUNT:
+		_escape()
+		return
+
+	var checkpoint := Checkpoint.new()
+	checkpoint.repairs_completed = repairs_completed
+	checkpoint.time = _day_night.time
+	checkpoint.tank_used = tank_used
+	checkpoint.save()
+	_hud.show_message(REPAIR_MESSAGES[index], REPAIR_MESSAGE_TIME)
+
+
+## Puts the run back where the saved checkpoint left it, if there is one.
+func _restore_checkpoint() -> void:
+	var checkpoint := Checkpoint.load_saved()
+	if not checkpoint:
+		return
+
+	# A run that has done every repair is over and never saved.
+	repairs_completed = clampi(checkpoint.repairs_completed, 0, REPAIR_COUNT - 1)
+	tank_used = checkpoint.tank_used
+	_day_night.set_time(_get_retry_time(checkpoint.time))
+	_surface.apply_progress(repairs_completed, tank_used)
+	_apply_wear()
+
+
+## The time of day to restart at for a checkpoint saved at that time. With a
+## night-only repair next it is moved to shortly before dusk when the saved
+## time would mean waiting through the day, or leaves too little of the night.
+func _get_retry_time(saved_time: float) -> float:
+	if not _surface.repair_points[repairs_completed].night_only:
+		return saved_time
+
+	var dusk := _day_night.day_length
+	var retry_time := dusk - night_retry_lead_time
+	var night_left := dusk + _day_night.night_length - saved_time
+	var too_early := saved_time < retry_time
+	var too_late := saved_time >= dusk and night_left < night_retry_min_time
+	return retry_time if too_early or too_late else saved_time
+
+
+## Every repair done wears the generator and brings the night closer.
+func _apply_wear() -> void:
+	_ship.generator.set_wear(repairs_completed)
+	var intensity := clampf(float(repairs_completed) / (REPAIR_COUNT - 1), 0.0, 1.0)
+	_night_events.intensity = intensity
+	_creature_glimpses.intensity = intensity
+
+
+## Why the power cell cannot be pulled from the generator right now, or an
+## empty string if it can. A cell that is already out is never locked.
+func _get_cell_lock_message(night: bool) -> String:
+	if not _ship.generator.has_cell:
+		return ""
+	if repairs_completed < REPAIR_COUNT - 1:
+		return CELL_NEEDED_MESSAGE
+	if not night:
+		return CELL_HEAT_LOCKED_MESSAGE
+	return ""
+
+
 ## Coroutine: fades out with the cause of death, then restarts the scene.
 func _die(message: String) -> void:
 	_dead = true
 	_player.set_controls_enabled(false)
 	await _hud.fade_out(message)
 	get_tree().reload_current_scene()
+
+
+## Coroutine: the launch ending. Fades to black, shows the relay's lines and
+## leaves for the main menu.
+func _escape() -> void:
+	_escaped = true
+	Checkpoint.clear()
+	_player.set_controls_enabled(false)
+	await _hud.fade_out("", ENDING_FADE_TIME)
+	for line in ENDING_LINES:
+		await _hud.show_fade_text(line, ENDING_LINE_TIME)
+
+	# The menu arrives in a later milestone; until then the run starts over.
+	if ResourceLoader.exists(ScenePaths.MAIN_MENU):
+		get_tree().change_scene_to_file(ScenePaths.MAIN_MENU)
+	else:
+		get_tree().reload_current_scene()
