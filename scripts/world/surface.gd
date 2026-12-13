@@ -1,8 +1,8 @@
 class_name Surface
 extends Node3D
 ## Everything on the moon's surface that the run depends on: the repair sites,
-## the parts to carry and the heat sources. Re-emits what its children report
-## so that Main only has to wire this node.
+## the parts to carry and the heat sources, and the pilot's suit on the ridge.
+## Re-emits what its children report so that Main only has to wire this node.
 
 signal repair_completed(index: int)
 signal refused(message: String)
@@ -46,6 +46,8 @@ const OXYGEN_TANK_ID: StringName = &"oxygen_tank"
 	$PanelSite/Wreckage,
 	$RidgeFoot/Wreckage,
 ]
+## What the pilot left on the ridge. It sits on the ground by itself.
+@onready var _pilot_remains: Array[Node3D] = [$PilotSuit, $SuitRock]
 
 
 func _ready() -> void:
@@ -68,6 +70,8 @@ func setup(height_at: Callable) -> void:
 	for site in _sites:
 		_settle(site, height_at)
 	for piece in _debris:
+		_settle(piece, height_at)
+	for piece in _pilot_remains:
 		_settle(piece, height_at)
 	for item in carryables:
 		_settle(item, height_at)

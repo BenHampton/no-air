@@ -5,6 +5,9 @@
 [ext_resource type="Script" path="res://scripts/player/interactor.gd" id="3_interactor"]
 [ext_resource type="Script" path="res://scripts/player/flashlight.gd" id="4_flashlight"]
 [ext_resource type="Script" path="res://scripts/player/vitals_audio.gd" id="5_vitals_audio"]
+[ext_resource type="AudioStream" path="res://assets/audio/suit/breath_in.wav" id="6_breath_in"]
+[ext_resource type="AudioStream" path="res://assets/audio/suit/breath_out.wav" id="7_breath_out"]
+[ext_resource type="AudioStream" path="res://assets/audio/suit/heartbeat.wav" id="8_heartbeat"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -48,3 +51,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -0.35, -0.6)
 
 [node name="SuitAudio" type="Node" parent="."]
 script = ExtResource("5_vitals_audio")
+breath_in_sound = ExtResource("6_breath_in")
+breath_out_sound = ExtResource("7_breath_out")
+heartbeat_sound = ExtResource("8_heartbeat")
+
+[node name="Breath" type="AudioStreamPlayer" parent="SuitAudio"]
+bus = &"Suit"
+
+[node name="Heart" type="AudioStreamPlayer" parent="SuitAudio"]
+bus = &"Suit"
+
+[node name="OtherBreath" type="AudioStreamPlayer" parent="SuitAudio"]
+bus = &"Suit"
