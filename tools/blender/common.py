@@ -34,6 +34,8 @@ PALETTE = {
     "warning": ("#D2622A", 0.0),      # the one warning colour (orange)
     "glass_dark": ("#11171D", 0.0),   # screens, visors, portholes
     "regolith": ("#737378", 0.0),     # the ground: matches the terrain material in scenes/main.tscn
+    "rust": ("#6B4532", 0.0),         # leaked coolant, corrosion streaks
+    "stain": ("#33201D", 0.0),        # dried dark marks: smears, pooled residue
     "emit_red": ("#E3291D", 1.6),
     "emit_green": ("#3BD468", 1.0),
     "emit_amber": ("#FFAA3C", 1.2),

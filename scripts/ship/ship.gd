@@ -3,9 +3,10 @@ extends Node3D
 ## Owns the ship's air supply: it refills while the generator runs and drains
 ## while it is stalled. The airlock chamber shares that air only while it is
 ## pressurised. Interior lights and their fixtures follow the generator's
-## charge and go out when its power cell is pulled, which also shuts down the
-## terminal. The lamp over the airlock door outside is on the same supply but
-## flickers. A wall gauge shows how much of the day or night is left, and the
+## charge, each dipping and stuttering on its own, and go out when its power
+## cell is pulled, which also shuts down the terminal and the sparking faults
+## in the wreck. The lamp over the airlock door outside is on the same supply
+## and flickers harder. A wall gauge shows how much of the day or night is left, and the
 ## cockpit readout shows the relay signal.
 
 ## The pressurised interior in the ship's local space. Matches Hull/Interior.
@@ -37,6 +38,20 @@ const FLICKER_DIM: float = 0.15
 @export var flicker_min_time: float = 0.04
 @export var flicker_max_time: float = 0.7
 
+@export_group("Interior flicker")
+## For each of the interior lights (main bay, cockpit, airlock chamber), the
+## chance that it dips each time its flicker is rolled again.
+@export var dip_chances: Array[float] = [0.25, 0.6, 0.35]
+## The shortest and longest an interior light holds steady, in seconds.
+@export var steady_min_time: float = 0.3
+@export var steady_max_time: float = 3.0
+## The shortest and longest an interior light holds one dip, in seconds.
+@export var dip_min_time: float = 0.04
+@export var dip_max_time: float = 0.2
+## The least and most of its light an interior light keeps in a dip.
+@export_range(0.0, 1.0) var dip_min_level: float = 0.2
+@export_range(0.0, 1.0) var dip_max_level: float = 0.7
+
 var air: float = 1.0
 
 ## The energy each of _lights has in the scene, at full charge.
@@ -50,6 +65,10 @@ var _exterior_lens_material: StandardMaterial3D
 var _exterior_lens_energy: float = 0.0
 var _flicker_time: float = 0.0
 var _flicker_level: float = 1.0
+## Seconds until each of _lights rolls its flicker again, and the share of its
+## light it keeps until then. In the order of _lights.
+var _dip_times: Array[float] = []
+var _dip_levels: Array[float] = []
 
 @onready var generator: Generator = $Generator
 ## The cell that runs the generator, in its socket until the player pulls it.
@@ -77,11 +96,19 @@ var _flicker_level: float = 1.0
 @onready var _exterior_light: OmniLight3D = $ExteriorLight
 # Part of the imported hull model, so it can only be reached by path.
 @onready var _exterior_lens: MeshInstance3D = $Exterior/ShipExterior/ExteriorLight
+@onready var _spark_points: Array[SparkPoint] = [
+	$JunctionSparks,
+	$ScreenSparks,
+	$CableSparks,
+]
 
 
 func _ready() -> void:
+	assert(dip_chances.size() == _lights.size(), "dip_chances needs one entry per interior light")
 	for light in _lights:
 		_light_energies.append(light.light_energy)
+		_dip_times.append(randf_range(steady_min_time, steady_max_time))
+		_dip_levels.append(1.0)
 	for i in _lenses.size():
 		# The imported material is shared by every fixture; each lens takes the
 		# colour of its own light.
@@ -99,6 +126,8 @@ func _ready() -> void:
 
 	power_cell.picked_up.connect(_on_power_cell_picked_up)
 	generator.cell_removed.connect(terminal.set_powered.bind(false))
+	for point in _spark_points:
+		generator.cell_removed.connect(point.set_powered.bind(false))
 
 
 func _process(delta: float) -> void:
@@ -110,8 +139,12 @@ func _process(delta: float) -> void:
 	_air_gauge.scale.y = maxf(air, 0.001)
 	var light_level := lerpf(MIN_LIGHT, 1.0, generator.charge) if generator.has_cell else 0.0
 	for i in _lights.size():
-		_lights[i].light_energy = _light_energies[i] * light_level
-		_lens_materials[i].emission_energy_multiplier = _lens_energies[i] * light_level
+		_dip_times[i] -= delta
+		if _dip_times[i] <= 0.0:
+			_roll_dip(i)
+		var level := light_level * _dip_levels[i]
+		_lights[i].light_energy = _light_energies[i] * level
+		_lens_materials[i].emission_energy_multiplier = _lens_energies[i] * level
 
 	_flicker_time -= delta
 	if _flicker_time <= 0.0:
@@ -163,6 +196,16 @@ func set_clock(night: bool, remaining: float) -> void:
 	_clock_material.albedo_color = color
 	_clock_material.emission = color
 	_clock_label.text = NIGHT_CLOCK_TEXT if night else DAY_CLOCK_TEXT
+
+
+## Picks whether interior light i dips or holds steady, and for how long.
+func _roll_dip(i: int) -> void:
+	if randf() < dip_chances[i]:
+		_dip_times[i] = randf_range(dip_min_time, dip_max_time)
+		_dip_levels[i] = randf_range(dip_min_level, dip_max_level)
+	else:
+		_dip_times[i] = randf_range(steady_min_time, steady_max_time)
+		_dip_levels[i] = 1.0
 
 
 func _on_power_cell_picked_up(_item: Carryable) -> void:

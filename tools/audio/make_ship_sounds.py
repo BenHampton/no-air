@@ -6,8 +6,8 @@ rewrites identical files:
 
     python3 tools/audio/make_ship_sounds.py
 
-All sounds are mono 16-bit PCM at 22.05 kHz. generator_hum.wav and
-generator_alarm.wav are seamless loops.
+All sounds are mono 16-bit PCM at 22.05 kHz. generator_hum.wav,
+generator_alarm.wav and spark_buzz.wav are seamless loops.
 """
 
 import math
@@ -18,8 +18,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # keep __pycache__ out of the repo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import (  # noqa: E402
-    AUDIO_DIR, SAMPLE_RATE, band_pass, fade_edges, low_pass, make_loop, mix_into, silence, thud, white_noise,
-    write_wav,
+    AUDIO_DIR, SAMPLE_RATE, band_pass, fade_edges, high_pass, low_pass, make_loop, mix_into, silence, thud,
+    white_noise, write_wav,
 )
 
 HUM_SECONDS = 2.0
@@ -41,6 +41,15 @@ ALARM_BEEP_STARTS = (0.0, 0.2)
 ALARM_PEAK = 0.5
 AIRLOCK_SECONDS = 4.0
 AIRLOCK_PEAK = 0.6
+# (seconds, band centre in Hz, number of clicks) of each spark fizz variant.
+FIZZ_VARIANTS = ((0.28, 2600.0, 3), (0.42, 3100.0, 5), (0.55, 2300.0, 7))
+FIZZ_PEAK = 0.8
+BUZZ_SECONDS = 1.0
+BUZZ_CROSSFADE = 0.2
+BUZZ_PEAK = 0.4
+# (frequency, gain) of each partial of the arcing buzz. Whole cycles per loop,
+# like the hum.
+BUZZ_PARTIALS = ((100.0, 1.0), (200.0, 0.55), (300.0, 0.6), (500.0, 0.35), (700.0, 0.2), (900.0, 0.12))
 OUT_DIR = AUDIO_DIR / "ship"
 
 
@@ -110,6 +119,49 @@ def door_clunk(rng):
     return out
 
 
+def spark_fizz(rng, seconds, center, clicks):
+    """A short circuit arcing: band-passed noise chopped into a few irregular
+    bursts that die away, with sharp clicks where the arc strikes."""
+    n = int(seconds * SAMPLE_RATE)
+    wobble = rng.uniform(300.0, 700.0)
+    rate = rng.uniform(25.0, 45.0)
+    noise = band_pass(white_noise(rng, seconds), lambda t: center + wobble * math.sin(2.0 * math.pi * rate * t), 2.5)
+    out = []
+    gate = 1.0
+    hold = 0
+    for i in range(n):
+        if hold == 0:
+            # Each crackle or gap lasts 3 to 22 ms.
+            hold = int(rng.uniform(0.003, 0.022) * SAMPLE_RATE)
+            gate = rng.choice((0.0, 0.25, 1.0, 1.0))
+        hold -= 1
+        t = i / SAMPLE_RATE
+        out.append(noise[i] * gate * math.exp(-t / (seconds * 0.4)))
+
+    click_length = int(0.004 * SAMPLE_RATE)
+    for k in range(clicks):
+        at = 0.0 if k == 0 else rng.uniform(0.01, seconds * 0.7)
+        click = high_pass([rng.uniform(-1.0, 1.0) for _ in range(click_length)], 1800.0)
+        click = [x * math.exp(-(i / SAMPLE_RATE) / 0.0012) for i, x in enumerate(click)]
+        mix_into(out, click, at, rng.uniform(1.2, 2.4) * math.exp(-at / (seconds * 0.6)))
+    return fade_edges(out, 0.0, 0.03)
+
+
+def spark_buzz(rng):
+    """A live fault arcing steadily: mains harmonics under noise that pulses
+    at twice the mains rate."""
+    n = int(BUZZ_SECONDS * SAMPLE_RATE)
+    noise = make_loop(band_pass(white_noise(rng, BUZZ_SECONDS + BUZZ_CROSSFADE), lambda t: 2400.0, 1.5), BUZZ_CROSSFADE)
+    out = []
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        tone = sum(gain * math.sin(2.0 * math.pi * hz * t) for hz, gain in BUZZ_PARTIALS)
+        # 100 pulses a second, a whole number per loop.
+        pulse = abs(math.sin(2.0 * math.pi * 50.0 * t)) ** 6
+        out.append(tone * 0.5 + noise[i] * 3.0 * pulse)
+    return out
+
+
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -126,6 +178,13 @@ def main():
 
     rng = random.Random(25)
     write_wav(OUT_DIR / "door_clunk.wav", door_clunk(rng))
+
+    for i, (seconds, center, clicks) in enumerate(FIZZ_VARIANTS):
+        rng = random.Random(30 + i)
+        write_wav(OUT_DIR / f"spark_fizz_{i + 1}.wav", spark_fizz(rng, seconds, center, clicks), FIZZ_PEAK)
+
+    rng = random.Random(34)
+    write_wav(OUT_DIR / "spark_buzz.wav", spark_buzz(rng), BUZZ_PEAK)
 
 
 if __name__ == "__main__":

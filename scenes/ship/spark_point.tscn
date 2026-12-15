@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ship/spark_point.gd" id="1_spark_point"]
+[ext_resource type="AudioStream" path="res://assets/audio/ship/spark_fizz_1.wav" id="2_spark_fizz_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ship/spark_fizz_2.wav" id="3_spark_fizz_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/ship/spark_fizz_3.wav" id="4_spark_fizz_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/ship/spark_buzz.wav" id="5_spark_buzz"]
+
+[sub_resource type="Gradient" id="Gradient_spark"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 0.97, 0.85, 1, 1, 0.62, 0.18, 1, 0.55, 0.12, 0.02, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_spark"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_spark"]
+material = SubResource("Material_spark")
+size = Vector3(0.008, 0.05, 0.008)
+
+[node name="SparkPoint" type="Node3D"]
+script = ExtResource("1_spark_point")
+sounds = Array[AudioStream]([ExtResource("2_spark_fizz_1"), ExtResource("3_spark_fizz_2"), ExtResource("4_spark_fizz_3")])
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 14
+lifetime = 0.55
+one_shot = true
+explosiveness = 0.92
+randomness = 0.6
+mesh = SubResource("BoxMesh_spark")
+particle_flag_align_y = true
+direction = Vector3(0, 0.35, 1)
+spread = 50.0
+initial_velocity_min = 0.8
+initial_velocity_max = 3.0
+color_ramp = SubResource("Gradient_spark")
+
+[node name="Flash" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.0
+omni_range = 3.5
+
+[node name="Fizz" type="AudioStreamPlayer3D" parent="."]
+volume_db = -14.0
+unit_size = 3.0
+max_distance = 20.0
+bus = &"World"
+
+[node name="Buzz" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("5_spark_buzz")
+volume_db = -30.0
+unit_size = 1.5
+max_distance = 8.0
+bus = &"World"

@@ -95,6 +95,20 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
   - <https://ntrs.nasa.gov/api/citations/20160002631/downloads/20160002631.pdf>
   - <https://spacearchitect.org/pubs/AIAA-2012-3599.pdf>
 
+### interior_dressing
+
+![interior_dressing](ship_interior/interior_dressing.png)
+
+- Model: `assets/models/ship_interior/interior_dressing.glb` (source `assets/source/ship_interior/interior_dressing.blend`, script `tools/blender/ship_interior/interior_dressing.py`)
+- Dimensions: 5.40 x 11.50 x 3.03 m
+- Triangles: 5226
+- Based on: Spacecraft and submarine interiors after a casualty: exposed frames and ceiling beams, pipe and conduit runs, a dropped air duct, pulled wall panels, a blown junction box and a suit rack with one suit gone (ISS module racks and standoffs, flooded-compartment photographs)
+- Notes: Visual dressing only, written in the coordinates of `scenes/ship/ship.tscn` (x along the ship, nose at -x; y up; the airlock on the +z side) for the interior x -5.7..5.7, y 0.05..3.0, z -2.7..2.7. The nose is at +Y, so the scene turns it to face -X, like the exterior. Nothing is emissive: the wreck is dead apart from the scene's lights and spark points. The airlock chamber, both doorways and the walking routes are left clear, and nothing overhead hangs below 2.1 m where the player can walk. The suit rack, the fallen duct and the toppled locker get collision boxes in the scene.
+- References:
+  - <https://en.wikipedia.org/wiki/International_Standard_Payload_Rack>
+  - <https://en.wikipedia.org/wiki/Destiny_(ISS_module)>
+  - <https://en.wikipedia.org/wiki/Bulkhead_(partition)>
+
 ## equipment
 
 ### oxygen_tank
