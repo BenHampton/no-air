@@ -183,6 +183,34 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
   - <https://airandspace.si.edu/collection-objects/antenna-assembly-s-band-lunar-module-2/nasm_A19711598018>
   - <https://spectrum.ieee.org/apollo-communications>
 
+### ship_exterior
+
+![ship_exterior](surface/ship_exterior.png)
+
+- Model: `assets/models/surface/ship_exterior.glb` (source `assets/source/surface/ship_exterior.blend`, script `tools/blender/surface/ship_exterior.py`)
+- Dimensions: 18.75 x 19.56 x 6.00 m
+- Triangles: 1380
+- Based on: Lifting-body shuttles and dropships (Dream Chaser, HL-20): a blunt nose under a hooded cockpit window, a high wing, a dorsal fin and a block of engine bells, here after a belly landing: nose dug in, one wing torn off, panels missing
+- Separate child objects: `BrokenWing`, `ExteriorLight`
+- Notes: A visual shell only: it wraps the interior box in `scenes/ship/ship.tscn` (x -6..6, y -0.2..3.3, z -3..3 there) and leaves the cockpit window and the airlock doorway open. The nose is at +Y, so the scene turns it to face -X. The geometry is written in the ship scene's coordinates. `ExteriorLight` is the emissive lamp over the airlock door; `BrokenWing` lies on the ground on the side away from the door.
+- References:
+  - <https://en.wikipedia.org/wiki/Dream_Chaser>
+  - <https://en.wikipedia.org/wiki/HL-20_Personnel_Launch_System>
+  - <https://en.wikipedia.org/wiki/Lifting_body>
+
+### regolith_mound
+
+![regolith_mound](surface/regolith_mound.png)
+
+- Model: `assets/models/surface/regolith_mound.glb` (source `assets/source/surface/regolith_mound.blend`, script `tools/blender/surface/regolith_mound.py`)
+- Dimensions: 4.97 x 3.55 x 1.16 m
+- Triangles: 70
+- Based on: Ejecta and spoil heaps: the loose regolith a skidding hull pushes up ahead of it and to either side
+- Notes: The object is named `RegolithMound-col`, so Godot imports it with matching collision. The base is sunk 0.5 m below the origin so the mound can sit on uneven ground. Its colour matches the terrain material in `scenes/main.tscn`.
+- References:
+  - <https://en.wikipedia.org/wiki/Lunar_regolith>
+  - <https://en.wikipedia.org/wiki/Ejecta_blanket>
+
 ## story
 
 ### pilot_suit

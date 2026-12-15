@@ -1,7 +1,8 @@
 class_name Surface
 extends Node3D
 ## Everything on the moon's surface that the run depends on: the repair sites,
-## the parts to carry and the heat sources, and the pilot's suit on the ridge.
+## the parts to carry and the heat sources, the pilot's suit on the ridge, and
+## the mounds the ship ploughed up when it came down.
 ## Re-emits what its children report so that Main only has to wire this node.
 
 signal repair_completed(index: int)
@@ -48,6 +49,9 @@ const OXYGEN_TANK_ID: StringName = &"oxygen_tank"
 ]
 ## What the pilot left on the ridge. It sits on the ground by itself.
 @onready var _pilot_remains: Array[Node3D] = [$PilotSuit, $SuitRock]
+## Holds the mounds of the crash scar: one at the ship's nose and a line down
+## each side of the trench behind its engines.
+@onready var _crash_scar: Node3D = $CrashScar
 
 
 func _ready() -> void:
@@ -75,6 +79,8 @@ func setup(height_at: Callable) -> void:
 		_settle(piece, height_at)
 	for item in carryables:
 		_settle(item, height_at)
+	for mound: Node3D in _crash_scar.get_children():
+		_settle(mound, height_at)
 
 
 func set_conditions(conditions: GameConditions) -> void:

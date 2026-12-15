@@ -4,7 +4,8 @@ extends Node3D
 ## while it is stalled. The airlock chamber shares that air only while it is
 ## pressurised. Interior lights and their fixtures follow the generator's
 ## charge and go out when its power cell is pulled, which also shuts down the
-## terminal. A wall gauge shows how much of the day or night is left, and the
+## terminal. The lamp over the airlock door outside is on the same supply but
+## flickers. A wall gauge shows how much of the day or night is left, and the
 ## cockpit readout shows the relay signal.
 
 ## The pressurised interior in the ship's local space. Matches Hull/Interior.
@@ -22,11 +23,19 @@ const NIGHT_CLOCK_COLOR := Color(0.45, 0.4, 1.0)
 ## The repair, counting from 0, that is done with the signal readout. Matches
 ## repair_index of AntennaMast/Alignment in surface.tscn.
 const ALIGNMENT_REPAIR: int = 3
+## How much of its light the exterior lamp keeps while it flickers out.
+const FLICKER_DIM: float = 0.15
 
 ## Seconds for a full ship to empty with the generator stalled.
 @export var drain_time: float = 60.0
 ## Seconds for an empty ship to fill with the generator running.
 @export var refill_time: float = 30.0
+
+## The share of the time the exterior lamp is flickered out.
+@export_range(0.0, 1.0) var flicker_chance: float = 0.3
+## The shortest and longest the exterior lamp holds one state, in seconds.
+@export var flicker_min_time: float = 0.04
+@export var flicker_max_time: float = 0.7
 
 var air: float = 1.0
 
@@ -36,6 +45,11 @@ var _light_energies: Array[float] = []
 ## charge. In the order of _lights.
 var _lens_materials: Array[StandardMaterial3D] = []
 var _lens_energies: Array[float] = []
+var _exterior_energy: float = 0.0
+var _exterior_lens_material: StandardMaterial3D
+var _exterior_lens_energy: float = 0.0
+var _flicker_time: float = 0.0
+var _flicker_level: float = 1.0
 
 @onready var generator: Generator = $Generator
 ## The cell that runs the generator, in its socket until the player pulls it.
@@ -60,6 +74,9 @@ var _lens_energies: Array[float] = []
 	$CockpitFixture/EmergencyLight/Lens,
 	$AirlockFixture/EmergencyLight/Lens,
 ]
+@onready var _exterior_light: OmniLight3D = $ExteriorLight
+# Part of the imported hull model, so it can only be reached by path.
+@onready var _exterior_lens: MeshInstance3D = $Exterior/ShipExterior/ExteriorLight
 
 
 func _ready() -> void:
@@ -74,6 +91,11 @@ func _ready() -> void:
 		_lenses[i].material_override = material
 		_lens_materials.append(material)
 		_lens_energies.append(material.emission_energy_multiplier)
+
+	_exterior_energy = _exterior_light.light_energy
+	_exterior_lens_material = _exterior_lens.get_active_material(0).duplicate()
+	_exterior_lens.material_override = _exterior_lens_material
+	_exterior_lens_energy = _exterior_lens_material.emission_energy_multiplier
 
 	power_cell.picked_up.connect(_on_power_cell_picked_up)
 	generator.cell_removed.connect(terminal.set_powered.bind(false))
@@ -90,6 +112,14 @@ func _process(delta: float) -> void:
 	for i in _lights.size():
 		_lights[i].light_energy = _light_energies[i] * light_level
 		_lens_materials[i].emission_energy_multiplier = _lens_energies[i] * light_level
+
+	_flicker_time -= delta
+	if _flicker_time <= 0.0:
+		_flicker_time = randf_range(flicker_min_time, flicker_max_time)
+		_flicker_level = FLICKER_DIM if randf() < flicker_chance else 1.0
+	var exterior_level := light_level * _flicker_level
+	_exterior_light.light_energy = _exterior_energy * exterior_level
+	_exterior_lens_material.emission_energy_multiplier = _exterior_lens_energy * exterior_level
 
 
 func set_conditions(conditions: GameConditions) -> void:

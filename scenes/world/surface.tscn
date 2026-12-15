@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/amplifier.tscn" id="9_amplifier"]
 [ext_resource type="PackedScene" path="res://scenes/world/heat_source.tscn" id="10_heat_source"]
 [ext_resource type="PackedScene" path="res://assets/models/story/pilot_suit.glb" id="11_pilot_suit"]
+[ext_resource type="PackedScene" path="res://assets/models/surface/regolith_mound.glb" id="12_regolith_mound"]
 
 [sub_resource type="StandardMaterial3D" id="Material_wreckage"]
 albedo_color = Color(0.22, 0.23, 0.25, 1)
@@ -313,6 +314,65 @@ mesh = SubResource("BoxMesh_suit_rock")
 [node name="Collision" type="CollisionShape3D" parent="SuitRock"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 shape = SubResource("BoxShape3D_suit_rock")
+
+[node name="CrashScar" type="Node3D" parent="."]
+
+[node name="NoseMound" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(0, 0, 1.6, 0, 1.6, 0, -1.6, 0, 0, -10.4, 0, 0.4)
+
+[node name="NoseMoundLeft" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(0.9969, 0, 0.4649, 0, 1.2, 0, -0.4649, 0, 0.9969, -8.8, 0, -3.5)
+
+[node name="NoseMoundRight" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(1.0337, 0, -0.3762, 0, 1, 0, 0.3762, 0, 1.0337, -8.8, 0, 3.6)
+
+[node name="BermLeft1" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(1.2449, 0, 0.0814, 0, 1.3103, 0, -0.0814, 0, 1.2449, 10.0442, 0, -3.696)
+
+[node name="BermLeft2" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(1.1301, 0, -0.1722, 0, 1.0216, 0, 0.1722, 0, 1.1301, 12.9132, 0, -4.07)
+
+[node name="BermLeft3" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(1.259, 0, -0.0187, 0, 1.3292, 0, 0.0187, 0, 1.259, 16.7703, 0, -4.0692)
+
+[node name="BermLeft4" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(1.02, 0, 0.0149, 0, 1.1186, 0, -0.0149, 0, 1.02, 20.3349, 0, -4.0944)
+
+[node name="BermLeft5" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(1.0526, 0, 0.0603, 0, 0.9705, 0, -0.0603, 0, 1.0526, 23.164, 0, -4.0066)
+
+[node name="BermLeft6" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(0.8481, 0, 0.1173, 0, 0.9859, 0, -0.1173, 0, 0.8481, 27.3655, 0, -3.7782)
+
+[node name="BermLeft7" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(0.9064, 0, 0.1734, 0, 0.9024, 0, -0.1734, 0, 0.9064, 30.8211, 0, -3.716)
+
+[node name="BermLeft8" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(0.8738, 0, -0.2034, 0, 0.7956, 0, 0.2034, 0, 0.8738, 34.1789, 0, -3.478)
+
+[node name="BermRight1" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(1.3822, 0, -0.1737, 0, 1.3971, 0, 0.1737, 0, 1.3822, 9.9362, 0, 3.9013)
+
+[node name="BermRight2" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(1.2055, 0, 0.0639, 0, 1.4023, 0, -0.0639, 0, 1.2055, 13.2509, 0, 3.8681)
+
+[node name="BermRight3" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(1.1399, 0, 0.3633, 0, 1.2784, 0, -0.3633, 0, 1.1399, 17.2289, 0, 4.0851)
+
+[node name="BermRight4" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(0.9897, 0, 0.2572, 0, 1.0509, 0, -0.2572, 0, 0.9897, 20.5606, 0, 4.1717)
+
+[node name="BermRight5" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(1.0616, 0, 0.0491, 0, 0.9713, 0, -0.0491, 0, 1.0616, 23.3111, 0, 4.0653)
+
+[node name="BermRight6" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(0.834, 0, -0.2206, 0, 0.9664, 0, 0.2206, 0, 0.834, 27.3539, 0, 4.1918)
+
+[node name="BermRight7" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(0.8498, 0, 0.1449, 0, 0.9906, 0, -0.1449, 0, 0.8498, 30.0508, 0, 3.6351)
+
+[node name="BermRight8" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
+transform = Transform3D(0.7121, 0, 0.0984, 0, 0.6702, 0, -0.0984, 0, 0.7121, 33.9145, 0, 3.436)
 
 [editable path="AntennaMast/CableRepair"]
 [editable path="AntennaMast/PanelRepair"]
