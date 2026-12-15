@@ -87,7 +87,7 @@ def at_z(z, profile):
     return [(x, y, z) for x, y in profile]
 
 
-def side_plating(m, side, rng):
+def side_plating(m, side, rng, intact=False):
     for col in range(len(PANEL_COLUMNS) - 1):
         x = (PANEL_COLUMNS[col] + PANEL_GAP, PANEL_COLUMNS[col + 1] - PANEL_GAP)
         for row, (y0, y1) in enumerate(PANEL_ROWS):
@@ -95,13 +95,13 @@ def side_plating(m, side, rng):
                 continue                                             # the airlock doorway
             y = (y0 + PANEL_GAP, y1 - PANEL_GAP)
             z = sorted((side * (HALF_WIDTH - 0.02), side * SIDE))
-            if (side, col, row) in MISSING_PANELS:
+            if not intact and (side, col, row) in MISSING_PANELS:
                 gbox(m, x, y, sorted((side * (HALF_WIDTH - 0.02), side * (HALF_WIDTH + 0.012))), "charcoal")
                 for k in range(4):                                   # the ribs the plate was fixed to
                     rx = x[0] + 0.25 + k * 0.48
                     gbox(m, (rx, rx + 0.07), y, sorted((side * HALF_WIDTH, side * (SIDE - 0.01))), "dark_grey")
                 continue
-            if (side, col, row) in SCORCHED_PANELS:
+            if not intact and (side, col, row) in SCORCHED_PANELS:
                 mat = "charcoal"
             else:
                 mat = "panel_grey" if rng.random() < 0.3 else "hull_white"
@@ -118,20 +118,27 @@ def skirt(m, side, x0, x1):
     solid(m, [at_x(x0, profile), at_x(x1, profile)], "panel_grey")
 
 
-def build():
+def mirrored(sections):
+    """The sections of a loft on the other side of the ship's centre line."""
+    return [[(x, y, -z) for x, y, z in section] for section in sections]
+
+
+def build(intact=False):
+    """The crashed hull, or with intact=True the ship as it flew: see ship_flight.py."""
     rng = random.Random(4)
     m = Mesh()
 
     # ---- sides
-    side_plating(m, 1, rng)
-    side_plating(m, -1, rng)
+    side_plating(m, 1, rng, intact)
+    side_plating(m, -1, rng, intact)
     skirt(m, 1, -END, DOOR_X[0] - 0.28)
     skirt(m, 1, DOOR_X[1] + 0.28, END)
     skirt(m, -1, -END, END)
     # a plate hanging by its top edge, under one of the gaps
-    hang = [(-3.9, 2.15), (-2.1, 2.15), (-2.1, 2.1), (-3.9, 2.1)]
-    solid(m, [[(x, y, -SIDE) for x, y in hang], [(x + 0.1, y - 1.0, -SIDE - 0.5 - 0.04 * i) for i, (x, y) in enumerate(hang)]],
-          "hull_white")
+    if not intact:
+        hang = [(-3.9, 2.15), (-2.1, 2.15), (-2.1, 2.1), (-3.9, 2.1)]
+        solid(m, [[(x, y, -SIDE) for x, y in hang],
+                  [(x + 0.1, y - 1.0, -SIDE - 0.5 - 0.04 * i) for i, (x, y) in enumerate(hang)]], "hull_white")
 
     # ---- airlock doorway (door side, column 2..4 m, up to the first row of plating)
     for x in ((DOOR_X[0] - 0.28, DOOR_X[0]), (DOOR_X[1], DOOR_X[1] + 0.28)):
@@ -150,10 +157,20 @@ def build():
         gbox(m, (-END - 0.04, -END), (1.2, 2.36), (z, z + 0.06), "dark_grey")
 
     # ---- nose: runs down from under the window into the ground, knocked off line by the impact
+    if intact:
+        nose = [
+            [(-2.2, -0.25), (2.2, -0.25), (2.1, 0.95), (-2.1, 0.95)],
+            [(-0.9, 0.0), (0.9, 0.0), (0.8, 0.6), (-0.8, 0.6)],
+        ]
+    else:
+        nose = [
+            [(-2.1, -0.4), (2.3, -0.4), (2.2, 0.95), (-2.0, 0.85)],
+            [(-0.5, -0.7), (1.3, -0.7), (1.2, 0.15), (-0.4, 0.05)],
+        ]
     solid(m, [
         at_x(-HALF_LENGTH - 0.02, [(-SIDE, -0.25), (SIDE, -0.25), (SIDE, 1.25), (-SIDE, 1.25)]),
-        at_x(-8.4, [(-2.1, -0.4), (2.3, -0.4), (2.2, 0.95), (-2.0, 0.85)]),
-        at_x(-10.6, [(-0.5, -0.7), (1.3, -0.7), (1.2, 0.15), (-0.4, 0.05)]),
+        at_x(-8.4, nose[0]),
+        at_x(-10.6, nose[1]),
     ], "hull_white")
     gbox(m, (-6.6, -6.02), (1.25, 1.31), (-1.9, 1.9), "dark_grey")              # sill under the window
     for z in (-2.5, 2.5):                                                       # thruster blocks
@@ -172,14 +189,16 @@ def build():
               at_z(0.08, [(2.5, 3.9), (5.8, 3.9), (6.3, 5.3), (5.3, 5.3)])], "panel_grey")   # dorsal fin
     gbox(m, (-1.2, 0.2), (3.93, 4.1), (-0.6, 0.6), "panel_grey")                # roof hatch
     gbox(m, (1.0, 1.6), (3.93, 4.2), (0.7, 1.2), "dark_grey")                   # vent
-    m.tube(P(-3.0, 3.9, 0.9), P(-3.5, 5.2, 0.9), 0.03, "metal_light", segs=5)   # bent aerial
+    # aerial, bent in the crash
+    m.tube(P(-3.0, 3.9, 0.9), P(-3.0 if intact else -3.5, 5.2, 0.9), 0.03, "metal_light", segs=5)
     m.cyl(0.35, 0.12, P(-4.2, 4.0, -0.7), "dark_grey", segs=8)                  # sensor dome base
     m.cyl(0.25, 0.16, P(-4.2, 4.1, -0.7), "glass_dark", segs=8, r2=0.12)
 
     # ---- engine block
     gbox(m, (HALF_LENGTH - 0.02, END), (FLOOR_Y, ROOF_Y), (-SIDE, SIDE), "panel_grey")
     gbox(m, (HALF_LENGTH, 7.4), (0.1, 3.0), (-2.5, 2.5), "dark_grey")
-    for z, end in ((1.25, (8.7, 1.55, 1.25)), (-1.25, (8.55, 1.15, -1.65))):    # the second bell is knocked askew
+    askew = (8.7, 1.55, -1.25) if intact else (8.55, 1.15, -1.65)               # the second bell is knocked askew
+    for z, end in ((1.25, (8.7, 1.55, 1.25)), (-1.25, askew)):
         m.tube(P(7.4, 1.55, z), P(*end), 0.7, "charcoal", segs=10, r2=0.95)
         m.tube(P(7.0, 1.55, z), P(7.4, 1.55, z), 0.5, "metal_light", segs=10, r2=0.7)
     m.tube(P(7.4, 2.6, 0.0), P(8.1, 2.6, 0.0), 0.3, "charcoal", segs=8, r2=0.42)
@@ -188,21 +207,31 @@ def build():
 
     # ---- wings: high on the hull, so the door side one roofs over the airlock
     root = [(0.8, 2.45), (5.6, 2.45), (5.6, 2.75), (0.8, 2.75)]
-    solid(m, [at_z(HALF_WIDTH + 0.02, root),
-              at_z(5.6, [(2.2, 2.42), (5.7, 2.42), (5.7, 2.66), (2.2, 2.66)]),
-              at_z(7.2, [(3.6, 2.05), (5.5, 2.05), (5.5, 2.18), (3.6, 2.18)])], "hull_white")
-    solid(m, [at_z(-HALF_WIDTH - 0.02, root),
-              at_z(-4.3, [(1.2, 2.5), (5.3, 2.47), (5.2, 2.7), (1.5, 2.72)])], "hull_white")
-    gbox(m, (1.2, 5.3), (2.5, 2.7), (-4.34, -4.3), "charcoal")                  # torn end
-    for x, reach in ((1.9, 0.5), (3.2, 0.9), (4.6, 0.35)):                      # spars left sticking out
-        gbox(m, (x, x + 0.1), (2.54, 2.66), (-4.3 - reach, -4.3), "dark_grey")
-
-    root_ob = m.obj("ShipExterior")
+    wing = [at_z(HALF_WIDTH + 0.02, root),
+            at_z(5.6, [(2.2, 2.42), (5.7, 2.42), (5.7, 2.66), (2.2, 2.66)]),
+            at_z(7.2, [(3.6, 2.05), (5.5, 2.05), (5.5, 2.18), (3.6, 2.18)])]
+    solid(m, wing, "hull_white")
+    if intact:
+        # what the window, the doorway and the open belly would otherwise show through to
+        gbox(m, (-HALF_LENGTH, HALF_LENGTH), (FLOOR_Y - 0.04, ROOF_Y), (-HALF_WIDTH, HALF_WIDTH), "glass_dark")
+        root_ob = m.obj("ShipFlight")
+        torn = Mesh()
+        solid(torn, mirrored(wing), "hull_white")
+        torn.obj("TornWing", root_ob, origin=P(3.2, 2.6, -HALF_WIDTH))
+    else:
+        solid(m, [at_z(-HALF_WIDTH - 0.02, root),
+                  at_z(-4.3, [(1.2, 2.5), (5.3, 2.47), (5.2, 2.7), (1.5, 2.72)])], "hull_white")
+        gbox(m, (1.2, 5.3), (2.5, 2.7), (-4.34, -4.3), "charcoal")                  # torn end
+        for x, reach in ((1.9, 0.5), (3.2, 0.9), (4.6, 0.35)):                      # spars left sticking out
+            gbox(m, (x, x + 0.1), (2.54, 2.66), (-4.3 - reach, -4.3), "dark_grey")
+        root_ob = m.obj("ShipExterior")
 
     # ---- lamp over the airlock door, under the wing
     lamp = Mesh()
     gbox(lamp, (2.85, 3.15), (2.35, 2.44), (SIDE, 3.22), "emit_amber")
     lamp.obj("ExteriorLight", root_ob, origin=P(3.0, 2.4, 3.13))
+    if intact:
+        return root_ob
 
     # ---- the torn-off wing, lying on the ground on the far side
     lie = (Matrix.Translation((2.5, 0.36, -7.0)) @ Matrix.Rotation(math.radians(156), 4, "Y")

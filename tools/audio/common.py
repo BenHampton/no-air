@@ -2,6 +2,7 @@
 
 Standard library only. Not run on its own; the make_*_sounds.py scripts import it:
 
+    python3 tools/audio/make_intro_sounds.py
     python3 tools/audio/make_night_sounds.py
     python3 tools/audio/make_ship_sounds.py
     python3 tools/audio/make_suit_sounds.py

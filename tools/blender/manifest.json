@@ -222,6 +222,35 @@
     ],
     "triangles": 228
   },
+  "story/crew_suit": {
+    "based_on": "The same Apollo A7L-type suit as `pilot_suit` (bubble helmet with a dark visor, chest control unit, PLSS-sized backpack), worn and upright, with the red commander's stripes NASA added from Apollo 13 on done in the game's one warning colour",
+    "category": "story",
+    "dimensions": [
+      0.78,
+      0.61,
+      1.85
+    ],
+    "name": "crew_suit",
+    "notes": "Faces +Y, 1.84 m tall. No armature: `ArmLeft`, `ArmRight`, `LegLeft` and `LegRight` have their origins at the shoulder and hip, and `ForearmLeft`, `ForearmRight`, `ShinLeft` and `ShinRight` are their children with origins at the elbow and knee; rotate them to pose the figure. `CommandStripe` is the captain's marking (helmet crest, shoulder caps, chest and backpack bands); hide it for any other crew member.",
+    "order": 2,
+    "parts": [
+      "ArmLeft",
+      "ForearmLeft",
+      "ArmRight",
+      "ForearmRight",
+      "CommandStripe",
+      "LegLeft",
+      "ShinLeft",
+      "LegRight",
+      "ShinRight"
+    ],
+    "references": [
+      "https://en.wikipedia.org/wiki/Apollo/Skylab_spacesuit",
+      "https://en.wikipedia.org/wiki/Primary_life_support_system",
+      "https://www.nasa.gov/history/alsj/alsj-CDRStripes.html"
+    ],
+    "triangles": 598
+  },
   "story/pilot_suit": {
     "based_on": "Apollo A7L-type extravehicular suit: bubble helmet with a dark outer visor, chest control unit, and a backpack sized like the Apollo PLSS (66 x 46 x 25 cm) with the oxygen purge unit on top, posed sitting as the story's static suit on the ridge",
     "category": "story",
@@ -265,6 +294,25 @@
     ],
     "triangles": 532
   },
+  "surface/comet": {
+    "based_on": "Comet nuclei photographed close up (67P/Churyumov-Gerasimenko, 103P/Hartley): a lumpy two-lobed body of dark dirty ice with a few bright patches where fresh ice is venting",
+    "category": "surface",
+    "dimensions": [
+      1.99,
+      3.14,
+      1.78
+    ],
+    "name": "comet",
+    "notes": "For the intro only (`scenes/intro/crash_intro.tscn`). About 3 m long along Y, origin at its centre, not its base. The bright faces are emissive; the tail is particles and a cone in the scene.",
+    "order": 7,
+    "parts": [],
+    "references": [
+      "https://en.wikipedia.org/wiki/67P/Churyumov%E2%80%93Gerasimenko",
+      "https://en.wikipedia.org/wiki/103P/Hartley",
+      "https://en.wikipedia.org/wiki/Comet_nucleus"
+    ],
+    "triangles": 160
+  },
   "surface/escape_pod": {
     "based_on": "Soyuz descent module (a 2.2 m diameter, 2.1 m tall 'headlight' capsule: shallow heat shield, bell-shaped hull narrowing to a top hatch, small portholes), stood on landing legs over a launch engine",
     "category": "surface",
@@ -288,6 +336,25 @@
       "https://en.wikipedia.org/wiki/Reentry_capsule"
     ],
     "triangles": 920
+  },
+  "surface/moon_globe": {
+    "based_on": "Airless cratered moons photographed from orbit (the lunar far side, Callisto, Mimas): overlapping bowl craters with raised rims on a grey ball, and darker plains where old basins filled in",
+    "category": "surface",
+    "dimensions": [
+      100.15,
+      100.0,
+      100.11
+    ],
+    "name": "moon_globe",
+    "notes": "For the intro only (`scenes/intro/crash_intro.tscn`). A ball 100 m across with its origin at the centre, not the base; the scene scales it up to stand in for the moon below the ship. No collision.",
+    "order": 6,
+    "parts": [],
+    "references": [
+      "https://en.wikipedia.org/wiki/Far_side_of_the_Moon",
+      "https://en.wikipedia.org/wiki/Callisto_(moon)",
+      "https://en.wikipedia.org/wiki/Impact_crater"
+    ],
+    "triangles": 20480
   },
   "surface/regolith_mound": {
     "based_on": "Ejecta and spoil heaps: the loose regolith a skidding hull pushes up ahead of it and to either side",
@@ -328,5 +395,27 @@
       "https://en.wikipedia.org/wiki/Lifting_body"
     ],
     "triangles": 1380
+  },
+  "surface/ship_flight": {
+    "based_on": "The same lifting-body shuttle as `ship_exterior` (Dream Chaser, HL-20), before the crash: both wings, every plate in place, the nose and the engine bells straight",
+    "category": "surface",
+    "dimensions": [
+      14.4,
+      19.3,
+      5.55
+    ],
+    "name": "ship_flight",
+    "notes": "For the intro only (`scenes/intro/crash_intro.tscn`). Same coordinates and size as `ship_exterior`, so the nose is at +Y. The hull is plugged with a dark box, so the cockpit window reads as glass and nothing shows through. `TornWing` is the wing the crash tears off, a separate object with its origin at the wing root; `ExteriorLight` is the lamp over the airlock door.",
+    "order": 4,
+    "parts": [
+      "ExteriorLight",
+      "TornWing"
+    ],
+    "references": [
+      "https://en.wikipedia.org/wiki/Dream_Chaser",
+      "https://en.wikipedia.org/wiki/HL-20_Personnel_Launch_System",
+      "https://en.wikipedia.org/wiki/Lifting_body"
+    ],
+    "triangles": 1032
   }
 }

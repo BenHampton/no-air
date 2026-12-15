@@ -1,0 +1,697 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/intro/crash_intro.gd" id="1_crash_intro"]
+[ext_resource type="Shader" path="res://assets/shaders/space_sky.gdshader" id="2_sky"]
+[ext_resource type="Script" path="res://scripts/intro/cruise_shot.gd" id="3_cruise_shot"]
+[ext_resource type="Script" path="res://scripts/intro/radar_shot.gd" id="4_radar_shot"]
+[ext_resource type="Script" path="res://scripts/intro/strike_shot.gd" id="5_strike_shot"]
+[ext_resource type="Script" path="res://scripts/intro/breach_shot.gd" id="6_breach_shot"]
+[ext_resource type="Script" path="res://scripts/intro/drift_shot.gd" id="7_drift_shot"]
+[ext_resource type="Script" path="res://scripts/intro/impact_shot.gd" id="8_impact_shot"]
+[ext_resource type="PackedScene" path="res://scenes/intro/cockpit_set.tscn" id="9_cockpit_set"]
+[ext_resource type="PackedScene" path="res://scenes/intro/crew_figure.tscn" id="10_crew_figure"]
+[ext_resource type="PackedScene" path="res://assets/models/surface/ship_flight.glb" id="11_ship_flight"]
+[ext_resource type="PackedScene" path="res://assets/models/surface/moon_globe.glb" id="12_moon_globe"]
+[ext_resource type="PackedScene" path="res://assets/models/surface/comet.glb" id="13_comet"]
+[ext_resource type="PackedScene" path="res://assets/models/surface/regolith_mound.glb" id="14_regolith_mound"]
+[ext_resource type="AudioStream" path="res://assets/audio/intro/hull_rumble.wav" id="15_hull_rumble"]
+[ext_resource type="AudioStream" path="res://assets/audio/intro/klaxon.wav" id="16_klaxon"]
+[ext_resource type="AudioStream" path="res://assets/audio/intro/proximity_alarm.wav" id="17_proximity_alarm"]
+[ext_resource type="AudioStream" path="res://assets/audio/intro/hull_strike.wav" id="18_hull_strike"]
+[ext_resource type="AudioStream" path="res://assets/audio/intro/breach.wav" id="19_breach"]
+[ext_resource type="AudioStream" path="res://assets/audio/intro/impact.wav" id="20_impact"]
+[ext_resource type="AudioStream" path="res://assets/audio/suit/breath_in.wav" id="21_breath_in"]
+[ext_resource type="AudioStream" path="res://assets/audio/suit/breath_out.wav" id="22_breath_out"]
+[ext_resource type="AudioStream" path="res://assets/audio/ship/spark_fizz_1.wav" id="23_spark_fizz_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ship/spark_fizz_2.wav" id="24_spark_fizz_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/ship/spark_fizz_3.wav" id="25_spark_fizz_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/suit/radio_bed.wav" id="26_radio_bed"]
+[ext_resource type="AudioStream" path="res://assets/audio/suit/radio_voice_1.wav" id="27_radio_voice_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/suit/radio_voice_2.wav" id="28_radio_voice_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/suit/radio_voice_3.wav" id="29_radio_voice_3"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("2_sky")
+
+[sub_resource type="Sky" id="Sky_space"]
+sky_material = SubResource("ShaderMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_space"]
+background_mode = 2
+sky = SubResource("Sky_space")
+ambient_light_source = 2
+ambient_light_color = Color(0.35, 0.4, 0.5, 1)
+ambient_light_energy = 0.3
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="Material_regolith"]
+albedo_color = Color(0.45, 0.45, 0.47, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_rock"]
+albedo_color = Color(0.33, 0.33, 0.35, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_trench"]
+albedo_color = Color(0.24, 0.24, 0.26, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_dust"]
+albedo_color = Color(0.5, 0.5, 0.52, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_plate"]
+albedo_color = Color(0.72, 0.71, 0.66, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Material_flash"]
+shading_mode = 0
+albedo_color = Color(1, 0.9, 0.7, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_spark"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="StandardMaterial3D" id="Material_ice"]
+shading_mode = 0
+albedo_color = Color(0.8, 0.94, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_comet_tail"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.55, 0.8, 1, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="Material_comet_tail_core"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.85, 0.95, 1, 0.22)
+
+[sub_resource type="Gradient" id="Gradient_spark"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 0.97, 0.85, 1, 1, 0.62, 0.18, 1, 0.55, 0.12, 0.02, 1)
+
+[sub_resource type="Curve" id="Curve_dust_size"]
+_data = [Vector2(0, 0.25), 0.0, 3.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.5, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -6.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="SphereMesh" id="SphereMesh_flash"]
+material = SubResource("Material_flash")
+radius = 1.4
+height = 2.8
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_big_spark"]
+material = SubResource("Material_spark")
+size = Vector3(0.05, 0.4, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_plate"]
+material = SubResource("Material_plate")
+size = Vector3(0.55, 0.04, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_scrap"]
+material = SubResource("Material_plate")
+size = Vector3(0.16, 0.03, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ice"]
+material = SubResource("Material_ice")
+size = Vector3(0.22, 0.22, 0.22)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_comet_tail"]
+material = SubResource("Material_comet_tail")
+top_radius = 0.2
+bottom_radius = 1.9
+height = 30.0
+radial_segments = 7
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_comet_tail_core"]
+material = SubResource("Material_comet_tail_core")
+top_radius = 0.1
+bottom_radius = 1.5
+height = 16.0
+radial_segments = 6
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="SphereMesh" id="SphereMesh_dust"]
+material = SubResource("Material_dust")
+radial_segments = 6
+rings = 3
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+material = SubResource("Material_regolith")
+size = Vector2(4000, 4000)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trench"]
+material = SubResource("Material_trench")
+size = Vector3(5.5, 0.06, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rock"]
+material = SubResource("Material_rock")
+size = Vector3(0.7, 0.45, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lens_plate"]
+material = SubResource("Material_plate")
+size = Vector3(3, 0.08, 2)
+
+[node name="CrashIntro" type="Node3D"]
+script = ExtResource("1_crash_intro")
+radio_voices = Array[AudioStream]([ExtResource("27_radio_voice_1"), ExtResource("28_radio_voice_2"), ExtResource("29_radio_voice_3")])
+spark_sounds = Array[AudioStream]([ExtResource("23_spark_fizz_1"), ExtResource("24_spark_fizz_2"), ExtResource("25_spark_fizz_3")])
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_space")
+
+[node name="CruiseShot" type="Node3D" parent="."]
+transform = Transform3D(-0.5408, 0.2877, 0.7904, 0, 0.9397, -0.342, -0.8412, -0.1849, -0.5081, 0, 0, 0)
+visible = false
+script = ExtResource("3_cruise_shot")
+duration = 6.5
+rumble_db = -22.0
+
+[node name="Camera" type="Camera3D" parent="CruiseShot"]
+fov = 50.0
+near = 0.3
+far = 9000.0
+
+[node name="Sun" type="DirectionalLight3D" parent="CruiseShot"]
+transform = Transform3D(0.8593, -0.1123, 0.499, 0, 0.9756, 0.2196, -0.5115, -0.1887, 0.8383, 0, 0, 0)
+light_energy = 1.5
+shadow_enabled = true
+directional_shadow_max_distance = 120.0
+
+[node name="Moon" parent="CruiseShot" instance=ExtResource("12_moon_globe")]
+transform = Transform3D(60, 0, 0, 0, 60, 0, 0, 0, 60, 0, -3200, -700)
+
+[node name="Ship" type="Node3D" parent="CruiseShot"]
+
+[node name="Model" parent="CruiseShot/Ship" instance=ExtResource("11_ship_flight")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, -1.6, 0)
+
+[node name="RadarShot" type="Node3D" parent="."]
+transform = Transform3D(0.9306, 0.2879, -0.226, -0.2955, 0.9553, 0, 0.2159, 0.0668, 0.9741, 0, 0, 0)
+visible = false
+script = ExtResource("4_radar_shot")
+duration = 6.0
+exterior = false
+rumble_db = -14.0
+
+[node name="Camera" type="Camera3D" parent="RadarShot"]
+transform = Transform3D(-0.2228, -0.0434, 0.9739, 0, 0.999, 0.0445, -0.9749, 0.0099, -0.2226, -3.55, 1.5, 0.15)
+fov = 55.0
+near = 0.1
+far = 9000.0
+
+[node name="Cockpit" parent="RadarShot" instance=ExtResource("9_cockpit_set")]
+
+[node name="StrikeShot" type="Node3D" parent="."]
+transform = Transform3D(-0.5408, 0.2877, 0.7904, 0, 0.9397, -0.342, -0.8412, -0.1849, -0.5081, 0, 0, 0)
+visible = false
+script = ExtResource("5_strike_shot")
+duration = 4.5
+
+[node name="Camera" type="Camera3D" parent="StrikeShot"]
+fov = 50.0
+near = 0.3
+far = 9000.0
+
+[node name="Sun" type="DirectionalLight3D" parent="StrikeShot"]
+transform = Transform3D(0.8593, -0.1123, 0.499, 0, 0.9756, 0.2196, -0.5115, -0.1887, 0.8383, 0, 0, 0)
+light_energy = 1.5
+shadow_enabled = true
+directional_shadow_max_distance = 120.0
+
+[node name="Moon" parent="StrikeShot" instance=ExtResource("12_moon_globe")]
+transform = Transform3D(60, 0, 0, 0, 60, 0, 0, 0, 60, 0, -3200, -700)
+
+[node name="Ship" type="Node3D" parent="StrikeShot"]
+
+[node name="Model" parent="StrikeShot/Ship" instance=ExtResource("11_ship_flight")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, -1.6, 0)
+
+[node name="StrikePoint" type="Node3D" parent="StrikeShot/Ship"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.8, 3.1)
+
+[node name="Flash" type="OmniLight3D" parent="StrikeShot/Ship/StrikePoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1)
+light_color = Color(1, 0.85, 0.6, 1)
+light_energy = 0.0
+omni_range = 16.0
+
+[node name="FlashCore" type="MeshInstance3D" parent="StrikeShot/Ship/StrikePoint"]
+visible = false
+mesh = SubResource("SphereMesh_flash")
+
+[node name="Sparks" type="CPUParticles3D" parent="StrikeShot/Ship/StrikePoint"]
+emitting = false
+amount = 48
+lifetime = 1.3
+one_shot = true
+explosiveness = 0.95
+randomness = 0.6
+local_coords = false
+mesh = SubResource("BoxMesh_big_spark")
+particle_flag_align_y = true
+direction = Vector3(0, 0.3, 1)
+spread = 65.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 4.0
+initial_velocity_max = 16.0
+color_ramp = SubResource("Gradient_spark")
+
+[node name="Plates" type="CPUParticles3D" parent="StrikeShot/Ship/StrikePoint"]
+emitting = false
+amount = 16
+lifetime = 8.0
+one_shot = true
+explosiveness = 1.0
+randomness = 0.5
+local_coords = false
+mesh = SubResource("BoxMesh_plate")
+particle_flag_rotate_y = true
+direction = Vector3(0.2, 0.3, 1)
+spread = 55.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 6.0
+angular_velocity_min = -300.0
+angular_velocity_max = 300.0
+angle_max = 360.0
+scale_amount_min = 0.6
+scale_amount_max = 1.6
+
+[node name="Trail" type="CPUParticles3D" parent="StrikeShot/Ship/StrikePoint"]
+emitting = false
+amount = 30
+lifetime = 3.5
+randomness = 0.5
+local_coords = false
+mesh = SubResource("BoxMesh_scrap")
+particle_flag_rotate_y = true
+direction = Vector3(0, 0.2, 1)
+spread = 40.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.5
+initial_velocity_max = 3.0
+angular_velocity_min = -400.0
+angular_velocity_max = 400.0
+angle_max = 360.0
+scale_amount_min = 0.6
+scale_amount_max = 2.0
+
+[node name="Ice" type="CPUParticles3D" parent="StrikeShot/Ship/StrikePoint"]
+emitting = false
+amount = 60
+lifetime = 2.2
+one_shot = true
+explosiveness = 0.97
+randomness = 0.6
+local_coords = false
+mesh = SubResource("BoxMesh_ice")
+particle_flag_rotate_y = true
+direction = Vector3(-1, -0.2, 0.4)
+spread = 75.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 6.0
+initial_velocity_max = 30.0
+angular_velocity_min = -400.0
+angular_velocity_max = 400.0
+angle_max = 360.0
+scale_amount_min = 0.5
+scale_amount_max = 2.5
+scale_amount_curve = SubResource("Curve_shrink")
+
+[node name="Comet" type="Node3D" parent="StrikeShot"]
+
+[node name="Nucleus" parent="StrikeShot/Comet" instance=ExtResource("13_comet")]
+transform = Transform3D(1.3, 0, 0, 0, 0, 1.3, 0, -1.3, 0, 0, 0, 0)
+
+[node name="Glow" type="OmniLight3D" parent="StrikeShot/Comet"]
+light_color = Color(0.75, 0.92, 1, 1)
+light_energy = 6.0
+omni_range = 30.0
+
+[node name="Tail" type="MeshInstance3D" parent="StrikeShot/Comet"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 15)
+mesh = SubResource("CylinderMesh_comet_tail")
+
+[node name="TailCore" type="MeshInstance3D" parent="StrikeShot/Comet"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 8)
+mesh = SubResource("CylinderMesh_comet_tail_core")
+
+[node name="TailParticles" type="CPUParticles3D" parent="StrikeShot/Comet"]
+amount = 80
+lifetime = 0.7
+randomness = 0.5
+local_coords = false
+mesh = SubResource("BoxMesh_ice")
+emission_shape = 1
+emission_sphere_radius = 1.2
+direction = Vector3(0, 0, 1)
+spread = 180.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.5
+initial_velocity_max = 4.0
+scale_amount_min = 0.5
+scale_amount_max = 2.0
+scale_amount_curve = SubResource("Curve_shrink")
+
+[node name="BreachShot" type="Node3D" parent="."]
+transform = Transform3D(0.9306, 0.2879, -0.226, -0.2955, 0.9553, 0, 0.2159, 0.0668, 0.9741, 0, 0, 0)
+visible = false
+script = ExtResource("6_breach_shot")
+duration = 11.0
+exterior = false
+alarm = true
+rumble_db = -5.0
+
+[node name="Camera" type="Camera3D" parent="BreachShot"]
+transform = Transform3D(-0.8189, -0.0172, 0.5737, 0, 0.9996, 0.03, -0.5739, 0.0246, -0.8185, -2.3, 1.45, -0.9)
+fov = 70.0
+near = 0.1
+far = 9000.0
+
+[node name="Fill" type="OmniLight3D" parent="BreachShot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 1.9, 1.5)
+light_color = Color(0.8, 0.88, 1, 1)
+light_energy = 0.7
+omni_range = 4.5
+
+[node name="Cockpit" parent="BreachShot" instance=ExtResource("9_cockpit_set")]
+
+[node name="DriftShot" type="Node3D" parent="."]
+transform = Transform3D(-0.4081, -0.3754, -0.8322, 0, 0.9115, -0.4112, 0.9129, -0.1678, -0.372, 0, 0, 0)
+visible = false
+script = ExtResource("7_drift_shot")
+duration = 7.0
+
+[node name="Camera" type="Camera3D" parent="DriftShot"]
+fov = 45.0
+near = 0.2
+far = 9000.0
+
+[node name="Sun" type="DirectionalLight3D" parent="DriftShot"]
+transform = Transform3D(0.848, 0.1844, -0.4969, 0, 0.9376, 0.3478, 0.53, -0.295, 0.795, 0, 0, 0)
+light_energy = 2.2
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="Ship" parent="DriftShot" instance=ExtResource("11_ship_flight")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8, -4.5, -10)
+
+[node name="Scrap" type="CPUParticles3D" parent="DriftShot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -0.8, -7)
+amount = 18
+lifetime = 6.0
+preprocess = 2.0
+randomness = 0.5
+mesh = SubResource("BoxMesh_scrap")
+particle_flag_rotate_y = true
+direction = Vector3(0.14, 0.07, -1)
+spread = 14.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 9.0
+angular_velocity_min = -300.0
+angular_velocity_max = 300.0
+angle_max = 360.0
+scale_amount_min = 0.6
+scale_amount_max = 2.0
+
+[node name="Crewmate" parent="DriftShot" instance=ExtResource("10_crew_figure")]
+start_pose = 5
+
+[node name="Captain" parent="DriftShot" instance=ExtResource("10_crew_figure")]
+visible = false
+command_stripe = true
+start_pose = 5
+
+[node name="Moon" parent="DriftShot" instance=ExtResource("12_moon_globe")]
+transform = Transform3D(60, 0, 0, 0, 60, 0, 0, 0, 60, 0, -3060, -200)
+
+[node name="ImpactShot" type="Node3D" parent="."]
+transform = Transform3D(-0.3046, 0, 0.9525, 0, 1, 0, -0.9525, 0, -0.3046, 0, 0, 0)
+visible = false
+script = ExtResource("8_impact_shot")
+duration = 8.5
+rumble_db = -14.0
+
+[node name="Camera" type="Camera3D" parent="ImpactShot"]
+transform = Transform3D(0.9978, 0.0104, 0.0657, 0, 0.9877, -0.156, -0.0665, 0.1557, 0.9856, 0, 1.3, 0)
+fov = 55.0
+near = 0.1
+far = 9000.0
+
+[node name="Sun" type="DirectionalLight3D" parent="ImpactShot"]
+transform = Transform3D(0.6805, -0.2196, 0.6991, 0, 0.9541, 0.2996, -0.7328, -0.2039, 0.6492, 0, 0, 0)
+light_energy = 1.4
+shadow_enabled = true
+directional_shadow_max_distance = 300.0
+
+[node name="Ground" type="MeshInstance3D" parent="ImpactShot"]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="HillFar" parent="ImpactShot" instance=ExtResource("14_regolith_mound")]
+transform = Transform3D(60, 0, 0, 0, 45, 0, 0, 0, 60, -120, 20, -900)
+
+[node name="HillLeft" parent="ImpactShot" instance=ExtResource("14_regolith_mound")]
+transform = Transform3D(-30, 0, 40, 0, 38, 0, -40, 0, -30, -520, 16, -700)
+
+[node name="HillRight" parent="ImpactShot" instance=ExtResource("14_regolith_mound")]
+transform = Transform3D(35, 0, -35, 0, 30, 0, 35, 0, 35, 420, 13, -760)
+
+[node name="Rock1" type="MeshInstance3D" parent="ImpactShot"]
+transform = Transform3D(0.9, 0.2, -0.4, -0.1, 0.95, 0.2, 0.42, -0.14, 0.9, 2.4, 0.15, -6.5)
+mesh = SubResource("BoxMesh_rock")
+
+[node name="Rock2" type="MeshInstance3D" parent="ImpactShot"]
+transform = Transform3D(1.6, 0, 0.9, 0, 1.5, 0, -0.9, 0, 1.6, -6.5, 0.25, -13)
+mesh = SubResource("BoxMesh_rock")
+
+[node name="Rock3" type="MeshInstance3D" parent="ImpactShot"]
+transform = Transform3D(0.5, 0, -0.3, 0, 0.5, 0, 0.3, 0, 0.5, -1.6, 0.08, -4.2)
+mesh = SubResource("BoxMesh_rock")
+
+[node name="Rock4" type="MeshInstance3D" parent="ImpactShot"]
+transform = Transform3D(2.2, 0.4, 0, -0.4, 2, 0.5, 0, -0.5, 2.2, 14, 0.4, -31)
+mesh = SubResource("BoxMesh_rock")
+
+[node name="Rock5" type="MeshInstance3D" parent="ImpactShot"]
+transform = Transform3D(1.1, 0, 0.6, 0, 1, 0, -0.6, 0, 1.1, -24, 0.2, -38)
+mesh = SubResource("BoxMesh_rock")
+
+[node name="Rock6" type="MeshInstance3D" parent="ImpactShot"]
+transform = Transform3D(0.7, 0.2, 0, -0.2, 0.7, 0, 0, 0, 0.8, 7.5, 0.12, -17)
+mesh = SubResource("BoxMesh_rock")
+
+[node name="Rock7" type="MeshInstance3D" parent="ImpactShot"]
+transform = Transform3D(3, 0, 1.5, 0, 2.6, 0, -1.5, 0, 3, 30, 0.5, -70)
+mesh = SubResource("BoxMesh_rock")
+
+[node name="Rock8" type="MeshInstance3D" parent="ImpactShot"]
+transform = Transform3D(2.4, 0.6, 0, -0.6, 2.2, 0, 0, 0, 2.6, -36, 0.4, -95)
+mesh = SubResource("BoxMesh_rock")
+
+[node name="Rock9" type="MeshInstance3D" parent="ImpactShot"]
+transform = Transform3D(0.4, 0, 0.2, 0, 0.4, 0, -0.2, 0, 0.4, 1.2, 0.06, -9)
+mesh = SubResource("BoxMesh_rock")
+
+[node name="MoundNear" parent="ImpactShot" instance=ExtResource("14_regolith_mound")]
+transform = Transform3D(2.2, 0, 1.2, 0, 1.6, 0, -1.2, 0, 2.2, 16, 0, -44)
+
+[node name="MoundLeft" parent="ImpactShot" instance=ExtResource("14_regolith_mound")]
+transform = Transform3D(4, 0, -3, 0, 3.4, 0, 3, 0, 4, -44, 0, -62)
+
+[node name="MoundMid" parent="ImpactShot" instance=ExtResource("14_regolith_mound")]
+transform = Transform3D(7, 0, 4, 0, 5, 0, -4, 0, 7, 48, 0, -130)
+
+[node name="MoundBack" parent="ImpactShot" instance=ExtResource("14_regolith_mound")]
+transform = Transform3D(9, 0, -6, 0, 7, 0, 6, 0, 9, -70, 0, -190)
+
+[node name="Trench" type="MeshInstance3D" parent="ImpactShot"]
+visible = false
+mesh = SubResource("BoxMesh_trench")
+
+[node name="Ship" type="Node3D" parent="ImpactShot"]
+
+[node name="Model" parent="ImpactShot/Ship" instance=ExtResource("11_ship_flight")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.25, 0)
+
+[node name="PloughDust" type="CPUParticles3D" parent="ImpactShot/Ship"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 6)
+emitting = false
+amount = 180
+lifetime = 2.6
+randomness = 0.5
+local_coords = false
+mesh = SubResource("SphereMesh_dust")
+emission_shape = 3
+emission_box_extents = Vector3(3.5, 0.2, 3)
+direction = Vector3(0, 1, 0.5)
+spread = 50.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 4.0
+initial_velocity_max = 13.0
+scale_amount_min = 0.25
+scale_amount_max = 1.1
+scale_amount_curve = SubResource("Curve_dust_size")
+
+[node name="TouchdownDust" type="CPUParticles3D" parent="ImpactShot"]
+emitting = false
+amount = 180
+lifetime = 3.2
+one_shot = true
+explosiveness = 0.95
+randomness = 0.5
+mesh = SubResource("SphereMesh_dust")
+emission_shape = 3
+emission_box_extents = Vector3(4, 0.2, 6)
+direction = Vector3(0, 1, 0.3)
+spread = 70.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 6.0
+initial_velocity_max = 20.0
+scale_amount_min = 0.4
+scale_amount_max = 1.8
+scale_amount_curve = SubResource("Curve_dust_size")
+
+[node name="WingDebris" type="CPUParticles3D" parent="ImpactShot"]
+emitting = false
+amount = 26
+lifetime = 3.0
+one_shot = true
+explosiveness = 0.95
+randomness = 0.5
+mesh = SubResource("BoxMesh_plate")
+particle_flag_rotate_y = true
+direction = Vector3(-0.4, 1, 0.5)
+spread = 60.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 5.0
+initial_velocity_max = 16.0
+angular_velocity_min = -500.0
+angular_velocity_max = 500.0
+angle_max = 360.0
+scale_amount_min = 0.8
+scale_amount_max = 2.4
+scale_amount_curve = SubResource("Curve_shrink")
+
+[node name="LensPlate" type="MeshInstance3D" parent="ImpactShot"]
+visible = false
+mesh = SubResource("BoxMesh_lens_plate")
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+[node name="Fade" type="ColorRect" parent="Overlay"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Line" type="Label" parent="Overlay"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Subtitle" type="Label" parent="Overlay"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -170.0
+offset_right = 400.0
+offset_bottom = -100.0
+theme_override_colors/font_color = Color(0.85, 0.95, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="SkipHint" type="Label" parent="Overlay"]
+modulate = Color(1, 1, 1, 0.55)
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -52.0
+offset_right = -28.0
+offset_bottom = -24.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="RadioBed" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("26_radio_bed")
+volume_db = -30.0
+bus = &"Suit"
+
+[node name="RadioVoice" type="AudioStreamPlayer" parent="."]
+volume_db = -12.0
+bus = &"Suit"
+
+[node name="ProximityAlarm" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("17_proximity_alarm")
+volume_db = -8.0
+bus = &"World"
+
+[node name="Rumble" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("15_hull_rumble")
+volume_db = -16.0
+bus = &"World"
+
+[node name="Klaxon" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("16_klaxon")
+volume_db = -9.0
+bus = &"World"
+
+[node name="StrikeSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("18_hull_strike")
+volume_db = -4.0
+bus = &"World"
+
+[node name="BreachSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("19_breach")
+bus = &"World"
+
+[node name="Fizz" type="AudioStreamPlayer" parent="."]
+bus = &"World"
+
+[node name="ImpactSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("20_impact")
+bus = &"Suit"
+
+[node name="BreathIn" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("21_breath_in")
+volume_db = -8.0
+bus = &"Suit"
+
+[node name="BreathOut" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("22_breath_out")
+volume_db = -8.0
+bus = &"Suit"

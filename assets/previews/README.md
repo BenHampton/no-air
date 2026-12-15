@@ -225,6 +225,49 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
   - <https://en.wikipedia.org/wiki/Lunar_regolith>
   - <https://en.wikipedia.org/wiki/Ejecta_blanket>
 
+### ship_flight
+
+![ship_flight](surface/ship_flight.png)
+
+- Model: `assets/models/surface/ship_flight.glb` (source `assets/source/surface/ship_flight.blend`, script `tools/blender/surface/ship_flight.py`)
+- Dimensions: 14.40 x 19.30 x 5.55 m
+- Triangles: 1032
+- Based on: The same lifting-body shuttle as `ship_exterior` (Dream Chaser, HL-20), before the crash: both wings, every plate in place, the nose and the engine bells straight
+- Separate child objects: `ExteriorLight`, `TornWing`
+- Notes: For the intro only (`scenes/intro/crash_intro.tscn`). Same coordinates and size as `ship_exterior`, so the nose is at +Y. The hull is plugged with a dark box, so the cockpit window reads as glass and nothing shows through. `TornWing` is the wing the crash tears off, a separate object with its origin at the wing root; `ExteriorLight` is the lamp over the airlock door.
+- References:
+  - <https://en.wikipedia.org/wiki/Dream_Chaser>
+  - <https://en.wikipedia.org/wiki/HL-20_Personnel_Launch_System>
+  - <https://en.wikipedia.org/wiki/Lifting_body>
+
+### moon_globe
+
+![moon_globe](surface/moon_globe.png)
+
+- Model: `assets/models/surface/moon_globe.glb` (source `assets/source/surface/moon_globe.blend`, script `tools/blender/surface/moon_globe.py`)
+- Dimensions: 100.15 x 100.00 x 100.11 m
+- Triangles: 20480
+- Based on: Airless cratered moons photographed from orbit (the lunar far side, Callisto, Mimas): overlapping bowl craters with raised rims on a grey ball, and darker plains where old basins filled in
+- Notes: For the intro only (`scenes/intro/crash_intro.tscn`). A ball 100 m across with its origin at the centre, not the base; the scene scales it up to stand in for the moon below the ship. No collision.
+- References:
+  - <https://en.wikipedia.org/wiki/Far_side_of_the_Moon>
+  - <https://en.wikipedia.org/wiki/Callisto_(moon)>
+  - <https://en.wikipedia.org/wiki/Impact_crater>
+
+### comet
+
+![comet](surface/comet.png)
+
+- Model: `assets/models/surface/comet.glb` (source `assets/source/surface/comet.blend`, script `tools/blender/surface/comet.py`)
+- Dimensions: 1.99 x 3.14 x 1.78 m
+- Triangles: 160
+- Based on: Comet nuclei photographed close up (67P/Churyumov-Gerasimenko, 103P/Hartley): a lumpy two-lobed body of dark dirty ice with a few bright patches where fresh ice is venting
+- Notes: For the intro only (`scenes/intro/crash_intro.tscn`). About 3 m long along Y, origin at its centre, not its base. The bright faces are emissive; the tail is particles and a cone in the scene.
+- References:
+  - <https://en.wikipedia.org/wiki/67P/Churyumov%E2%80%93Gerasimenko>
+  - <https://en.wikipedia.org/wiki/103P/Hartley>
+  - <https://en.wikipedia.org/wiki/Comet_nucleus>
+
 ## story
 
 ### pilot_suit
@@ -241,6 +284,21 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
   - <https://en.wikipedia.org/wiki/Primary_life_support_system>
   - <https://www.nasa.gov/wp-content/uploads/static/history/alsj/alsj-flightplss.pdf>
   - <https://www.nasa.gov/wp-content/uploads/static/history/alsj/plss.html>
+
+### crew_suit
+
+![crew_suit](story/crew_suit.png)
+
+- Model: `assets/models/story/crew_suit.glb` (source `assets/source/story/crew_suit.blend`, script `tools/blender/story/crew_suit.py`)
+- Dimensions: 0.78 x 0.61 x 1.85 m
+- Triangles: 598
+- Based on: The same Apollo A7L-type suit as `pilot_suit` (bubble helmet with a dark visor, chest control unit, PLSS-sized backpack), worn and upright, with the red commander's stripes NASA added from Apollo 13 on done in the game's one warning colour
+- Separate child objects: `ArmLeft`, `ForearmLeft`, `ArmRight`, `ForearmRight`, `CommandStripe`, `LegLeft`, `ShinLeft`, `LegRight`, `ShinRight`
+- Notes: Faces +Y, 1.84 m tall. No armature: `ArmLeft`, `ArmRight`, `LegLeft` and `LegRight` have their origins at the shoulder and hip, and `ForearmLeft`, `ForearmRight`, `ShinLeft` and `ShinRight` are their children with origins at the elbow and knee; rotate them to pose the figure. `CommandStripe` is the captain's marking (helmet crest, shoulder caps, chest and backpack bands); hide it for any other crew member.
+- References:
+  - <https://en.wikipedia.org/wiki/Apollo/Skylab_spacesuit>
+  - <https://en.wikipedia.org/wiki/Primary_life_support_system>
+  - <https://www.nasa.gov/history/alsj/alsj-CDRStripes.html>
 
 ## creatures
 

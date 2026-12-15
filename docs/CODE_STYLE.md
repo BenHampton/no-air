@@ -262,7 +262,7 @@ tools/                   Python scripts that generate assets; hidden from Godot 
 docs/                    SPEC.md, STORY.md, CODE_STYLE.md
 ```
 
-- Scripts live in `scripts/`, never beside their scene (differs from the official guide, which groups by scene). `scripts/<area>/` mirrors `scenes/<area>/`; current areas are `player`, `ship`, `ui`, `world`.
+- Scripts live in `scripts/`, never beside their scene (differs from the official guide, which groups by scene). `scripts/<area>/` mirrors `scenes/<area>/`; current areas are `creatures`, `intro`, `player`, `ship`, `ui`, `world`.
 - A root script has the same base name as its scene.
 - No new top-level folder without asking. `.godot/` is generated and never edited or committed.
 

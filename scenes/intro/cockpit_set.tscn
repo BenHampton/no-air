@@ -1,0 +1,502 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/intro/cockpit_set.gd" id="1_cockpit_set"]
+[ext_resource type="PackedScene" path="res://scenes/intro/crew_figure.tscn" id="2_crew_figure"]
+[ext_resource type="PackedScene" path="res://assets/models/ship_interior/control_console.glb" id="3_control_console"]
+[ext_resource type="PackedScene" path="res://assets/models/ship_interior/pilot_seat.glb" id="4_pilot_seat"]
+[ext_resource type="PackedScene" path="res://assets/models/ship_interior/emergency_light.glb" id="5_emergency_light"]
+[ext_resource type="PackedScene" path="res://assets/models/ship_interior/storage_crate.glb" id="6_storage_crate"]
+[ext_resource type="PackedScene" path="res://assets/models/equipment/toolbox.glb" id="7_toolbox"]
+[ext_resource type="PackedScene" path="res://assets/models/equipment/wrench.glb" id="8_wrench"]
+[ext_resource type="PackedScene" path="res://assets/models/equipment/oxygen_tank.glb" id="9_oxygen_tank"]
+
+[sub_resource type="StandardMaterial3D" id="Material_wall"]
+albedo_color = Color(0.5, 0.51, 0.5, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Material_frame"]
+albedo_color = Color(0.2, 0.21, 0.23, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Material_deck"]
+albedo_color = Color(0.27, 0.28, 0.3, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Material_paper"]
+albedo_color = Color(0.85, 0.84, 0.78, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_panel"]
+albedo_color = Color(0.6, 0.6, 0.57, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Material_spark"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="StandardMaterial3D" id="Material_vapour"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.85, 0.9, 1, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="Material_helmet"]
+albedo_color = Color(0.82, 0.83, 0.8, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Material_dark"]
+albedo_color = Color(0.09, 0.11, 0.14, 1)
+roughness = 0.6
+
+[sub_resource type="Gradient" id="Gradient_spark"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 0.97, 0.85, 1, 1, 0.62, 0.18, 1, 0.55, 0.12, 0.02, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_radar_face"]
+albedo_color = Color(0.02, 0.07, 0.05, 1)
+emission_enabled = true
+emission = Color(0.02, 0.1, 0.06, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_radar_line"]
+shading_mode = 0
+albedo_color = Color(0.12, 0.5, 0.3, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_radar_sweep"]
+shading_mode = 0
+albedo_color = Color(0.4, 1, 0.6, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_radar_blip"]
+shading_mode = 0
+albedo_color = Color(1, 0.3, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_spark"]
+material = SubResource("Material_spark")
+size = Vector3(0.008, 0.06, 0.008)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vapour"]
+material = SubResource("Material_vapour")
+size = Vector3(0.012, 0.45, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_paper"]
+material = SubResource("Material_paper")
+size = Vector3(0.21, 0.004, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_clipboard"]
+material = SubResource("Material_dark")
+size = Vector3(0.24, 0.02, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crate_lid"]
+material = SubResource("Material_frame")
+size = Vector3(0.62, 0.05, 0.62)
+
+[sub_resource type="BoxMesh" id="BoxMesh_helmet_visor"]
+material = SubResource("Material_dark")
+size = Vector3(0.12, 0.16, 0.26)
+
+[sub_resource type="SphereMesh" id="SphereMesh_helmet"]
+material = SubResource("Material_helmet")
+radius = 0.19
+height = 0.38
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_deck"]
+material = SubResource("Material_deck")
+size = Vector3(3.9, 0.1, 5.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ceiling"]
+material = SubResource("Material_frame")
+size = Vector3(3.9, 0.1, 5.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_end_wall"]
+material = SubResource("Material_wall")
+size = Vector3(0.1, 3.1, 5.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_front_lower"]
+material = SubResource("Material_wall")
+size = Vector3(0.1, 1.25, 5.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_front_upper"]
+material = SubResource("Material_wall")
+size = Vector3(0.1, 0.75, 5.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_front_side"]
+material = SubResource("Material_wall")
+size = Vector3(0.1, 1, 0.95)
+
+[sub_resource type="BoxMesh" id="BoxMesh_side_wall"]
+material = SubResource("Material_wall")
+size = Vector3(3.9, 3.1, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_side_wall_aft"]
+material = SubResource("Material_wall")
+size = Vector3(0.9, 3.1, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_side_wall_fore"]
+material = SubResource("Material_wall")
+size = Vector3(1.8, 3.1, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_side_wall_lower"]
+material = SubResource("Material_wall")
+size = Vector3(1.2, 0.7, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_side_wall_upper"]
+material = SubResource("Material_wall")
+size = Vector3(1.2, 0.8, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_breach_panel"]
+material = SubResource("Material_panel")
+size = Vector3(1.2, 0.8, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rib"]
+material = SubResource("Material_frame")
+size = Vector3(0.09, 3, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_beam"]
+material = SubResource("Material_frame")
+size = Vector3(0.1, 0.12, 5.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shard"]
+material = SubResource("Material_panel")
+size = Vector3(0.16, 0.03, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_radar_housing"]
+material = SubResource("Material_frame")
+size = Vector3(0.66, 0.66, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_radar_stalk"]
+material = SubResource("Material_frame")
+size = Vector3(0.1, 0.5, 0.08)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_radar_face"]
+material = SubResource("Material_radar_face")
+top_radius = 0.29
+bottom_radius = 0.29
+height = 0.01
+radial_segments = 24
+rings = 1
+
+[sub_resource type="TorusMesh" id="TorusMesh_radar_ring_inner"]
+material = SubResource("Material_radar_line")
+inner_radius = 0.125
+outer_radius = 0.133
+rings = 24
+ring_segments = 4
+
+[sub_resource type="TorusMesh" id="TorusMesh_radar_ring_outer"]
+material = SubResource("Material_radar_line")
+inner_radius = 0.262
+outer_radius = 0.27
+rings = 24
+ring_segments = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_radar_axis"]
+material = SubResource("Material_radar_line")
+size = Vector3(0.54, 0.005, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_radar_sweep"]
+material = SubResource("Material_radar_sweep")
+size = Vector3(0.27, 0.012, 0.002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_radar_own"]
+material = SubResource("Material_radar_sweep")
+size = Vector3(0.024, 0.024, 0.004)
+
+[sub_resource type="BoxMesh" id="BoxMesh_radar_blip"]
+material = SubResource("Material_radar_blip")
+size = Vector3(0.045, 0.045, 0.004)
+
+[node name="CockpitSet" type="Node3D"]
+script = ExtResource("1_cockpit_set")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.9575, 0.1441, -0.2498, 0, 0.8662, 0.4997, 0.2884, -0.4784, 0.8294, 0, 0, 0)
+light_energy = 2.5
+shadow_enabled = true
+directional_shadow_max_distance = 30.0
+
+[node name="AlarmLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.6, 0)
+light_color = Color(1, 0.12, 0.08, 1)
+light_energy = 1.5
+shadow_enabled = true
+omni_range = 7.0
+
+[node name="CabinLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 2.5, -0.8)
+light_color = Color(0.6, 0.75, 1, 1)
+light_energy = 0.9
+omni_range = 6.0
+
+[node name="Deck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.85, 0, 0)
+mesh = SubResource("BoxMesh_deck")
+
+[node name="Ceiling" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.85, 3.05, 0)
+mesh = SubResource("BoxMesh_ceiling")
+
+[node name="BackWall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 1.525, 0)
+mesh = SubResource("BoxMesh_end_wall")
+
+[node name="FrontLower" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.75, 0.675, 0)
+mesh = SubResource("BoxMesh_front_lower")
+
+[node name="FrontUpper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.75, 2.675, 0)
+mesh = SubResource("BoxMesh_front_upper")
+
+[node name="FrontLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.75, 1.8, -2.225)
+mesh = SubResource("BoxMesh_front_side")
+
+[node name="FrontRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.75, 1.8, 2.225)
+mesh = SubResource("BoxMesh_front_side")
+
+[node name="FarWall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.85, 1.525, -2.75)
+mesh = SubResource("BoxMesh_side_wall")
+
+[node name="BreachWallAft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.35, 1.525, 2.75)
+mesh = SubResource("BoxMesh_side_wall_aft")
+
+[node name="BreachWallFore" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 1.525, 2.75)
+mesh = SubResource("BoxMesh_side_wall_fore")
+
+[node name="BreachWallLower" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.35, 2.75)
+mesh = SubResource("BoxMesh_side_wall_lower")
+
+[node name="BreachWallUpper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 2.7, 2.75)
+mesh = SubResource("BoxMesh_side_wall_upper")
+
+[node name="BreachPanelUpper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 1.9, 2.75)
+mesh = SubResource("BoxMesh_breach_panel")
+
+[node name="BreachPanelLower" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 1.1, 2.75)
+mesh = SubResource("BoxMesh_breach_panel")
+
+[node name="RibBreachFore" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.35, 1.525, 2.65)
+mesh = SubResource("BoxMesh_rib")
+
+[node name="RibBreachMid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.05, 1.525, 2.65)
+mesh = SubResource("BoxMesh_rib")
+
+[node name="RibBreachAft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 1.525, 2.65)
+mesh = SubResource("BoxMesh_rib")
+
+[node name="RibFarFore" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.35, 1.525, -2.65)
+mesh = SubResource("BoxMesh_rib")
+
+[node name="RibFarAft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.05, 1.525, -2.65)
+mesh = SubResource("BoxMesh_rib")
+
+[node name="RibFarRear" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 1.525, -2.65)
+mesh = SubResource("BoxMesh_rib")
+
+[node name="BeamFore" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.35, 2.94, 0)
+mesh = SubResource("BoxMesh_beam")
+
+[node name="BeamAft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.05, 2.94, 0)
+mesh = SubResource("BoxMesh_beam")
+
+[node name="BeamRear" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 2.94, 0)
+mesh = SubResource("BoxMesh_beam")
+
+[node name="Console" parent="." instance=ExtResource("3_control_console")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.3, 0.05, 0)
+
+[node name="SeatLeft" parent="." instance=ExtResource("4_pilot_seat")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.8, 0.05, -1)
+
+[node name="SeatRight" parent="." instance=ExtResource("4_pilot_seat")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.8, 0.05, 1)
+
+[node name="Fixture" parent="." instance=ExtResource("5_emergency_light")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -4, 3, 0)
+
+[node name="ConsoleSparks" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.15, 1.15, 0.45)
+emitting = false
+amount = 26
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.92
+randomness = 0.6
+mesh = SubResource("BoxMesh_spark")
+particle_flag_align_y = true
+direction = Vector3(1, 1, 0)
+spread = 50.0
+gravity = Vector3(0, -3, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 4.5
+color_ramp = SubResource("Gradient_spark")
+
+[node name="Flash" type="OmniLight3D" parent="ConsoleSparks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.2, 0)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.0
+omni_range = 4.5
+
+[node name="Vapour" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 1.5, 1.2)
+emitting = false
+amount = 70
+lifetime = 0.3
+randomness = 0.5
+mesh = SubResource("BoxMesh_vapour")
+emission_shape = 3
+emission_box_extents = Vector3(1.1, 0.9, 1.3)
+particle_flag_align_y = true
+direction = Vector3(0, 0, 1)
+spread = 14.0
+gravity = Vector3(0, 0, 30)
+initial_velocity_min = 5.0
+initial_velocity_max = 11.0
+
+[node name="BreachBurst" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 1.5, 2.85)
+emitting = false
+amount = 36
+lifetime = 1.2
+one_shot = true
+explosiveness = 0.95
+randomness = 0.5
+mesh = SubResource("BoxMesh_shard")
+particle_flag_rotate_y = true
+emission_shape = 3
+emission_box_extents = Vector3(0.6, 0.8, 0.05)
+direction = Vector3(0, 0, 1)
+spread = 35.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 6.0
+initial_velocity_max = 22.0
+angular_velocity_min = -500.0
+angular_velocity_max = 500.0
+angle_max = 360.0
+
+[node name="Loose" type="Node3D" parent="."]
+
+[node name="Paper1" type="MeshInstance3D" parent="Loose"]
+transform = Transform3D(0.9, 0, 0.43, 0, 1, 0, -0.43, 0, 0.9, -5.05, 1.1, 1)
+mesh = SubResource("BoxMesh_paper")
+
+[node name="Paper2" type="MeshInstance3D" parent="Loose"]
+transform = Transform3D(0.7, 0, -0.71, 0, 1, 0, 0.71, 0, 0.7, -3.6, 0.06, 0.2)
+mesh = SubResource("BoxMesh_paper")
+
+[node name="Wrench" parent="Loose" instance=ExtResource("8_wrench")]
+transform = Transform3D(0.77, 0, 0.64, 0, 1, 0, -0.64, 0, 0.77, -5.1, 1.1, -0.5)
+
+[node name="OxygenTank" parent="Loose" instance=ExtResource("9_oxygen_tank")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.05, 2.45)
+
+[node name="Paper3" type="MeshInstance3D" parent="Loose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 1.1, -0.9)
+mesh = SubResource("BoxMesh_paper")
+
+[node name="Clipboard" type="MeshInstance3D" parent="Loose"]
+transform = Transform3D(0.94, 0, -0.34, 0, 1, 0, 0.34, 0, 0.94, -5.0, 1.11, -1.5)
+mesh = SubResource("BoxMesh_clipboard")
+
+[node name="Sheet" type="MeshInstance3D" parent="Loose/Clipboard"]
+transform = Transform3D(0.8, 0, 0, 0, 1, 0, 0, 0, 0.8, 0, 0.012, -0.02)
+mesh = SubResource("BoxMesh_paper")
+
+[node name="Toolbox" parent="Loose" instance=ExtResource("7_toolbox")]
+transform = Transform3D(0.17, 0, 0.98, 0, 1, 0, -0.98, 0, 0.17, -3.3, 0.05, 1.7)
+
+[node name="Helmet" type="MeshInstance3D" parent="Loose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0.2, -1.9)
+mesh = SubResource("SphereMesh_helmet")
+
+[node name="Visor" type="MeshInstance3D" parent="Loose/Helmet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.02, 0)
+mesh = SubResource("BoxMesh_helmet_visor")
+
+[node name="CrateLid" type="MeshInstance3D" parent="Loose"]
+transform = Transform3D(1, 0, 0, 0, 0.26, -0.97, 0, 0.97, 0.26, -4.2, 0.35, -2.7)
+mesh = SubResource("BoxMesh_crate_lid")
+
+[node name="Paper4" type="MeshInstance3D" parent="Loose"]
+transform = Transform3D(0.5, 0, 0.87, 0, 1, 0, -0.87, 0, 0.5, -4.6, 0.06, -1.2)
+mesh = SubResource("BoxMesh_paper")
+
+[node name="Crate" parent="Loose" instance=ExtResource("6_storage_crate")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.9, 0.05, -2.2)
+
+[node name="Paper5" type="MeshInstance3D" parent="Loose"]
+transform = Transform3D(0.3, 0, -0.95, 0, 1, 0, 0.95, 0, 0.3, -2.9, 0.06, 0.9)
+mesh = SubResource("BoxMesh_paper")
+
+[node name="Crewmate" parent="." instance=ExtResource("2_crew_figure")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.4, 1.05, 2.05)
+start_pose = 3
+
+[node name="Captain" parent="." instance=ExtResource("2_crew_figure")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.1, 0.75, 1)
+command_stripe = true
+start_pose = 1
+
+[node name="Radar" type="Node3D" parent="."]
+transform = Transform3D(0, -0.2588, 0.9659, 0, 0.9659, 0.2588, -1, 0, 0, -5.3, 1.52, 0.45)
+
+[node name="Housing" type="MeshInstance3D" parent="Radar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.036)
+mesh = SubResource("BoxMesh_radar_housing")
+
+[node name="Stalk" type="MeshInstance3D" parent="Radar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -0.05)
+mesh = SubResource("BoxMesh_radar_stalk")
+
+[node name="Face" type="MeshInstance3D" parent="Radar"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("CylinderMesh_radar_face")
+
+[node name="RingInner" type="MeshInstance3D" parent="Radar"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.006)
+mesh = SubResource("TorusMesh_radar_ring_inner")
+
+[node name="RingOuter" type="MeshInstance3D" parent="Radar"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.006)
+mesh = SubResource("TorusMesh_radar_ring_outer")
+
+[node name="AxisAcross" type="MeshInstance3D" parent="Radar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.007)
+mesh = SubResource("BoxMesh_radar_axis")
+
+[node name="AxisUp" type="MeshInstance3D" parent="Radar"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0.007)
+mesh = SubResource("BoxMesh_radar_axis")
+
+[node name="SweepPivot" type="Node3D" parent="Radar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.009)
+
+[node name="Sweep" type="MeshInstance3D" parent="Radar/SweepPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0, 0)
+mesh = SubResource("BoxMesh_radar_sweep")
+
+[node name="Own" type="MeshInstance3D" parent="Radar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
+mesh = SubResource("BoxMesh_radar_own")
+
+[node name="Blip" type="MeshInstance3D" parent="Radar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
+visible = false
+mesh = SubResource("BoxMesh_radar_blip")

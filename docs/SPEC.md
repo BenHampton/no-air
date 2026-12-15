@@ -129,6 +129,35 @@ Freezing uses the same death and restart as running out of air, with its own mes
 
 Minimal: suit air gauge, suit warmth gauge, flashlight battery gauge, crosshair dot, interaction prompt. Generator charge and ship air are read from the ship itself.
 
+### Intro
+
+- A cutscene of the crash, `scenes/intro/crash_intro.tscn`, plays when the player picks New game in the main menu, and only then. Continue goes straight to the game, and a death or a checkpoint reload never replays it. It does not read or write the checkpoint.
+- `skip` (Space, Enter or Escape) ends it at once and starts the game. A small "[key] Skip" hint sits in the bottom right corner. `skip` is ignored for the first 0.6 s, so the key that started the game does not also skip.
+- Six shots cut together, then black. Exterior shots are near-silent; sound comes back on the cuts inside. Once the cabin air has gone, the World audio bus is muffled the way hypoxia muffles it in the game, and it is restored when the intro ends, however it ends.
+- The story it tells, the crew and the waypoint (K-7719) are in `docs/STORY.md`.
+
+| # | Shot | Starts (s) | Length (s) | What happens |
+| --- | --- | --- | --- | --- |
+| 1 | Cruise (outside) | 0.0 | 6.5 | The Kestrel over the moon. Radio check-in with Control as subtitles |
+| 2 | Radar (cockpit) | 6.5 | 6.0 | The check-in goes on over the console and radar scope. At 11.3 s a contact appears close in, a proximity alarm sounds and the last radio line is cut off |
+| 3 | Strike (outside) | 12.5 | 4.5 | A comet comes in from off screen and hits at 13.9 s. Silent. Flash, plates and ice; the ship is knocked into a tumble. No radio from here on |
+| 4 | Breach (cockpit) | 17.0 | 11.0 | Klaxon and sparks. The wall tears open at 20.2 s. The surveyor is pulled out by 22.2 s. The captain is dragged from the seat, hangs on to its back from 22.6 s while loose things fly out past them, and is pulled out at 26.5 s. The air and the sound go over 6.6 s |
+| 5 | Drift (outside) | 28.0 | 7.0 | The surveyor falls away into the dark. At 32.3 s the captain comes out of the breach and leaves the frame downwards, towards the surface. Silent |
+| 6 | Impact (surface) | 35.0 | 8.5 | First hit at 37.2 s. The ship bounces and ploughs on, a wing tears off, a hull plate hits the camera |
+| | Black | 43.5 | 5.0 | "Crew aboard: 1", then the game fades in |
+
+Everything that leaves through the breach is fast: a loose thing crosses the cabin in 0.42 s and a person is out of sight 0.32 s after letting go. Outside they keep that speed but look slow against the sky.
+
+Radio lines, shown in the HUD's subtitle style at 1.2, 4.3, 6.8 and 9.4 s, with the contact line at 11.3 s. The voices are the radio noise clips, not recorded speech.
+
+1. KESTREL: Control, Kestrel. Waypoint K-7719, on time. All systems nominal.
+2. CONTROL: Kestrel, Control. Copy K-7719. You are clear to begin descent.
+3. KESTREL: Copy, Control. Crew of three, all well. Starting descent checks.
+4. CONTROL: Understood, Kestrel. Your track is clear all the way to the—
+5. KESTREL: Contact, close. Where did that—
+
+Every duration, time and line above is an `@export` on the intro scene's root or on the shot it belongs to.
+
 ## Milestones
 
 | # | Milestone | Contents |

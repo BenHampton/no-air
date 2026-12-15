@@ -108,15 +108,19 @@ Fit the cable at the mast to start restoring the radio."
 [sub_resource type="Resource" id="Resource_log_airlock_log"]
 script = ExtResource("19_log_entry")
 title = "Airlock log"
-body = "Outer door cycles since impact: 1.
-Exit: PILOT. Local night.
+body = "Outer door cycles since impact: 2.
+Entry: CAPTAIN. Local day.
+Exit: CAPTAIN. Local night.
 Return: none recorded.
-Suit rack: 1 of 2 suits present."
+Suit rack: 1 of 2 suits present.
+Crew aboard: 1 of 3."
 
-[sub_resource type="Resource" id="Resource_log_pilot_note"]
+[sub_resource type="Resource" id="Resource_log_captain_note"]
 script = ExtResource("19_log_entry")
-title = "Pilot, personal (unsent)"
-body = "You were still out when I got the door working. I didn't wake you.
+title = "Captain, personal (unsent)"
+body = "We checked in at K-7719, all nominal. Then a comet, on radar only as it hit.
+Our surveyor went out through the breach. I held on. Then it took me too.
+You were still out when I got the door working. I didn't wake you.
 Something has been at the hull since the sun went down.
 Slow knocks, one wall and then the next, like it is looking for
 I am going out to see. If I am not back by the time you read th"
@@ -161,13 +165,13 @@ Saw it from the cockpit with the light off. On the ridge, against the stars.
 Too tall. Arms down past the knees. No neck. No lamp.
 It does not move. It faces the ship.
 Put the light on it and there is only rock.
-It is not the pilot."
+It is not the captain."
 min_repairs = 3
 
 [sub_resource type="Resource" id="Resource_log_relay_reply"]
 script = ExtResource("19_log_entry")
 title = "Relay reply"
-body = "RELAY: Distress received. Kestrel, crew of two.
+body = "RELAY: Distress received. Kestrel, crew of three.
 RELAY: Pickup from orbit is possible on the next night pass. One pass.
 RELAY: We cannot land. Launch your escape pod and we will collect it.
 RELAY: Confirm crew count at launch."
@@ -328,7 +332,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.3, 0.05, 0)
 collision_layer = 5
 collision_mask = 0
 script = ExtResource("5_terminal")
-entries = Array[ExtResource("19_log_entry")]([SubResource("Resource_log_damage_report"), SubResource("Resource_log_airlock_log"), SubResource("Resource_log_pilot_note"), SubResource("Resource_log_suit_advisory"), SubResource("Resource_log_engineer_one"), SubResource("Resource_log_relay_window"), SubResource("Resource_log_engineer_two"), SubResource("Resource_log_relay_reply"), SubResource("Resource_log_pod_power")])
+entries = Array[ExtResource("19_log_entry")]([SubResource("Resource_log_damage_report"), SubResource("Resource_log_airlock_log"), SubResource("Resource_log_captain_note"), SubResource("Resource_log_suit_advisory"), SubResource("Resource_log_engineer_one"), SubResource("Resource_log_relay_window"), SubResource("Resource_log_engineer_two"), SubResource("Resource_log_relay_reply"), SubResource("Resource_log_pod_power")])
 
 [node name="Model" parent="Terminal" instance=ExtResource("13_control_console")]
 

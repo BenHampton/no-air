@@ -1,6 +1,7 @@
 extends Control
 ## The title screen and the game's entry scene: continue from the saved
-## checkpoint, start a new game (which discards the checkpoint) or quit.
+## checkpoint, start a new game (which discards the checkpoint and plays the
+## crash intro first) or quit.
 
 @onready var _continue: Button = %ContinueButton
 @onready var _new_game: Button = %NewGameButton
@@ -30,7 +31,7 @@ func _on_continue_pressed() -> void:
 
 func _on_new_game_pressed() -> void:
 	Checkpoint.clear()
-	get_tree().change_scene_to_file(ScenePaths.GAME)
+	get_tree().change_scene_to_file(ScenePaths.INTRO)
 
 
 func _on_quit_pressed() -> void:

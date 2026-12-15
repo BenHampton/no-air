@@ -36,9 +36,11 @@ PALETTE = {
     "regolith": ("#737378", 0.0),     # the ground: matches the terrain material in scenes/main.tscn
     "rust": ("#6B4532", 0.0),         # leaked coolant, corrosion streaks
     "stain": ("#33201D", 0.0),        # dried dark marks: smears, pooled residue
+    "ice": ("#B9D3DE", 0.0),          # dirty comet ice
     "emit_red": ("#E3291D", 1.6),
     "emit_green": ("#3BD468", 1.0),
     "emit_amber": ("#FFAA3C", 1.2),
+    "emit_ice": ("#CFEFFF", 1.8),     # sunlit ice venting: the bright faces of the comet
 }
 
 

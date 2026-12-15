@@ -29,9 +29,9 @@ After changing scripts, scenes or shaders, run the three verification commands i
 ```
 project.godot        engine config, input map, physics settings
 scenes/              .tscn files; main.tscn is the entry scene
-  creatures/  player/  ship/  ui/
+  creatures/  intro/  player/  ship/  ui/
 scripts/             .gd files, mirroring scenes/
-  creatures/  player/  ship/  ui/  world/
+  creatures/  intro/  player/  ship/  ui/  world/
 assets/
   models/            .glb exports, by category (the only asset folder Godot imports models from)
   source/            .blend sources, by category
