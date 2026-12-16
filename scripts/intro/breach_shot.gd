@@ -3,10 +3,11 @@ extends IntroShot
 ## The intro's fourth shot, from the flight engineer's seat behind the two
 ## pilot seats, just after the comet: alarms and sparks, then the wall beside
 ## the crew member who is out of their seat tears open. The air leaves hard.
-## It takes the crew member first. Then it drags the captain out of the seat;
-## the captain gets hold of the seat back and hangs on, streaming towards the
-## hole while everything loose in the cabin goes out past them, and then
-## loses the grip and goes out too.
+## It takes the crew member first. A ceiling member comes down and wedges
+## across the hole. Then the air drags the captain out of the seat and slams
+## them against it: pinned over the hole, struggling, while everything loose
+## in the cabin goes out past them. The shot ends with the captain still
+## pinned and the air gone.
 
 ## Emitted once, when the wall tears open.
 signal breached
@@ -27,13 +28,14 @@ const HAND_REACH: float = 1.05
 @export var lost_time: float = 0.32
 ## Seconds from the breach for the cabin air to go. The pull lasts as long.
 @export var air_loss_time: float = 6.6
-## Seconds from the breach at which the captain's harness gives, how long the
-## drag from the seat to the end of their arms takes, how long they hold on
-## and how much of that is with one hand.
+## Seconds from the breach at which the ceiling member starts to fall, and
+## how long it takes to wedge across the hole.
+@export var beam_fall_time: float = 1.75
+@export var beam_fall_length: float = 0.25
+## Seconds from the breach at which the captain's harness gives, and how
+## long the drag from the seat to the hole takes.
 @export var captain_pull_time: float = 2.0
-@export var captain_drag_time: float = 0.4
-@export var captain_hold_time: float = 3.9
-@export var captain_slip_time: float = 0.7
+@export var captain_drag_time: float = 0.38
 ## Seconds after the cut of each burst of sparks from the console.
 @export var spark_times: Array[float] = [0.3, 1.4, 1.8, 2.7, 3.2, 5.0]
 
@@ -49,10 +51,15 @@ const HAND_REACH: float = 1.05
 @export var lost_distance: float = 26.0
 ## How far the captain turns in the seat towards the hole.
 @export var captain_turn_degrees: float = 85.0
-## Where the captain's hands hold the back of the seat.
-@export var captain_grip_point := Vector3(-3.72, 1.42, 1.02)
-## Roughly where the captain's visor faces while they hang on.
-@export var captain_facing := Vector3(0.5, 0.4, -0.8)
+## Where the middle of the captain's body is pinned, against the member
+## across the hole.
+@export var pin_point := Vector3(-3.45, 1.38, 2.5)
+## The direction from the captain's feet to their head while pinned, and
+## where their chest is pressed: out, at the hole.
+@export var pin_up := Vector3(-0.38, 1.0, 0.0)
+@export var pin_facing := Vector3(0.0, 0.0, 1.0)
+## Times per second the captain strains to get free.
+@export var struggle_rate: float = 1.3
 ## How hard the air going past throws a hanging body about, in radians.
 @export var whip_angle: float = 0.13
 
@@ -68,12 +75,12 @@ const HAND_REACH: float = 1.05
 @export var loose_release_times: Array[float] = [
 	0.0, 0.12, 0.4, 2.2, 2.6, 3.0, 3.4, 3.9, 4.3, 4.7, 5.1, 5.4,
 ]
-## Whether each of them hits the frame of the hole on the way out.
-@export var loose_hits_frame: Array[bool] = [
+## Whether each of them glances off the pinned captain on the way out.
+@export var loose_glances: Array[bool] = [
 	false, false, false, false, false, false, true, false, false, false, true, false,
 ]
-## Where on the frame those hit, from the middle of the hole.
-@export var frame_hit_offset := Vector3(0.5, -0.25, -0.12)
+## Where those hit, from the middle of the hole.
+@export var glance_offset := Vector3(0.25, -0.2, -0.5)
 ## Seconds a loose thing takes to cross the cabin to the hole, and its speed
 ## in metres per second once it is through.
 @export var loose_travel_time: float = 0.42
@@ -90,14 +97,15 @@ const HAND_REACH: float = 1.05
 @export var spark_flash_energy: float = 3.0
 @export var spark_flash_time: float = 0.18
 ## Size of the camera shake in metres: all the time, added at the breach,
-## added while the air is leaving and added when something hits the frame.
+## added while the air is leaving and added when something hits: the member
+## wedging, the captain against it, or a loose thing against the captain.
 @export var shake_amount: float = 0.012
 @export var breach_shake_amount: float = 0.09
 @export var breach_shake_time: float = 1.2
 @export var wind_shake_amount: float = 0.035
 @export var hit_shake_amount: float = 0.05
 @export var hit_shake_time: float = 0.25
-## Metres the camera moves in on the captain while they hang on.
+## Metres the camera moves in on the captain once they are pinned.
 @export var captain_push_in: float = 0.7
 
 var _air: float = 1.0
@@ -107,6 +115,7 @@ var _yaw: float = 0.0
 var _camera_rest := Transform3D.IDENTITY
 var _crewmate_rest := Transform3D.IDENTITY
 var _captain_rest := Transform3D.IDENTITY
+var _beam_rest := Transform3D.IDENTITY
 var _panel_rests: Array[Transform3D] = []
 var _loose_rests: Array[Transform3D] = []
 var _crewmate: CrewFigure
@@ -122,12 +131,13 @@ func _ready() -> void:
 	_captain = _cockpit.captain
 	_crewmate_rest = _crewmate.transform
 	_captain_rest = _captain.transform
+	_beam_rest = _cockpit.pin_beam.transform
 	for panel in _cockpit.breach_panels:
 		_panel_rests.append(panel.transform)
 	for item: Node3D in _cockpit.loose.get_children():
 		_loose_rests.append(item.transform)
 	assert(_loose_rests.size() == loose_release_times.size(), "one release time per loose thing")
-	assert(_loose_rests.size() == loose_hits_frame.size(), "one frame hit flag per loose thing")
+	assert(_loose_rests.size() == loose_glances.size(), "one glance flag per loose thing")
 
 
 func animate(time: float) -> void:
@@ -191,6 +201,11 @@ func _animate_set(time: float, since_breach: float) -> void:
 		panels[i].transform = Transform3D(rest.basis * spin, rest.origin + drift)
 		panels[i].visible = out < 1.0
 
+	# The member drops out of the ceiling and the air slams it into the frame.
+	var fall := progress(since_breach, beam_fall_time, beam_fall_length)
+	var wedged := _cockpit.pin_beam_wedged.transform
+	_cockpit.pin_beam.transform = _beam_rest.interpolate_with(wedged, fall * fall)
+
 	for i in _loose_rests.size():
 		_animate_loose(i, since_breach - loose_release_times[i])
 
@@ -198,8 +213,8 @@ func _animate_set(time: float, since_breach: float) -> void:
 
 
 ## One loose thing, `age` seconds after the air took hold of it: across the
-## cabin to the hole, faster and faster, and away. Some hit the frame first
-## and go out spinning the other way.
+## cabin to the hole, faster and faster, and away. Some glance off the captain
+## first and go out spinning the other way.
 func _animate_loose(index: int, age: float) -> void:
 	var item: Node3D = _cockpit.loose.get_child(index)
 	var rest := _loose_rests[index]
@@ -208,8 +223,8 @@ func _animate_loose(index: int, age: float) -> void:
 		item.visible = true
 		return
 
-	var hits := loose_hits_frame[index]
-	var through := hole_center + (frame_hit_offset if hits else Vector3.ZERO)
+	var hits := loose_glances[index]
+	var through := hole_center + (glance_offset if hits else Vector3.ZERO)
 	var pull := minf(age / loose_travel_time, 1.0)
 	var outside_time := maxf(age - loose_travel_time, 0.0)
 	var origin := rest.origin.lerp(through, pull * pull * pull)
@@ -223,11 +238,17 @@ func _animate_loose(index: int, age: float) -> void:
 	item.visible = outside_time < 0.5
 
 
-## How much of a frame hit's jolt is left, from 1 at the hit down to 0.
+## How much of the latest hit's jolt is left, from 1 at the hit down to 0.
 func _get_hit_jolt(since_breach: float) -> float:
 	var jolt := 0.0
-	for i in loose_hits_frame.size():
-		if not loose_hits_frame[i]:
+	for hit_time: float in [
+		beam_fall_time + beam_fall_length,
+		captain_pull_time + captain_drag_time,
+	]:
+		if since_breach >= hit_time:
+			jolt = maxf(jolt, 1.0 - progress(since_breach, hit_time, hit_shake_time))
+	for i in loose_glances.size():
+		if not loose_glances[i]:
 			continue
 
 		var age := since_breach - loose_release_times[i] - loose_travel_time
@@ -271,34 +292,27 @@ func _animate_crewmate(time: float, since_breach: float) -> void:
 
 
 ## In the seat, turning to the hole when it opens. Then the harness gives:
-## dragged out of the seat, hanging on to its back with the legs trailing
-## towards the hole, down to one hand, and gone the way the crew member went.
+## dragged across the cabin and slammed flat against the member wedged over
+## the hole, and held there by the air going out, straining to get free.
 func _animate_captain(time: float, since_breach: float) -> void:
 	var turn := smoothstep(0.0, 1.0, progress(since_breach, 0.15, 0.5))
 	var seated := Transform3D(
 		_captain_rest.basis.rotated(Vector3.UP, deg_to_rad(captain_turn_degrees) * turn),
 		_captain_rest.origin
 	)
-	var towards := captain_grip_point - hole_center
-	var hang := _get_hang(captain_grip_point, towards, captain_facing, time)
+	var up := pin_up.normalized()
+	var back := -(pin_facing - up * pin_facing.dot(up)).normalized()
+	# Shaken by the air while it lasts, and by their own effort after.
+	var strain := 0.5 - 0.5 * cos(TAU * struggle_rate * time)
+	var twist := whip_angle * (0.5 * sqrt(_air) * sin(time * 23.0) + 0.5 * strain)
+	var pinned := Transform3D(Basis(up.cross(back), up, back) * Basis(Vector3.UP, twist), pin_point)
 
 	var drag := progress(since_breach, captain_pull_time, captain_drag_time)
-	var held_until := captain_pull_time + captain_drag_time + captain_hold_time
-	var slip := progress(since_breach, held_until - captain_slip_time, captain_slip_time * 0.3)
-	var lost := progress(since_breach, held_until, lost_time)
 	# Snatched out of the seat: slow for an instant, then all at once.
-	var pose := seated.interpolate_with(hang, drag * drag)
-	if lost > 0.0:
-		pose.origin += (hole_center - pose.origin).normalized() * lost_distance * lost * lost
-		pose.basis = pose.basis * Basis(Vector3.RIGHT, 4.0 * lost)
-
-	_captain.transform = pose
-	_captain.visible = lost < 1.0
-	if lost > 0.0:
-		_captain.blend(CrewFigure.Pose.SLIPPING, CrewFigure.Pose.FLAIL_OPEN, lost)
-	elif slip > 0.0:
-		_captain.blend(CrewFigure.Pose.HANGING, CrewFigure.Pose.SLIPPING, slip)
+	_captain.transform = seated.interpolate_with(pinned, drag * drag)
+	if drag >= 1.0:
+		_captain.blend(CrewFigure.Pose.PINNED, CrewFigure.Pose.STRUGGLING, strain)
 	elif drag > 0.0:
-		_captain.blend(CrewFigure.Pose.REACHING, CrewFigure.Pose.HANGING, drag)
+		_captain.blend(CrewFigure.Pose.REACHING, CrewFigure.Pose.PINNED, drag)
 	else:
 		_captain.blend(CrewFigure.Pose.SEATED, CrewFigure.Pose.REACHING, turn)

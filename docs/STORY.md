@@ -11,8 +11,8 @@ After a comet strike and a crash on an airless moon, a lone astronaut must keep 
 - **Place:** the wreck of a small three-person survey ship, the *Kestrel*, on a crater floor on an unnamed moon. The playable space is the wreck and a small patch of surface: the debris field, the torn-off antenna mast (a few seconds from the airlock), the escape pod thrown clear in the crash, and a ridge on the crater rim.
 - **Day and night:** the moon turns fast. About four minutes of hard sunlight, then about three minutes of night. At night the suit loses its warmth outside in about 40 seconds, and it is truly dark: without the flashlight the player sees stars, the horizon line and little else. Unlit parts of the wreck are the same.
 - **Player:** the ship's flight engineer. No name, no face, no voice beyond breathing. They carry a flashlight and can fix things.
-- **The captain:** pulled out through the cockpit breach after the surveyor, last, low over the surface, before the ship came down. Missing, not confirmed dead. Seen only in the intro, as a suited figure with a command stripe; never seen alive in the game. A suit is missing from the rack, and the airlock log shows one entry, by day, then one exit, at night, and no return.
-- **The surveyor:** the third of the crew. The first one pulled out through the cockpit breach, into the void, and lost. Never found, and mentioned afterwards only in the logs.
+- **The captain:** dragged to the cockpit breach after the surveyor and pinned in it until the ship hit the ground, then thrown out of it by the impact. Missing, not confirmed dead. Seen only in the intro, as a suited figure with a command stripe; never seen alive in the game. A suit is missing from the rack, and the airlock log shows one entry, by day, then one exit, at night, and no return.
+- **The surveyor:** the third of the crew. Pulled out through the cockpit breach, into the void, and lost. Never found, and mentioned afterwards only in the logs.
 
 ## The crash (intro)
 
@@ -25,10 +25,11 @@ Played once, on a new game only, before the player wakes up. About 50 seconds, s
    - CONTROL: Understood, Kestrel. Your track is clear all the way to the—
 2. **Contact.** A single return appears on the cockpit radar, already close, and closes on the centre in about a second. The captain gets out half a line (KESTREL: Contact, close. Where did that—). It did not show on radar until it was on top of them.
 3. **The comet.** Seen from outside, in silence: a lump of ice and rock with a pale tail comes in from off screen and hits the hull. The radio is gone from here on. Control is never heard again; later only the relay answers, in text.
-4. **The breach.** Inside, alarms. The cockpit's port wall tears open and the air leaves hard: explosive decompression, everything loose gone in a fraction of a second. The surveyor, out of their seat, is pulled to the hole, holds on for a moment and is gone. Then it takes the captain: the harness gives, they are dragged out of the seat, catch the back of it and hang on for a few seconds with their legs streaming towards the hole while a toolbox, a crate, a helmet, a clipboard and papers go out past them. One hand slips, then the other. The roar thins to nothing as the air runs out.
-5. **Outside.** Silent. The surveyor tumbles away into the dark and is lost. Then the captain comes out of the same hole, fast, on a different heading: down towards the surface, which is close by now, and out of the frame. They are not shown landing.
-6. **Coming down.** The ship, with only the flight engineer left in it, hits the surface, bounces and ploughs a furrow. A wing tears off. The last impact cuts to black.
-7. **Black.** One line: "Crew aboard: 1". Then the player wakes up in the wreck.
+4. **The breach.** Inside, alarms. The cockpit's port wall tears open and the air leaves hard: explosive decompression, everything loose gone in a fraction of a second. The surveyor, out of their seat, is pulled to the hole, holds on for a moment and is gone. A ceiling member comes down and wedges across the hole. Then the air takes the captain: the harness gives, they are dragged out of the seat and slammed against the member, pinned flat over the hole, straining to get free while a toolbox, a crate, a helmet, a clipboard and papers go out past them, some glancing off them. The roar thins to nothing as the air runs out. The captain is still pinned there when the shot ends.
+5. **Adrift.** Outside, silent: the surveyor tumbles away into the dark and is lost.
+6. **The hit.** Close, from the ground: the ship comes down and hits. The blow throws the captain out through the breach they were pinned in, across the frame and out of it, tumbling, low over the dust. They are not shown landing.
+7. **Coming down.** From further off: the ship, with only the flight engineer left in it, comes down from the bounce, ploughs a furrow and loses a wing. The last impact cuts to black.
+8. **Black.** One line: "Crew aboard: 1". Then the player wakes up in the wreck.
 
 The flight engineer is never shown: the interior shots are roughly their view from the back of the cockpit. What the intro leaves in the wreck: a cut harness on the second seat, a hand smear on the cockpit glass, the sealed breach.
 

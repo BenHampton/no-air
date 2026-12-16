@@ -29,6 +29,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/suit/radio_voice_1.wav" id="27_radio_voice_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/suit/radio_voice_2.wav" id="28_radio_voice_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/suit/radio_voice_3.wav" id="29_radio_voice_3"]
+[ext_resource type="Script" path="res://scripts/intro/eject_shot.gd" id="30_eject_shot"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("2_sky")
@@ -395,7 +396,7 @@ omni_range = 4.5
 transform = Transform3D(-0.4081, -0.3754, -0.8322, 0, 0.9115, -0.4112, 0.9129, -0.1678, -0.372, 0, 0, 0)
 visible = false
 script = ExtResource("7_drift_shot")
-duration = 7.0
+duration = 6.5
 
 [node name="Camera" type="Camera3D" parent="DriftShot"]
 fov = 45.0
@@ -433,19 +434,111 @@ scale_amount_max = 2.0
 [node name="Crewmate" parent="DriftShot" instance=ExtResource("10_crew_figure")]
 start_pose = 5
 
-[node name="Captain" parent="DriftShot" instance=ExtResource("10_crew_figure")]
+[node name="Moon" parent="DriftShot" instance=ExtResource("12_moon_globe")]
+transform = Transform3D(60, 0, 0, 0, 60, 0, 0, 0, 60, 0, -3060, -200)
+
+[node name="EjectShot" type="Node3D" parent="."]
+transform = Transform3D(-0.3046, 0, 0.9525, 0, 1, 0, -0.9525, 0, -0.3046, 0, 0, 0)
+visible = false
+script = ExtResource("30_eject_shot")
+duration = 2.4
+rumble_db = -14.0
+
+[node name="Camera" type="Camera3D" parent="EjectShot"]
+transform = Transform3D(1, 0, 0, 0, 0.9925, -0.1219, 0, 0.1219, 0.9925, 0, 1.1, 0)
+fov = 55.0
+near = 0.1
+far = 9000.0
+
+[node name="Sun" type="DirectionalLight3D" parent="EjectShot"]
+transform = Transform3D(0.6805, -0.2196, 0.6991, 0, 0.9541, 0.2996, -0.7328, -0.2039, 0.6492, 0, 0, 0)
+light_energy = 1.4
+shadow_enabled = true
+directional_shadow_max_distance = 120.0
+
+[node name="Ground" type="MeshInstance3D" parent="EjectShot"]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="HillFar" parent="EjectShot" instance=ExtResource("14_regolith_mound")]
+transform = Transform3D(60, 0, 0, 0, 40, 0, 0, 0, 60, 150, 18, -800)
+
+[node name="HillLeft" parent="EjectShot" instance=ExtResource("14_regolith_mound")]
+transform = Transform3D(-30, 0, 40, 0, 30, 0, -40, 0, -30, -420, 13, -650)
+
+[node name="MoundBack" parent="EjectShot" instance=ExtResource("14_regolith_mound")]
+transform = Transform3D(6, 0, -4, 0, 4, 0, 4, 0, 6, -30, 0, -90)
+
+[node name="Rock1" type="MeshInstance3D" parent="EjectShot"]
+transform = Transform3D(0.9, 0.2, -0.4, -0.1, 0.95, 0.2, 0.42, -0.14, 0.9, 3.2, 0.15, -5.5)
+mesh = SubResource("BoxMesh_rock")
+
+[node name="Rock2" type="MeshInstance3D" parent="EjectShot"]
+transform = Transform3D(1.6, 0, 0.9, 0, 1.5, 0, -0.9, 0, 1.6, -9, 0.25, -22)
+mesh = SubResource("BoxMesh_rock")
+
+[node name="Rock3" type="MeshInstance3D" parent="EjectShot"]
+transform = Transform3D(0.5, 0, -0.3, 0, 0.5, 0, 0.3, 0, 0.5, -2.2, 0.08, -6.8)
+mesh = SubResource("BoxMesh_rock")
+
+[node name="Rock4" type="MeshInstance3D" parent="EjectShot"]
+transform = Transform3D(2.2, 0.4, 0, -0.4, 2, 0.5, 0, -0.5, 2.2, 13, 0.4, -34)
+mesh = SubResource("BoxMesh_rock")
+
+[node name="Ship" type="Node3D" parent="EjectShot"]
+
+[node name="Model" parent="EjectShot/Ship" instance=ExtResource("11_ship_flight")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0.25, 0)
+
+[node name="HitDust" type="CPUParticles3D" parent="EjectShot"]
+emitting = false
+amount = 110
+lifetime = 2.6
+one_shot = true
+explosiveness = 0.95
+randomness = 0.5
+mesh = SubResource("SphereMesh_dust")
+emission_shape = 3
+emission_box_extents = Vector3(7, 0.2, 2)
+direction = Vector3(-0.6, 1, -0.3)
+spread = 50.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 4.0
+initial_velocity_max = 14.0
+scale_amount_min = 0.08
+scale_amount_max = 0.4
+scale_amount_curve = SubResource("Curve_dust_size")
+
+[node name="HitPlates" type="CPUParticles3D" parent="EjectShot"]
+emitting = false
+amount = 10
+lifetime = 2.0
+one_shot = true
+explosiveness = 0.95
+randomness = 0.5
+mesh = SubResource("BoxMesh_plate")
+particle_flag_rotate_y = true
+direction = Vector3(-0.6, 0.5, 1)
+spread = 45.0
+gravity = Vector3(0, -6, 0)
+initial_velocity_min = 5.0
+initial_velocity_max = 15.0
+angular_velocity_min = -500.0
+angular_velocity_max = 500.0
+angle_max = 360.0
+scale_amount_min = 0.5
+scale_amount_max = 1.6
+scale_amount_curve = SubResource("Curve_shrink")
+
+[node name="Captain" parent="EjectShot" instance=ExtResource("10_crew_figure")]
 visible = false
 command_stripe = true
 start_pose = 5
-
-[node name="Moon" parent="DriftShot" instance=ExtResource("12_moon_globe")]
-transform = Transform3D(60, 0, 0, 0, 60, 0, 0, 0, 60, 0, -3060, -200)
 
 [node name="ImpactShot" type="Node3D" parent="."]
 transform = Transform3D(-0.3046, 0, 0.9525, 0, 1, 0, -0.9525, 0, -0.3046, 0, 0, 0)
 visible = false
 script = ExtResource("8_impact_shot")
-duration = 8.5
+duration = 7.3
 rumble_db = -14.0
 
 [node name="Camera" type="Camera3D" parent="ImpactShot"]

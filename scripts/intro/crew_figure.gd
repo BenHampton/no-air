@@ -13,7 +13,8 @@ enum Pose {
 	HANGING,
 	FLAIL_OPEN,
 	FLAIL_TUCKED,
-	SLIPPING,
+	PINNED,
+	STRUGGLING,
 }
 
 ## Rotations in degrees for each Pose, in the order of _limbs: left arm and
@@ -63,10 +64,16 @@ const POSES: Array[Array] = [
 		Vector3(30.0, 0.0, 12.0), Vector3(-70.0, 0.0, 0.0),
 	],
 	[
-		Vector3(176.0, 0.0, -4.0), Vector3(4.0, 0.0, 0.0),
-		Vector3(40.0, 0.0, 70.0), Vector3(35.0, 0.0, 0.0),
-		Vector3(-22.0, 0.0, -16.0), Vector3(-12.0, 0.0, 0.0),
-		Vector3(10.0, 0.0, 20.0), Vector3(-30.0, 0.0, 0.0),
+		Vector3(20.0, 0.0, -95.0), Vector3(30.0, 0.0, 0.0),
+		Vector3(160.0, 0.0, 30.0), Vector3(10.0, 0.0, 0.0),
+		Vector3(10.0, 0.0, -18.0), Vector3(-10.0, 0.0, 0.0),
+		Vector3(-5.0, 0.0, 18.0), Vector3(-15.0, 0.0, 0.0),
+	],
+	[
+		Vector3(-65.0, 0.0, -40.0), Vector3(45.0, 0.0, 0.0),
+		Vector3(150.0, 0.0, 45.0), Vector3(25.0, 0.0, 0.0),
+		Vector3(28.0, 0.0, -10.0), Vector3(-45.0, 0.0, 0.0),
+		Vector3(-16.0, 0.0, 22.0), Vector3(-5.0, 0.0, 0.0),
 	],
 ]
 

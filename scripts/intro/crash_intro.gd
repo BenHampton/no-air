@@ -1,10 +1,11 @@
 extends Node3D
-## The crash that opens a new game, as six shots cut together: the Kestrel
+## The crash that opens a new game, as seven shots cut together: the Kestrel
 ## checks in with mission control, a contact appears on the radar, a comet
 ## hits, the cockpit wall tears open and the air takes one of the crew and
-## then the captain, they are seen leaving from outside, and the ship comes
-## down on the moon. Then a black screen with one line, and the game. The
-## `skip` action goes straight to the game. It never touches the checkpoint.
+## pins the captain in the hole, the lost one drifts away, the ship hits the
+## moon and throws the captain out, and it ploughs on. Then a black screen
+## with one line, and the game. The `skip` action goes straight to the game.
+## It never touches the checkpoint.
 
 const SKIP_ACTION: StringName = &"skip"
 const SKIP_TEXT: String = "Skip"
@@ -82,11 +83,13 @@ var _leaving: bool = false
 	$StrikeShot,
 	$BreachShot,
 	$DriftShot,
+	$EjectShot,
 	$ImpactShot,
 ]
 @onready var _radar: RadarShot = $RadarShot
 @onready var _strike: StrikeShot = $StrikeShot
 @onready var _breach: BreachShot = $BreachShot
+@onready var _eject: EjectShot = $EjectShot
 @onready var _impact: ImpactShot = $ImpactShot
 @onready var _fade: ColorRect = $Overlay/Fade
 @onready var _line: Label = $Overlay/Line
@@ -127,6 +130,7 @@ func _ready() -> void:
 	_strike.struck.connect(_strike_sound.play)
 	_breach.breached.connect(_breach_sound.play)
 	_breach.sparked.connect(_on_breach_sparked)
+	_eject.hit.connect(_strike_sound.play)
 	_impact.touched_down.connect(_strike_sound.play)
 
 	_set_subtitle("")

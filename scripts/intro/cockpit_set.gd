@@ -17,6 +17,9 @@ const RADAR_RADIUS: float = 0.27
 @onready var breach_panels: Array[Node3D] = [$BreachPanelUpper, $BreachPanelLower]
 ## Its children are the loose things the breach takes, in the order they go.
 @onready var loose: Node3D = $Loose
+## The ceiling member that comes down across the hole, and where it wedges.
+@onready var pin_beam: MeshInstance3D = $PinBeam
+@onready var pin_beam_wedged: Marker3D = $PinBeamWedged
 @onready var sparks: CPUParticles3D = $ConsoleSparks
 @onready var vapour: CPUParticles3D = $Vapour
 @onready var breach_burst: CPUParticles3D = $BreachBurst

@@ -1,18 +1,18 @@
 class_name ImpactShot
 extends IntroShot
-## The intro's last shot, from the ground: the Kestrel comes in low and hits,
-## with only the flight engineer left in it. It bounces, ploughs a trench
-## towards the camera and loses a wing, and the shot ends as a piece of the
-## hull hits the lens.
+## The intro's last shot, from the ground and further off: the Kestrel comes
+## down again from the bounce that threw the captain out, with only the
+## flight engineer left in it. It ploughs a trench towards the camera and
+## loses a wing, and the shot ends as a piece of the hull hits the lens.
 
-## Emitted once, when the ship first hits the ground.
+## Emitted once, when the ship comes down for good.
 signal touched_down
 
 @export_group("Ship")
-@export var touchdown_time: float = 2.2
+@export var touchdown_time: float = 1.0
 ## Where the ship is at the cut, where it first hits, and where it stops, in
 ## the shot's space. The ship's origin is the middle of its belly.
-@export var approach_start := Vector3(-14.0, 30.0, -210.0)
+@export var approach_start := Vector3(-13.0, 11.0, -136.0)
 @export var touchdown_point := Vector3(-12.0, 0.0, -75.0)
 @export var slide_end := Vector3(-13.0, 0.0, -24.0)
 @export var slide_time: float = 5.0
@@ -22,7 +22,7 @@ signal touched_down
 ## The bounce after the first hit.
 @export var hop_height: float = 1.6
 @export var hop_time: float = 1.0
-@export var wing_tear_time: float = 3.0
+@export var wing_tear_time: float = 1.8
 ## Velocity the wing leaves with, and the spin it has, in radians per second.
 @export var wing_velocity := Vector3(-9.0, 7.0, 12.0)
 @export var wing_spin: float = 3.2
