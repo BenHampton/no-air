@@ -382,6 +382,52 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
   - <https://en.wikipedia.org/wiki/Primary_life_support_system>
   - <https://www.nasa.gov/history/alsj/alsj-CDRStripes.html>
 
+### suit_captain
+
+![suit_captain](story/suit_captain.png)
+
+- Model: `assets/models/story/suit_captain.glb` (source `assets/source/story/suit_captain.blend`, script `tools/blender/story/suit_captain.py`)
+- Dimensions: 0.81 x 0.67 x 2.14 m
+- Triangles: 2484
+- Based on: An Apollo A7L-era suit crossed with the hard upper torso and waist ring of the later EMU: bubble helmet under a rear shell, chest control unit, a squared PLSS-sized backpack with an antenna mast, and the commander's stripes NASA added from Apollo 13 on, in the game's warning orange
+- Separate child objects: `ArmLeft`, `ForearmLeft`, `MarkingsArmLeft`, `ArmRight`, `ForearmRight`, `MarkingsArmRight`, `LegLeft`, `MarkingsLegLeft`, `ShinLeft`, `LegRight`, `MarkingsLegRight`, `ShinRight`, `Markings`
+- Notes: The captain. Faces +Y, 1.94 m to the helmet crest, antenna mast to 2.14 m. No armature: `ArmLeft`, `ArmRight`, `LegLeft` and `LegRight` have their origins at the shoulder and hip, and `ForearmLeft`, `ForearmRight`, `ShinLeft` and `ShinRight` are their children with origins at the elbow and knee; rotate them to pose the figure. `Markings` holds the command stripes fixed to the body (helmet crest, shoulder caps, backpack stripe); the bands on the upper arms and thighs are `MarkingsArmLeft`, `MarkingsArmRight`, `MarkingsLegLeft` and `MarkingsLegRight`, children of the limbs so they follow a pose.
+- References:
+  - <https://en.wikipedia.org/wiki/Apollo/Skylab_spacesuit>
+  - <https://en.wikipedia.org/wiki/Extravehicular_Mobility_Unit>
+  - <https://en.wikipedia.org/wiki/Primary_life_support_system>
+  - <https://www.nasa.gov/history/alsj/alsj-CDRStripes.html>
+
+### suit_surveyor
+
+![suit_surveyor](story/suit_surveyor.png)
+
+- Model: `assets/models/story/suit_surveyor.glb` (source `assets/source/story/suit_surveyor.blend`, script `tools/blender/story/suit_surveyor.py`)
+- Dimensions: 0.68 x 0.56 x 1.83 m
+- Triangles: 2470
+- Based on: A light planetary walking suit in the line of NASA's Mark III and Z-2 prototypes and the Apollo A7LB: a hard upper torso over soft limbs with convoluted (bellows) joints, a low slim backpack, and the Apollo lunar visor assembly's gold sun visor pulled half down over the pressure visor; the survey fittings (helmet scope, chest slate, hip sample case) are the game's own
+- Separate child objects: `ArmLeft`, `ForearmLeft`, `ArmRight`, `ForearmRight`, `LegLeft`, `ShinLeft`, `LegRight`, `ShinRight`, `Markings`
+- Notes: Faces +Y, 1.83 m tall, the slimmest of the three crew suits. No armature: `ArmLeft`, `ArmRight`, `LegLeft` and `LegRight` have their origins at the shoulder and hip, and `ForearmLeft`, `ForearmRight`, `ShinLeft` and `ShinRight` are their children with origins at the elbow and knee; rotate them to pose the figure. `Markings` holds the surveyor's teal on the body (chest sash and satchel strap, satchel flap, backpack band); the teal forearm sleeves and knee patches are faces of the forearm and shin objects so that they follow the joints. The scope, satchel and wrist unit are all on the figure's left.
+- References:
+  - <https://en.wikipedia.org/wiki/Mark_III_(space_suit)>
+  - <https://en.wikipedia.org/wiki/Z_series_space_suits>
+  - <https://en.wikipedia.org/wiki/Apollo/Skylab_spacesuit>
+
+### suit_engineer
+
+![suit_engineer](story/suit_engineer.png)
+
+- Model: `assets/models/story/suit_engineer.glb` (source `assets/source/story/suit_engineer.blend`, script `tools/blender/story/suit_engineer.py`)
+- Dimensions: 0.80 x 0.71 x 1.80 m
+- Triangles: 2204
+- Based on: A worn maintenance robot in the proportions of a heavy work suit: the exposed pivot discs, box limbs and actuator struts of industrial arms and humanoid test rigs such as Robonaut 2 and Valkyrie, a flat sensor head with an optic bar on a bare neck actuator, three-digit grippers, pad feet, and a rear power and air plant with pipework, a valve wheel and a hand pump
+- Separate child objects: `ArmLeft`, `ForearmLeft`, `ArmRight`, `ForearmRight`, `LegLeft`, `ShinLeft`, `LegRight`, `ShinRight`, `Markings`
+- Notes: Faces +Y, 1.8 m tall. Same rig as `crew_suit`: no armature; `ArmLeft`, `ArmRight`, `LegLeft` and `LegRight` have their origins at the shoulder and hip, and `ForearmLeft`, `ForearmRight`, `ShinLeft` and `ShinRight` are their children with origins at the elbow and knee; rotate them to pose the figure. `Markings` holds the engineer's ochre on the body (head band, chest rails, pelvis band, backpack frame); the ochre forearm and shin plates are part of the limb meshes so that they move with them. The lamp is on the figure's right (+X).
+- References:
+  - <https://en.wikipedia.org/wiki/Robonaut>
+  - <https://en.wikipedia.org/wiki/Valkyrie_(robot)>
+  - <https://en.wikipedia.org/wiki/Primary_life_support_system>
+
 ## creatures
 
 Built by `tools/blender/creatures/creature.py` on its own (not part of `build_all.py` or the manifest).

@@ -393,6 +393,98 @@
     ],
     "triangles": 538
   },
+  "story/suit_captain": {
+    "based_on": "An Apollo A7L-era suit crossed with the hard upper torso and waist ring of the later EMU: bubble helmet under a rear shell, chest control unit, a squared PLSS-sized backpack with an antenna mast, and the commander's stripes NASA added from Apollo 13 on, in the game's warning orange",
+    "category": "story",
+    "dimensions": [
+      0.81,
+      0.67,
+      2.14
+    ],
+    "name": "suit_captain",
+    "notes": "The captain. Faces +Y, 1.94 m to the helmet crest, antenna mast to 2.14 m. No armature: `ArmLeft`, `ArmRight`, `LegLeft` and `LegRight` have their origins at the shoulder and hip, and `ForearmLeft`, `ForearmRight`, `ShinLeft` and `ShinRight` are their children with origins at the elbow and knee; rotate them to pose the figure. `Markings` holds the command stripes fixed to the body (helmet crest, shoulder caps, backpack stripe); the bands on the upper arms and thighs are `MarkingsArmLeft`, `MarkingsArmRight`, `MarkingsLegLeft` and `MarkingsLegRight`, children of the limbs so they follow a pose.",
+    "order": 3,
+    "parts": [
+      "ArmLeft",
+      "ForearmLeft",
+      "MarkingsArmLeft",
+      "ArmRight",
+      "ForearmRight",
+      "MarkingsArmRight",
+      "LegLeft",
+      "MarkingsLegLeft",
+      "ShinLeft",
+      "LegRight",
+      "MarkingsLegRight",
+      "ShinRight",
+      "Markings"
+    ],
+    "references": [
+      "https://en.wikipedia.org/wiki/Apollo/Skylab_spacesuit",
+      "https://en.wikipedia.org/wiki/Extravehicular_Mobility_Unit",
+      "https://en.wikipedia.org/wiki/Primary_life_support_system",
+      "https://www.nasa.gov/history/alsj/alsj-CDRStripes.html"
+    ],
+    "triangles": 2484
+  },
+  "story/suit_engineer": {
+    "based_on": "A worn maintenance robot in the proportions of a heavy work suit: the exposed pivot discs, box limbs and actuator struts of industrial arms and humanoid test rigs such as Robonaut 2 and Valkyrie, a flat sensor head with an optic bar on a bare neck actuator, three-digit grippers, pad feet, and a rear power and air plant with pipework, a valve wheel and a hand pump",
+    "category": "story",
+    "dimensions": [
+      0.8,
+      0.71,
+      1.8
+    ],
+    "name": "suit_engineer",
+    "notes": "Faces +Y, 1.8 m tall. Same rig as `crew_suit`: no armature; `ArmLeft`, `ArmRight`, `LegLeft` and `LegRight` have their origins at the shoulder and hip, and `ForearmLeft`, `ForearmRight`, `ShinLeft` and `ShinRight` are their children with origins at the elbow and knee; rotate them to pose the figure. `Markings` holds the engineer's ochre on the body (head band, chest rails, pelvis band, backpack frame); the ochre forearm and shin plates are part of the limb meshes so that they move with them. The lamp is on the figure's right (+X).",
+    "order": 5,
+    "parts": [
+      "ArmLeft",
+      "ForearmLeft",
+      "ArmRight",
+      "ForearmRight",
+      "LegLeft",
+      "ShinLeft",
+      "LegRight",
+      "ShinRight",
+      "Markings"
+    ],
+    "references": [
+      "https://en.wikipedia.org/wiki/Robonaut",
+      "https://en.wikipedia.org/wiki/Valkyrie_(robot)",
+      "https://en.wikipedia.org/wiki/Primary_life_support_system"
+    ],
+    "triangles": 2204
+  },
+  "story/suit_surveyor": {
+    "based_on": "A light planetary walking suit in the line of NASA's Mark III and Z-2 prototypes and the Apollo A7LB: a hard upper torso over soft limbs with convoluted (bellows) joints, a low slim backpack, and the Apollo lunar visor assembly's gold sun visor pulled half down over the pressure visor; the survey fittings (helmet scope, chest slate, hip sample case) are the game's own",
+    "category": "story",
+    "dimensions": [
+      0.68,
+      0.56,
+      1.83
+    ],
+    "name": "suit_surveyor",
+    "notes": "Faces +Y, 1.83 m tall, the slimmest of the three crew suits. No armature: `ArmLeft`, `ArmRight`, `LegLeft` and `LegRight` have their origins at the shoulder and hip, and `ForearmLeft`, `ForearmRight`, `ShinLeft` and `ShinRight` are their children with origins at the elbow and knee; rotate them to pose the figure. `Markings` holds the surveyor's teal on the body (chest sash and satchel strap, satchel flap, backpack band); the teal forearm sleeves and knee patches are faces of the forearm and shin objects so that they follow the joints. The scope, satchel and wrist unit are all on the figure's left.",
+    "order": 4,
+    "parts": [
+      "ArmLeft",
+      "ForearmLeft",
+      "ArmRight",
+      "ForearmRight",
+      "LegLeft",
+      "ShinLeft",
+      "LegRight",
+      "ShinRight",
+      "Markings"
+    ],
+    "references": [
+      "https://en.wikipedia.org/wiki/Mark_III_(space_suit)",
+      "https://en.wikipedia.org/wiki/Z_series_space_suits",
+      "https://en.wikipedia.org/wiki/Apollo/Skylab_spacesuit"
+    ],
+    "triangles": 2470
+  },
   "surface/antenna_dish": {
     "based_on": "Apollo erectable S-band antenna (a 3 m parabolic dish on a tripod, set up beside the lunar module) and the lunar module's steerable S-band dish, at about half the erectable's size",
     "category": "surface",

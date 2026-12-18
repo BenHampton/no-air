@@ -37,6 +37,10 @@ PALETTE = {
     "rust": ("#6B4532", 0.0),         # leaked coolant, corrosion streaks
     "stain": ("#33201D", 0.0),        # dried dark marks: smears, pooled residue
     "ice": ("#B9D3DE", 0.0),          # dirty comet ice
+    "crew_teal": ("#2F7C7A", 0.0),    # the surveyor's suit markings
+    "crew_ochre": ("#C79A2B", 0.0),   # the engineer's suit markings
+    "visor_gold": ("#8C6A2A", 0.0),   # a sun visor pulled down over a helmet
+    "suit_tan": ("#A89C84", 0.0),     # soiled or older suit fabric, overgarments
     "emit_red": ("#E3291D", 1.6),
     "emit_green": ("#3BD468", 1.0),
     "emit_amber": ("#FFAA3C", 1.2),
