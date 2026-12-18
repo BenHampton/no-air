@@ -191,7 +191,7 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -340.0
-offset_top = -300.0
+offset_top = -312.0
 offset_right = 340.0
 offset_bottom = 20.0
 mouse_filter = 2
@@ -201,14 +201,14 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_text_panel")
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 22
+theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 22
+theme_override_constants/margin_bottom = 14
 
 [node name="Rows" type="VBoxContainer" parent="TextPanel/Margin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 8
 
 [node name="TextTitle" type="Label" parent="TextPanel/Margin/Rows"]
 unique_name_in_owner = true
@@ -220,6 +220,7 @@ theme_override_font_sizes/font_size = 22
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/line_spacing = 0
 autowrap_mode = 3
 clip_text = true
 

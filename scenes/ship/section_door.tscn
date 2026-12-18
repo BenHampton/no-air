@@ -1,35 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ship/section_door.gd" id="1_section_door"]
-
-[sub_resource type="StandardMaterial3D" id="Material_frame"]
-albedo_color = Color(0.3, 0.32, 0.35, 1)
-metallic = 0.3
-roughness = 0.7
-
-[sub_resource type="StandardMaterial3D" id="Material_leaf"]
-albedo_color = Color(0.42, 0.45, 0.48, 1)
-metallic = 0.3
-roughness = 0.7
-
-[sub_resource type="StandardMaterial3D" id="Material_status_light"]
-albedo_color = Color(1, 0.15, 0.1, 1)
-emission_enabled = true
-emission = Color(1, 0.15, 0.1, 1)
-emission_energy_multiplier = 1.5
-
-[sub_resource type="BoxMesh" id="BoxMesh_jamb"]
-size = Vector3(0.2, 2.1, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_header"]
-size = Vector3(1, 0.15, 0.24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_leaf"]
-size = Vector3(1, 1.95, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_status_light"]
-material = SubResource("Material_status_light")
-size = Vector3(0.1, 0.06, 0.04)
+[ext_resource type="PackedScene" path="res://assets/models/ship_interior/section_door.glb" id="2_section_door"]
+[ext_resource type="AudioStream" path="res://assets/audio/ship/air_rush.wav" id="3_air_rush"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_jamb"]
 size = Vector3(0.2, 2.1, 0.2)
@@ -40,41 +13,13 @@ size = Vector3(1, 0.15, 0.2)
 [sub_resource type="BoxShape3D" id="BoxShape3D_blocker"]
 size = Vector3(1, 1.95, 0.2)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_open_leaf"]
+size = Vector3(0.976, 1.926, 0.07)
+
 [node name="SectionDoor" type="Node3D"]
 script = ExtResource("1_section_door")
 
-[node name="Model" type="Node3D" parent="."]
-
-[node name="SectionDoor" type="Node3D" parent="Model"]
-
-[node name="Frame" type="Node3D" parent="Model/SectionDoor"]
-
-[node name="JambLeft" type="MeshInstance3D" parent="Model/SectionDoor/Frame"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 1.05, 0)
-material_override = SubResource("Material_frame")
-mesh = SubResource("BoxMesh_jamb")
-
-[node name="JambRight" type="MeshInstance3D" parent="Model/SectionDoor/Frame"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.05, 0)
-material_override = SubResource("Material_frame")
-mesh = SubResource("BoxMesh_jamb")
-
-[node name="Header" type="MeshInstance3D" parent="Model/SectionDoor/Frame"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.025, 0)
-material_override = SubResource("Material_frame")
-mesh = SubResource("BoxMesh_header")
-
-[node name="Leaf" type="Node3D" parent="Model/SectionDoor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0)
-
-[node name="Panel" type="MeshInstance3D" parent="Model/SectionDoor/Leaf"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.975, 0)
-material_override = SubResource("Material_leaf")
-mesh = SubResource("BoxMesh_leaf")
-
-[node name="StatusLight" type="MeshInstance3D" parent="Model/SectionDoor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.025, -0.13)
-mesh = SubResource("BoxMesh_status_light")
+[node name="Model" parent="." instance=ExtResource("2_section_door")]
 
 [node name="Frame" type="StaticBody3D" parent="."]
 
@@ -96,10 +41,20 @@ shape = SubResource("BoxShape3D_header")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.975, 0)
 shape = SubResource("BoxShape3D_blocker")
 
+[node name="OpenLeaf" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.488, 0, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="OpenLeaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.488, 0.975, 0)
+shape = SubResource("BoxShape3D_open_leaf")
+disabled = true
+
 [node name="OpenSound" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 bus = &"World"
 
 [node name="AirRush" type="AudioStreamPlayer3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+stream = ExtResource("3_air_rush")
+volume_db = -3.0
 bus = &"World"

@@ -75,7 +75,8 @@ Starting values (all `@export`, expect to tune them by playing):
 
 - One map: the wreck plus roughly 200 m of moon surface around it.
 - Ship interior: cockpit, main bay (generator), airlock, and aft of the bay a corridor with three sealed sections. Pressurised, apart from a section that is still sealed.
-- Surface: vacuum. Crash debris and points of interest hold the repair parts, placed so that further parts need a fuller charge and a better plan.
+- Surface: vacuum. The debris field holds the cable and the pry bar and the captain's suit at the ridge foot holds the fuse; the other repair parts are in the aft sections. Further parts need a fuller charge and a better plan.
+- The crash scar is a trench trailing behind the engines, with berms of thrown-up regolith along both flanks of the aft half of the hull and either side of the trench. Nothing of it stands in the way out of the airlock or on the walk to the mast.
 - Black sky, hard sunlight, long shadows. Inside the ship: dim emergency lighting tied to generator charge.
 
 ### Aft sections
@@ -86,14 +87,17 @@ The hull is 24 m long (x -6 to 18 in the ship scene, nose at -x). An open archwa
 | --- | --- | --- | --- |
 | Crew quarters | Jammed | The door is used while carrying the pry bar (kept, not used up) | "Jammed. It needs something to lever it." |
 | Engineering | Unpowered | The fuse is fitted at the corridor fuse box (used up), then "Reroute power" is used there while the generator is running | "The fuse is blown." / "No power to reroute." |
-| Survey lab | Coded | The right code, 7719, is entered on the keypad beside the door | Deny sound, the door stays shut |
+| Survey lab | Coded | The right code, 7719, is entered on the keypad beside the door | Deny sound and "Code refused.", the door stays shut |
 
+- The prompts are "Lever the door" on the crew quarters door, "Fit fuse" then "Reroute power" on the fuse box (its lever goes up when power is rerouted) and "Enter code" on the keypad.
+- The crew quarters and engineering doors swing out into the corridor and the lab door swings into the lab. An open leaf is solid, so the corridor is walked around the two leaves.
 - The keypad opens an on-screen pad: number keys or the mouse, four digits, `pause` closes it. The game does not pause while it is up.
 - The first time a section opens, ship air drops by 0.25. A sealed section is dark and is not part of the pressurised interior; once open its light joins the ship's flickering supply.
 - Once engineering is open the generator's charge decays 15% faster for the rest of the run, on top of the wear from repairs.
-- Something knocks inside the lab at random intervals until the lab is opened, heard only while the player is inside the ship. The lab is empty.
-- Where things are: the pry bar is in the debris field and the fuse is with the captain's suit at the ridge foot; the oxygen tank and the dish panel (repair 2) are in engineering; the amplifier (repair 3) is in the lab; the cable (repair 1) stays in the debris field. The note with the lab code is in the crew quarters.
+- Something knocks inside the lab at random intervals until the lab is opened, heard only while the player is inside the ship: faint in the main bay, clearly from the lab door at the corridor end, never loud. The lab is empty.
+- Where things are: the pry bar is in the debris field and the fuse lies in the lap of the captain's suit at the ridge foot; the oxygen tank and the dish panel (repair 2) are on the engineering workbench; the amplifier (repair 3) is on the specimen table in the lab; the cable (repair 1) stays in the debris field. The note with the lab code is in the crew quarters.
 - Notes are papers read where they lie, in the same text panel as the terminal: three in the crew quarters, one in engineering, two in the lab.
+- The furniture in the three rooms and the toppled locker beside the archway are solid.
 
 | Value | Default |
 | --- | --- |
@@ -102,6 +106,8 @@ The hull is 24 m long (x -6 to 18 in the ship scene, nose at -x). An open archwa
 | Lab code | 7719 |
 | Wait between knocks | 10 to 35 s |
 | Door swing | 1.4 s |
+| Door open angle | 92 degrees |
+| Fuse box lever, up | 70 degrees, in 0.25 s |
 
 ### Repairs and winning
 

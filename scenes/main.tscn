@@ -64,6 +64,21 @@ text = "Come outside."
 script = ExtResource("24_radio_line")
 text = "I'm at the ridge."
 
+[sub_resource type="Resource" id="Resource_radio_open_the_last_door"]
+script = ExtResource("24_radio_line")
+text = "Open the last door."
+max_repairs = 2
+
+[sub_resource type="Resource" id="Resource_radio_took_it_from_me"]
+script = ExtResource("24_radio_line")
+text = "You took it from me."
+max_repairs = 3
+
+[sub_resource type="Resource" id="Resource_radio_lab_is_quiet"]
+script = ExtResource("24_radio_line")
+text = "The lab is quiet now."
+min_repairs = 3
+
 [sub_resource type="Resource" id="Resource_radio_not_cold"]
 script = ExtResource("24_radio_line")
 text = "It isn't cold out here."
@@ -139,7 +154,7 @@ script = ExtResource("21_hypoxia_effects")
 
 [node name="Radio" type="Node" parent="."]
 script = ExtResource("22_radio")
-lines = Array[ExtResource("24_radio_line")]([SubResource("Resource_radio_are_you_there"), SubResource("Resource_radio_come_outside"), SubResource("Resource_radio_at_the_ridge"), SubResource("Resource_radio_not_cold"), SubResource("Resource_radio_see_your_light"), SubResource("Resource_radio_dont_go"), SubResource("Resource_radio_stay"), SubResource("Resource_radio_room_for_two")])
+lines = Array[ExtResource("24_radio_line")]([SubResource("Resource_radio_are_you_there"), SubResource("Resource_radio_come_outside"), SubResource("Resource_radio_at_the_ridge"), SubResource("Resource_radio_open_the_last_door"), SubResource("Resource_radio_took_it_from_me"), SubResource("Resource_radio_lab_is_quiet"), SubResource("Resource_radio_not_cold"), SubResource("Resource_radio_see_your_light"), SubResource("Resource_radio_dont_go"), SubResource("Resource_radio_stay"), SubResource("Resource_radio_room_for_two")])
 voice_sounds = Array[AudioStream]([ExtResource("26_radio_voice_1"), ExtResource("27_radio_voice_2"), ExtResource("28_radio_voice_3")])
 
 [node name="Bed" type="AudioStreamPlayer" parent="Radio"]

@@ -24,13 +24,16 @@ const REPAIR_MESSAGES: Array[String] = [
 ]
 const REPAIR_MESSAGE_TIME: float = 6.0
 const FUSE_ID: StringName = &"fuse"
-const FUSE_FITTED_MESSAGE: String = "Fuse fitted."
+const FUSE_FITTED_MESSAGE: String = "Fuse fitted. The aft bus is dead until power is rerouted."
+const WRONG_CODE_MESSAGE: String = "Code refused."
 ## Shown when a sealed section is first opened, by section id.
 const SECTION_MESSAGES: Dictionary[StringName, String] = {
-	Sections.CREW_QUARTERS: "The room fills from the ship's air.",
-	Sections.ENGINEERING: "The room fills from the ship's air. The generator is working harder.",
-	Sections.LAB: "The room fills from the ship's air.",
+	Sections.CREW_QUARTERS: "The frame gives. Cabin air goes past you into the dark.",
+	Sections.ENGINEERING: "The door grinds back. The air thins. The generator drops a note.",
+	Sections.LAB: "Code accepted. The air goes in ahead of you. The knocking has stopped.",
 }
+## Seconds a section's message stays up: they are longer than a refusal.
+const SECTION_MESSAGE_TIME: float = 6.0
 ## Shown one after the other on the black screen once the pod has its cell.
 const ENDING_LINES: Array[String] = [
 	"The pod's engine lights. The wreck falls away.",
@@ -258,7 +261,7 @@ func _on_section_opened(id: StringName) -> void:
 	if id == Sections.ENGINEERING:
 		_ship.generator.set_section_load(true)
 	_save_checkpoint()
-	_hud.show_message(SECTION_MESSAGES[id])
+	_hud.show_message(SECTION_MESSAGES[id], SECTION_MESSAGE_TIME)
 
 
 func _on_fuse_fitted() -> void:
@@ -267,7 +270,7 @@ func _on_fuse_fitted() -> void:
 	if fuse:
 		fuse.consume()
 	_save_checkpoint()
-	_hud.show_message(FUSE_FITTED_MESSAGE)
+	_hud.show_message(FUSE_FITTED_MESSAGE, SECTION_MESSAGE_TIME)
 
 
 ## The keypad takes the keyboard and the mouse; the run goes on behind it.
@@ -285,6 +288,7 @@ func _on_keypad_code_entered(code: String) -> void:
 		_keypad_panel.close()
 	else:
 		_keypad_panel.deny()
+		_hud.show_message(WRONG_CODE_MESSAGE)
 
 
 func _on_keypad_closed() -> void:

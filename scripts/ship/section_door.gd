@@ -2,7 +2,7 @@ class_name SectionDoor
 extends Node3D
 ## The door of one of the sealed aft sections: a frame that is always solid, a
 ## leaf and a blocker that fills the opening until the door opens. It opens
-## once and stays open. A door with a required_item opens for whoever uses it
+## once and stays open, and the open leaf is solid where it comes to rest. A door with a required_item opens for whoever uses it
 ## carrying that; any other door only opens when Sections tells it to. Sections
 ## calls set_conditions() every frame.
 
@@ -20,9 +20,10 @@ const OPEN_COLOR := Color(0.2, 1.0, 0.3)
 @export var prompt_text: String = "Open door"
 ## Shown when the door is used and stays shut.
 @export var shut_text: String = "It will not open"
-## The leaf's hinge is on the door's local -X, so a negative angle swings it
-## towards the door's back (its local +Z), into the room.
-@export var open_angle_degrees: float = -100.0
+## The leaf's hinge is on the door's local -X, so a positive angle swings it
+## towards the door's front (its local -Z), out into the corridor, and a
+## negative one towards its back, into the room.
+@export var open_angle_degrees: float = 92.0
 ## Seconds the leaf takes to swing open.
 @export var swing_time: float = 1.4
 ## Played while the leaf swings.
@@ -35,10 +36,13 @@ var is_open: bool = false
 var _carried_id: StringName = &""
 var _status_material: StandardMaterial3D
 
-# The model is swapped for an imported scene, so its parts are reached by path.
+# The model is an imported scene, so its parts can only be reached by path.
 @onready var _leaf: Node3D = $Model/SectionDoor/Leaf
 @onready var _status_light: MeshInstance3D = $Model/SectionDoor/StatusLight
 @onready var _blocker_shape: CollisionShape3D = $Blocker/Collision
+# Hinged where the leaf is. Matches the position of Leaf in the model.
+@onready var _open_leaf: StaticBody3D = $OpenLeaf
+@onready var _open_leaf_shape: CollisionShape3D = $OpenLeaf/Collision
 @onready var _open_sound: AudioStreamPlayer3D = $OpenSound
 @onready var _air_rush: AudioStreamPlayer3D = $AirRush
 
@@ -77,8 +81,10 @@ func open(instant: bool = false) -> void:
 	_show_state()
 
 	var angle := deg_to_rad(open_angle_degrees)
+	_open_leaf.rotation.y = angle
 	if instant:
 		_leaf.rotation.y = angle
+		_open_leaf_shape.set_deferred("disabled", false)
 		return
 
 	_open_sound.play()
@@ -86,6 +92,9 @@ func open(instant: bool = false) -> void:
 	var tween := create_tween()
 	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(_leaf, "rotation:y", angle, swing_time)
+	# The leaf only becomes solid once it has stopped, so it never sweeps
+	# through whoever opened it.
+	tween.tween_callback(_open_leaf_shape.set_disabled.bind(false))
 	opened.emit(section_id)
 
 

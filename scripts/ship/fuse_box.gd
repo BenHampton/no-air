@@ -2,7 +2,7 @@ class_name FuseBox
 extends StaticBody3D
 ## The corridor fuse box that feeds the engineering door. It needs the spare
 ## fuse fitted, and then reroutes power to the door, once, while the generator
-## runs. It only reports: Sections opens the door and Main takes the fuse out
+## runs; its lever goes up and stays up. It only reports: Sections opens the door and Main takes the fuse out
 ## of the hand. Sections calls set_conditions() every frame.
 
 signal fuse_fitted
@@ -20,6 +20,10 @@ const LIVE_COLOR := Color(0.2, 1.0, 0.3)
 @export var blown_text: String = "The fuse is blown."
 ## Shown when power is rerouted while the generator is stalled.
 @export var no_power_text: String = "No power to reroute."
+## How far the lever turns about its pivot from off, hanging down, to on.
+@export var lever_on_degrees: float = 70.0
+## Seconds the lever takes to go over.
+@export var lever_time: float = 0.25
 
 ## What `interact` would do, for the interactor.
 var prompt: String = ""
@@ -32,8 +36,9 @@ var _carried_id: StringName = &""
 var _generator_running: bool = true
 var _status_material: StandardMaterial3D
 
-# The model is swapped for an imported scene, so its parts are reached by path.
+# The model is an imported scene, so its parts can only be reached by path.
 @onready var _status_light: MeshInstance3D = $Model/FuseBox/StatusLight
+@onready var _lever: Node3D = $Model/FuseBox/Lever
 @onready var _installed: Node3D = $Installed
 @onready var _power_up: AudioStreamPlayer3D = $PowerUp
 
@@ -66,6 +71,9 @@ func interact() -> void:
 	else:
 		live = true
 		_show_state()
+		var tween := create_tween()
+		tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_property(_lever, "rotation:x", deg_to_rad(lever_on_degrees), lever_time)
 		_power_up.play()
 		rerouted.emit()
 
@@ -75,6 +83,7 @@ func interact() -> void:
 func restore(saved_fitted: bool, saved_live: bool) -> void:
 	fitted = saved_fitted or saved_live
 	live = saved_live
+	_lever.rotation.x = deg_to_rad(lever_on_degrees) if live else 0.0
 	_show_state()
 
 

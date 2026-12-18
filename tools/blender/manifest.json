@@ -251,7 +251,7 @@
       3.03
     ],
     "name": "interior_dressing",
-    "notes": "Visual dressing only, written in the coordinates of `scenes/ship/ship.tscn` (x along the ship, nose at -x; y up; the airlock on the +z side) for the interior x -5.7..5.7, y 0.05..3.0, z -2.7..2.7. The nose is at +Y, so the scene turns it to face -X, like the exterior. Nothing is emissive: the wreck is dead apart from the scene's lights and spark points. The airlock chamber, both doorways and the walking routes are left clear, and nothing overhead hangs below 2.1 m where the player can walk. The suit rack, the fallen duct and the toppled locker get collision boxes in the scene.",
+    "notes": "Visual dressing only, written in the coordinates of `scenes/ship/ship.tscn` (x along the ship, nose at -x; y up; the airlock on the +z side) for the interior x -5.7..5.7, y 0.05..3.0, z -2.7..2.7. The nose is at +Y, so the scene turns it to face -X, like the exterior. Nothing is emissive: the wreck is dead apart from the scene's lights and spark points. The airlock chamber, both doorways and the walking routes are left clear, and nothing overhead hangs below 2.1 m where the player can walk. The archway to the aft corridor in the end wall (1.2 wide, 2.1 high) is framed and left open. The suit rack, the fallen duct and the toppled locker get collision boxes in the scene.",
     "order": 7,
     "parts": [],
     "references": [
@@ -259,7 +259,7 @@
       "https://en.wikipedia.org/wiki/Destiny_(ISS_module)",
       "https://en.wikipedia.org/wiki/Bulkhead_(partition)"
     ],
-    "triangles": 5226
+    "triangles": 5298
   },
   "ship_interior/keypad": {
     "based_on": "Surface-mounted access control keypads (about 120 x 75 mm on a real door), enlarged to read at arm's length in first person: a sealed housing, a 3 x 4 key grid and a one-line display",

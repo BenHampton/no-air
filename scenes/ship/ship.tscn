@@ -30,6 +30,12 @@
 [ext_resource type="PackedScene" path="res://scenes/world/oxygen_tank.tscn" id="28_oxygen_tank"]
 [ext_resource type="PackedScene" path="res://scenes/world/dish_panel.tscn" id="29_dish_panel"]
 [ext_resource type="PackedScene" path="res://scenes/world/amplifier.tscn" id="30_amplifier"]
+[ext_resource type="PackedScene" path="res://assets/models/ship_interior/aft_dressing.glb" id="31_aft_dressing"]
+[ext_resource type="AudioStream" path="res://assets/audio/ship/door_pry.wav" id="32_door_pry"]
+[ext_resource type="AudioStream" path="res://assets/audio/ship/door_grind.wav" id="33_door_grind"]
+[ext_resource type="AudioStream" path="res://assets/audio/ship/knock_1.wav" id="34_knock_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ship/knock_2.wav" id="35_knock_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/ship/knock_3.wav" id="36_knock_3"]
 
 [sub_resource type="StandardMaterial3D" id="Material_air_gauge"]
 albedo_color = Color(0.3, 0.7, 1, 1)
@@ -100,6 +106,42 @@ size = Vector3(1.6, 2.05, 0.42)
 [sub_resource type="BoxShape3D" id="BoxShape3D_fallen_duct"]
 size = Vector3(1.3, 0.4, 0.7)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_toppled_locker"]
+size = Vector3(0.56, 0.45, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crew_lockers"]
+size = Vector3(0.42, 1.9, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bunk_bases"]
+size = Vector3(6.02, 0.52, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bunk_divider"]
+size = Vector3(0.06, 2.15, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crew_table"]
+size = Vector3(0.48, 0.73, 0.68)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tank_rack"]
+size = Vector3(1.86, 1.5, 0.48)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_manifold"]
+size = Vector3(1.25, 1.3, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_workbench"]
+size = Vector3(2.7, 0.85, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_switchboard"]
+size = Vector3(0.25, 2.1, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lab_bench"]
+size = Vector3(3.4, 0.85, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_specimen_table"]
+size = Vector3(0.96, 0.85, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lab_rack"]
+size = Vector3(0.45, 2.15, 3.05)
+
 [sub_resource type="Resource" id="Resource_log_damage_report"]
 script = ExtResource("19_log_entry")
 title = "Damage report"
@@ -107,6 +149,8 @@ body = "Main power lost. Life support is on the generator cell.
 AIR GENERATOR: drive failed. Cannot be repaired. Pump by hand.
 ANTENNA: mast down, 8 m outside the airlock. Feed cable torn out.
 ESCAPE POD: thrown clear in the crash. No power.
+AFT SECTIONS: three rooms sealed. Pressure low. Opening one draws down cabin air.
+HULL TOOL LOCKER: torn off with the wing. Contents in the debris field.
 The cable is in the debris field, 25 m out, straight on past the mast.
 Fit the cable at the mast to start restoring the radio."
 
@@ -130,12 +174,25 @@ Something has been at the hull since the sun went down.
 Slow knocks, one wall and then the next, like it is looking for
 I am going out to see. If I am not back by the time you read th"
 
+[sub_resource type="Resource" id="Resource_log_captain_work_list"]
+script = ExtResource("19_log_entry")
+title = "Captain: work list"
+body = "Written by day. You are still out. For when you are up.
+Crew quarters: door is bent in its frame. It wants the long bar. The bar
+was in the hull locker and the locker is out in the debris with the wing.
+Engineering: aft bus fuse blew. I have the spare, thigh pocket.
+The reroute pulls on the cell. I want you on the pump when I throw it.
+Lab: locked from the corridor before descent. Not by me. I never had
+the code. The surveyor wrote it down somewhere in quarters.
+Something is loose in the lab. It knocks about. Leave that room for last."
+
 [sub_resource type="Resource" id="Resource_log_suit_advisory"]
 script = ExtResource("19_log_entry")
 title = "Suit advisory"
 body = "Antenna feed restored. Next fault: dish panel missing.
-The panel is 55 m out. From the airlock, ahead and to the right, off the nose.
-Suit air will not cover a long search. Turn back at half.
+Spare panel: engineering stores. Aft corridor, generator side.
+Engineering door: no power. Aft bus fuse blown.
+Spare fuse: not in the corridor locker. Signed out: CAPTAIN.
 WARNING: the suit is not rated for night cold. Outside after dark it holds
 warmth for 40 seconds. Be inside before dusk."
 min_repairs = 1
@@ -144,11 +201,22 @@ min_repairs = 1
 script = ExtResource("19_log_entry")
 title = "Crew log: flight engineer"
 body = "Logged by FLIGHT ENGINEER. Local night. Cabin air 9%.
-The amplifier is at the foot of the ridge. Straight out past the nose, 85 m.
+The captain has the fuse.
+The captain is at the foot of the ridge. Straight out past the nose, 85 m.
 You can see the place from the cockpit window.
 Go by day. It is the longest walk. Fill the generator before you leave.
-Fit it at the mast like the others.
 Do not go at night. At night someone is standing there."
+min_repairs = 1
+
+[sub_resource type="Resource" id="Resource_log_amplifier"]
+script = ExtResource("19_log_entry")
+title = "Signal amplifier"
+body = "Dish panel fitted. Next fault: signal amplifier burnt out.
+Spare amplifier: survey lab, instrument rack. End of the aft corridor.
+Lab door: locked at the keypad before descent. User: SURVEYOR.
+Code: four digits. Not on file.
+Lab motion sensor: ACTIVE.
+Lab occupancy: 0."
 min_repairs = 2
 
 [sub_resource type="Resource" id="Resource_log_relay_window"]
@@ -381,7 +449,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.3, 0.05, 0)
 collision_layer = 5
 collision_mask = 0
 script = ExtResource("5_terminal")
-entries = Array[ExtResource("19_log_entry")]([SubResource("Resource_log_damage_report"), SubResource("Resource_log_airlock_log"), SubResource("Resource_log_captain_note"), SubResource("Resource_log_suit_advisory"), SubResource("Resource_log_engineer_one"), SubResource("Resource_log_relay_window"), SubResource("Resource_log_engineer_two"), SubResource("Resource_log_relay_reply"), SubResource("Resource_log_pod_power")])
+entries = Array[ExtResource("19_log_entry")]([SubResource("Resource_log_damage_report"), SubResource("Resource_log_airlock_log"), SubResource("Resource_log_captain_note"), SubResource("Resource_log_captain_work_list"), SubResource("Resource_log_suit_advisory"), SubResource("Resource_log_engineer_one"), SubResource("Resource_log_amplifier"), SubResource("Resource_log_relay_window"), SubResource("Resource_log_engineer_two"), SubResource("Resource_log_relay_reply"), SubResource("Resource_log_pod_power")])
 
 [node name="Model" parent="Terminal" instance=ExtResource("13_control_console")]
 
@@ -586,6 +654,9 @@ omni_range = 6.0
 [node name="Dressing" parent="." instance=ExtResource("21_interior_dressing")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
 
+[node name="AftDressing" parent="." instance=ExtResource("31_aft_dressing")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
+
 [node name="DressingBody" type="StaticBody3D" parent="."]
 
 [node name="SuitRack" type="CollisionShape3D" parent="DressingBody"]
@@ -595,6 +666,70 @@ shape = SubResource("BoxShape3D_suit_rack")
 [node name="FallenDuct" type="CollisionShape3D" parent="DressingBody"]
 transform = Transform3D(0.9563, 0, 0.2924, 0, 1, 0, -0.2924, 0, 0.9563, 0.55, 0.25, -2.22)
 shape = SubResource("BoxShape3D_fallen_duct")
+
+[node name="ToppledLocker" type="CollisionShape3D" parent="DressingBody"]
+transform = Transform3D(0.0698, 0, -0.9976, 0, 1, 0, 0.9976, 0, 0.0698, 4.95, 0.275, 0.95)
+shape = SubResource("BoxShape3D_toppled_locker")
+
+[node name="CrewLockers" type="CollisionShape3D" parent="DressingBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.21, 1, 1.95)
+shape = SubResource("BoxShape3D_crew_lockers")
+
+[node name="BunkBases" type="CollisionShape3D" parent="DressingBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.45, 0.31, 2.4)
+shape = SubResource("BoxShape3D_bunk_bases")
+
+[node name="BunkDivider1" type="CollisionShape3D" parent="DressingBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.47, 1.125, 2.4)
+shape = SubResource("BoxShape3D_bunk_divider")
+
+[node name="BunkDivider2" type="CollisionShape3D" parent="DressingBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.45, 1.125, 2.4)
+shape = SubResource("BoxShape3D_bunk_divider")
+
+[node name="BunkDivider3" type="CollisionShape3D" parent="DressingBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.45, 1.125, 2.4)
+shape = SubResource("BoxShape3D_bunk_divider")
+
+[node name="BunkDivider4" type="CollisionShape3D" parent="DressingBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.43, 1.125, 2.4)
+shape = SubResource("BoxShape3D_bunk_divider")
+
+[node name="CrewTable" type="CollisionShape3D" parent="DressingBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.74, 0.42, 2.34)
+shape = SubResource("BoxShape3D_crew_table")
+
+[node name="TankRack" type="CollisionShape3D" parent="DressingBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.05, 0.8, -2.46)
+shape = SubResource("BoxShape3D_tank_rack")
+
+[node name="Manifold" type="CollisionShape3D" parent="DressingBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.72, 0.7, -2.55)
+shape = SubResource("BoxShape3D_manifold")
+
+[node name="Workbench" type="CollisionShape3D" parent="DressingBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.85, 0.475, -2.4)
+shape = SubResource("BoxShape3D_workbench")
+
+[node name="Switchboard" type="CollisionShape3D" parent="DressingBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.875, 1.1, -2)
+shape = SubResource("BoxShape3D_switchboard")
+
+[node name="LabBenchCrewSide" type="CollisionShape3D" parent="DressingBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.4, 0.475, 2.4)
+shape = SubResource("BoxShape3D_lab_bench")
+
+[node name="LabBenchEngineeringSide" type="CollisionShape3D" parent="DressingBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.4, 0.475, -2.4)
+shape = SubResource("BoxShape3D_lab_bench")
+
+[node name="SpecimenTable" type="CollisionShape3D" parent="DressingBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.4, 0.475, 0)
+shape = SubResource("BoxShape3D_specimen_table")
+
+[node name="LabRack" type="CollisionShape3D" parent="DressingBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.475, 1.1, 0)
+shape = SubResource("BoxShape3D_lab_rack")
 
 [node name="JunctionSparks" parent="." instance=ExtResource("22_spark_point")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.5, -2.52)
@@ -612,22 +747,28 @@ max_wait_time = 12.0
 
 [node name="Sections" type="Node3D" parent="."]
 script = ExtResource("23_sections")
+knock_sounds = Array[AudioStream]([ExtResource("34_knock_1"), ExtResource("35_knock_2"), ExtResource("36_knock_3")])
 
 [node name="CrewDoor" parent="Sections" instance=ExtResource("24_section_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.05, 1.1)
 section_id = &"crew_quarters"
 required_item = &"pry_bar"
+prompt_text = "Lever the door"
 shut_text = "Jammed. It needs something to lever it."
+open_sound = ExtResource("32_door_pry")
 
 [node name="EngineeringDoor" parent="Sections" instance=ExtResource("24_section_door")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11, 0.05, -1.1)
 section_id = &"engineering"
 shut_text = "No power to the door."
+open_sound = ExtResource("33_door_grind")
 
 [node name="LabDoor" parent="Sections" instance=ExtResource("24_section_door")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.1, 0.05, 0)
 section_id = &"lab"
 shut_text = "Locked. The keypad opens it."
+open_angle_degrees = -92.0
+open_sound = ExtResource("33_door_grind")
 
 [node name="FuseBox" parent="Sections" instance=ExtResource("25_fuse_box")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 1.2, -1)
@@ -636,47 +777,89 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 1.2, -1)
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13, 1.2, 0.85)
 
 [node name="OxygenTank" parent="Sections" instance=ExtResource("28_oxygen_tank")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.05, -1.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.45, 0.9, -2.4)
 
 [node name="DishPanel" parent="Sections" instance=ExtResource("29_dish_panel")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.05, -1.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 0.9, -2.4)
 
 [node name="Amplifier" parent="Sections" instance=ExtResource("30_amplifier")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.05, -1.5)
+transform = Transform3D(0.9903, 0, 0.1392, 0, 1, 0, -0.1392, 0, 0.9903, 15.45, 0.9, -0.03)
 
 [node name="CrewNoteCode" parent="Sections" instance=ExtResource("27_note")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.2, 1.4, 1.24)
-title = "PLACEHOLDER: crew note, lab code"
-body = "PLACEHOLDER TEXT.
-Lab door code: 7719"
+transform = Transform3D(0.9781, 0.2079, 0, 0, 0, -1, -0.2079, 0.9781, 0, 12.66, 0.78, 2.18)
+title = "Card taped inside a locker"
+body = "LAB LOCK
+I reset it at every waypoint. Four digits: the number of the waypoint
+we last cleared. Nothing to remember. It is always on the flight plan.
+Last cleared was K-7719. So the door is 7719 until we are down.
+The captain says anyone could work that out. That is the idea.
+If I am not here, somebody has to be able to get in.
+
+Later. I was wrong about that. Leave it shut."
 
 [node name="CrewNoteCaptain" parent="Sections" instance=ExtResource("27_note")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 1.4, 1.24)
-title = "PLACEHOLDER: crew note, captain"
-body = "PLACEHOLDER TEXT. The captain's note goes here."
+transform = Transform3D(0.9877, -0.1564, 0, 0, 0, -1, 0.1564, 0.9877, 0, 9.3, 0.57, 2.4)
+title = "Page from the captain's notebook"
+body = "Day 41. The surveyor asked for another orbit at 7719. Refused.
+We are on time and I mean to stay on time.
+They have slept in the lab two nights running. They do not eat with us.
+Before descent checks they locked the lab from the corridor and would
+not say why. \"So it stays shut\" is not a reason.
+On the ground I open it, with the engineer present.
+Until then I let it lie."
 
 [node name="CrewNoteSurveyor" parent="Sections" instance=ExtResource("27_note")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.5, 1.4, 1.24)
-title = "PLACEHOLDER: crew note, surveyor"
-body = "PLACEHOLDER TEXT. The surveyor's note goes here."
+transform = Transform3D(0.9272, 0.3746, 0, 0, 0, -1, -0.3746, 0.9272, 0, 7.4, 0.57, 2.4)
+title = "Folded scrap, surveyor's bunk"
+body = "Can't sleep in here. Can't sleep in there either.
+It taps when the lab is dark. Three, then a wait.
+Put the light on and it stops.
+The engineer says it is the coolant line. I let them think I believe it.
+Tonight I tapped back. Three.
+It gave me four.
+I have not been back in. I am writing this in the corridor
+with my back against the door."
 
 [node name="EngineeringNote" parent="Sections" instance=ExtResource("27_note")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.4, -1.24)
-title = "PLACEHOLDER: engineering note"
-body = "PLACEHOLDER TEXT. The engineering note goes here."
+transform = Transform3D(-0.9925, 0.1219, 0, 0, 0, -1, -0.1219, -0.9925, 0, 9.98, 0.9, -2.3)
+title = "Maintenance tag, flight engineer"
+body = "AFT BUS. One fuse fitted. One spare, corridor locker. No others aboard.
+If the bus ever has to run off the generator cell, the cell will
+drain faster and it will not recover. Last resort only.
+Spare dish panel is racked behind the oxygen bottle. One bottle. Full.
+
+Tapping aft again on my rounds. Told the surveyor it was the coolant
+line, so they would sleep. It is not. That line is dry."
 
 [node name="LabNote1" parent="Sections" instance=ExtResource("27_note")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.24, 1.4, -1.6)
-title = "PLACEHOLDER: lab note 1"
-body = "PLACEHOLDER TEXT. The first lab note goes here."
+transform = Transform3D(0.9976, 0.0698, 0, 0, 0, -1, -0.0698, 0.9976, 0, 16.25, 0.9, 2.27)
+title = "Printed slip, sample locker 2"
+body = "SAMPLE LOCKER 2. TRAY K-7719/1.
+SEALED BY: SURVEYOR.
+Mass at seal    11.2 g
++ 6 h           11.2 g
++12 h           11.9 g
++18 h           14.0 g
++24 h           SCALE OVER RANGE
++30 h            0.0 g
+Locker door: CLOSED. Seal: INTACT.
+Locker temperature: NO READING.
+END OF RECORD"
 
 [node name="LabNote2" parent="Sections" instance=ExtResource("27_note")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.24, 1.4, 1.6)
-title = "PLACEHOLDER: lab note 2"
-body = "PLACEHOLDER TEXT. The second lab note goes here."
+transform = Transform3D(-0.9613, -0.2756, 0, 0, 0, -1, 0.2756, -0.9613, 0, 15.28, 0.9, -2.3)
+title = "Handwritten, by the survey scope"
+body = "Survey scope, not nav. Nav shows nothing. I have stopped asking why.
+One return behind us since 7719. Same bearing before the burn
+and after it. A rock does not keep station.
+It was dark until the tray went empty. Now it has a tail.
+I should tell the captain. I want one more fix first.
+The knocking has moved. It is not coming from the locker."
 
 [node name="Knock" type="AudioStreamPlayer3D" parent="Sections"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1, 0)
-unit_size = 4.0
+volume_db = -6.0
+unit_size = 8.0
+max_db = 0.0
 max_distance = 25.0
 bus = &"World"

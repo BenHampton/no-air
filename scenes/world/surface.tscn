@@ -99,8 +99,11 @@ size = Vector3(1.4, 0.8, 1)
 albedo_color = Color(0.33, 0.33, 0.35, 1)
 roughness = 1.0
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_pilot_suit"]
-size = Vector3(0.85, 1, 1.68)
+[sub_resource type="BoxShape3D" id="BoxShape3D_captain_suit"]
+size = Vector3(0.85, 1, 0.67)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_captain_suit_legs"]
+size = Vector3(0.85, 0.2, 1.01)
 
 [sub_resource type="BoxMesh" id="BoxMesh_suit_rock"]
 size = Vector3(1.8, 1.5, 1.1)
@@ -222,20 +225,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, -0.6)
 [node name="PryBar" parent="DebrisField" instance=ExtResource("7_pry_bar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, 1.4)
 
-[node name="PanelSite" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0, 42)
-
-[node name="Wreckage" type="StaticBody3D" parent="PanelSite"]
-
-[node name="Block" type="MeshInstance3D" parent="PanelSite/Wreckage"]
-transform = Transform3D(0.966, -0.259, 0, 0.259, 0.966, 0, 0, 0, 1, 0, 0.3, 0)
-material_override = SubResource("Material_wreckage")
-mesh = SubResource("BoxMesh_wreckage")
-
-[node name="Collision" type="CollisionShape3D" parent="PanelSite/Wreckage"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-shape = SubResource("BoxShape3D_wreckage")
-
 [node name="RidgeFoot" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, 14)
 
@@ -249,9 +238,6 @@ mesh = SubResource("BoxMesh_wreckage")
 [node name="Collision" type="CollisionShape3D" parent="RidgeFoot/Wreckage"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 shape = SubResource("BoxShape3D_wreckage")
-
-[node name="Fuse" parent="RidgeFoot" instance=ExtResource("8_fuse")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0, -0.4)
 
 [node name="EscapePod" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, 62)
@@ -290,14 +276,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 31)
 [node name="FieldHeat" parent="." instance=ExtResource("10_heat_source")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 22)
 
-[node name="PilotSuit" type="StaticBody3D" parent="."]
+[node name="CaptainSuit" type="StaticBody3D" parent="."]
 transform = Transform3D(0.2095, 0, -0.9778, 0, 1, 0, 0.9778, 0, 0.2095, -84, 0, 18)
 
-[node name="Model" parent="PilotSuit" instance=ExtResource("11_pilot_suit")]
+[node name="Model" parent="CaptainSuit" instance=ExtResource("11_pilot_suit")]
 
-[node name="Collision" type="CollisionShape3D" parent="PilotSuit"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.02)
-shape = SubResource("BoxShape3D_pilot_suit")
+[node name="Collision" type="CollisionShape3D" parent="CaptainSuit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.485)
+shape = SubResource("BoxShape3D_captain_suit")
+
+[node name="LegsCollision" type="CollisionShape3D" parent="CaptainSuit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.355)
+shape = SubResource("BoxShape3D_captain_suit_legs")
+
+[node name="Fuse" parent="CaptainSuit" instance=ExtResource("8_fuse")]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.1, 0.255, -0.1)
 
 [node name="SuitRock" type="StaticBody3D" parent="."]
 transform = Transform3D(0.2095, 0, -0.9778, 0, 1, 0, 0.9778, 0, 0.2095, -85.3, 0, 18.28)
@@ -323,52 +316,52 @@ transform = Transform3D(0.9969, 0, 0.4649, 0, 1.2, 0, -0.4649, 0, 0.9969, -8.8, 
 transform = Transform3D(1.0337, 0, -0.3762, 0, 1, 0, 0.3762, 0, 1.0337, -8.8, 0, 3.6)
 
 [node name="BermLeft1" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
-transform = Transform3D(1.2449, 0, 0.0814, 0, 1.3103, 0, -0.0814, 0, 1.2449, 22.0442, 0, -3.696)
+transform = Transform3D(0.8479, 0, 0.0593, 0, 0.8, 0, -0.0593, 0, 0.8479, 10.1, 0, -5.05)
 
 [node name="BermLeft2" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
-transform = Transform3D(1.1301, 0, -0.1722, 0, 1.0216, 0, 0.1722, 0, 1.1301, 24.9132, 0, -4.07)
+transform = Transform3D(0.9487, 0, -0.0497, 0, 1, 0, 0.0497, 0, 0.9487, 14.2, 0, -5.2)
 
 [node name="BermLeft3" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
-transform = Transform3D(1.259, 0, -0.0187, 0, 1.3292, 0, 0.0187, 0, 1.259, 28.7703, 0, -4.0692)
+transform = Transform3D(1.0494, 0, 0.0366, 0, 1.15, 0, -0.0366, 0, 1.0494, 18.4, 0, -5.3)
 
 [node name="BermLeft4" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
-transform = Transform3D(1.02, 0, 0.0149, 0, 1.1186, 0, -0.0149, 0, 1.02, 32.3349, 0, -4.0944)
+transform = Transform3D(1.2968, 0, -0.0907, 0, 1.35, 0, 0.0907, 0, 1.2968, 24.6, 0, -3.9)
 
 [node name="BermLeft5" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
-transform = Transform3D(1.0526, 0, 0.0603, 0, 0.9705, 0, -0.0603, 0, 1.0526, 35.164, 0, -4.0066)
+transform = Transform3D(1.1984, 0, 0.0628, 0, 1.25, 0, -0.0628, 0, 1.1984, 28.7, 0, -4.05)
 
 [node name="BermLeft6" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
-transform = Transform3D(0.8481, 0, 0.1173, 0, 0.9859, 0, -0.1173, 0, 0.8481, 39.3655, 0, -3.7782)
+transform = Transform3D(1.0442, 0, -0.1098, 0, 1.1, 0, 0.1098, 0, 1.0442, 32.7, 0, -4.1)
 
 [node name="BermLeft7" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
-transform = Transform3D(0.9064, 0, 0.1734, 0, 0.9024, 0, -0.1734, 0, 0.9064, 42.8211, 0, -3.716)
+transform = Transform3D(0.9408, 0, 0.1322, 0, 0.95, 0, -0.1322, 0, 0.9408, 36.3, 0, -3.9)
 
 [node name="BermLeft8" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
-transform = Transform3D(0.8738, 0, -0.2034, 0, 0.7956, 0, 0.2034, 0, 0.8738, 46.1789, 0, -3.478)
+transform = Transform3D(0.7853, 0, -0.1526, 0, 0.75, 0, 0.1526, 0, 0.7853, 39.7, 0, -3.6)
 
 [node name="BermRight1" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
-transform = Transform3D(1.3822, 0, -0.1737, 0, 1.3971, 0, 0.1737, 0, 1.3822, 21.9362, 0, 3.9013)
+transform = Transform3D(0.8468, 0, -0.0741, 0, 0.85, 0, 0.0741, 0, 0.8468, 9.8, 0, 5)
 
 [node name="BermRight2" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
-transform = Transform3D(1.2055, 0, 0.0639, 0, 1.4023, 0, -0.0639, 0, 1.2055, 25.2509, 0, 3.8681)
+transform = Transform3D(0.8988, 0, 0.0471, 0, 0.95, 0, -0.0471, 0, 0.8988, 13.8, 0, 5.15)
 
 [node name="BermRight3" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
-transform = Transform3D(1.1399, 0, 0.3633, 0, 1.2784, 0, -0.3633, 0, 1.1399, 29.2289, 0, 4.0851)
+transform = Transform3D(1.0494, 0, -0.0366, 0, 1.2, 0, 0.0366, 0, 1.0494, 18.1, 0, 5.3)
 
 [node name="BermRight4" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
-transform = Transform3D(0.9897, 0, 0.2572, 0, 1.0509, 0, -0.2572, 0, 0.9897, 32.5606, 0, 4.1717)
+transform = Transform3D(1.2951, 0, 0.1133, 0, 1.4, 0, -0.1133, 0, 1.2951, 24.8, 0, 3.95)
 
 [node name="BermRight5" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
-transform = Transform3D(1.0616, 0, 0.0491, 0, 0.9713, 0, -0.0491, 0, 1.0616, 35.3111, 0, 4.0653)
+transform = Transform3D(1.1484, 0, -0.0602, 0, 1.3, 0, 0.0602, 0, 1.1484, 28.4, 0, 4)
 
 [node name="BermRight6" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
-transform = Transform3D(0.834, 0, -0.2206, 0, 0.9664, 0, 0.2206, 0, 0.834, 39.3539, 0, 4.1918)
+transform = Transform3D(0.9925, 0, 0.1219, 0, 1.05, 0, -0.1219, 0, 0.9925, 32.3, 0, 4.15)
 
 [node name="BermRight7" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
-transform = Transform3D(0.8498, 0, 0.1449, 0, 0.9906, 0, -0.1449, 0, 0.8498, 42.0508, 0, 3.6351)
+transform = Transform3D(0.8912, 0, -0.1253, 0, 0.95, 0, 0.1253, 0, 0.8912, 35.9, 0, 3.95)
 
 [node name="BermRight8" parent="CrashScar" instance=ExtResource("12_regolith_mound")]
-transform = Transform3D(0.7121, 0, 0.0984, 0, 0.6702, 0, -0.0984, 0, 0.7121, 45.9145, 0, 3.436)
+transform = Transform3D(0.7336, 0, 0.1559, 0, 0.7, 0, -0.1559, 0, 0.7336, 39.3, 0, 3.55)
 
 [editable path="AntennaMast/CableRepair"]
 [editable path="AntennaMast/PanelRepair"]

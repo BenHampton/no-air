@@ -1,14 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/world/carryable.gd" id="1_carryable"]
-
-[sub_resource type="StandardMaterial3D" id="Material_pry_bar"]
-albedo_color = Color(0.6, 0.12, 0.1, 1)
-metallic = 0.4
-roughness = 0.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_pry_bar"]
-size = Vector3(0.05, 0.04, 0.75)
+[ext_resource type="PackedScene" path="res://assets/models/equipment/pry_bar.glb" id="2_pry_bar"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_collision"]
 size = Vector3(0.25, 0.2, 0.85)
@@ -21,10 +14,7 @@ item_id = &"pry_bar"
 display_name = "pry bar"
 hold_offset = Vector3(0, -0.1, 0)
 
-[node name="Model" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
-material_override = SubResource("Material_pry_bar")
-mesh = SubResource("BoxMesh_pry_bar")
+[node name="Model" parent="." instance=ExtResource("2_pry_bar")]
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)

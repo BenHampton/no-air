@@ -1,7 +1,7 @@
 class_name Surface
 extends Node3D
 ## Everything on the moon's surface that the run depends on: the repair sites,
-## the parts to carry and the heat sources, the pilot's suit on the ridge, and
+## the parts to carry and the heat sources, the captain's suit on the ridge, and
 ## the mounds the ship ploughed up when it came down.
 ## Re-emits what its children report so that Main only has to wire this node.
 
@@ -26,14 +26,16 @@ const OXYGEN_TANK_ID: StringName = &"oxygen_tank"
 @onready var carryables: Array[Carryable] = [
 	$DebrisField/Cable,
 	$DebrisField/PryBar,
-	$RidgeFoot/Fuse,
+	$CaptainSuit/Fuse,
 ]
+## The parts that lie on the ground. The fuse does not: it rests in the lap of
+## the captain's suit and is put down with it.
+@onready var _ground_items: Array[Carryable] = [$DebrisField/Cable, $DebrisField/PryBar]
 @onready var _alignment: DishAlignment = $AntennaMast/Alignment
 @onready var _heat_sources: Array[HeatSource] = [$RouteHeat, $FieldHeat]
 @onready var _sites: Array[Node3D] = [
 	$AntennaMast,
 	$DebrisField,
-	$PanelSite,
 	$RidgeFoot,
 	$EscapePod,
 	$RouteHeat,
@@ -43,13 +45,13 @@ const OXYGEN_TANK_ID: StringName = &"oxygen_tank"
 @onready var _debris: Array[Node3D] = [
 	$DebrisField/HullPlate,
 	$DebrisField/Strut,
-	$PanelSite/Wreckage,
 	$RidgeFoot/Wreckage,
 ]
-## What the pilot left on the ridge. It sits on the ground by itself.
-@onready var _pilot_remains: Array[Node3D] = [$PilotSuit, $SuitRock]
-## Holds the mounds of the crash scar: one at the ship's nose and a line down
-## each side of the trench behind its engines.
+## What the captain left on the ridge. It sits on the ground by itself.
+@onready var _captain_remains: Array[Node3D] = [$CaptainSuit, $SuitRock]
+## Holds the mounds of the crash scar: one at the ship's nose, a line along
+## each flank of its aft half and on down each side of the trench behind its
+## engines.
 @onready var _crash_scar: Node3D = $CrashScar
 
 
@@ -74,9 +76,9 @@ func setup(height_at: Callable) -> void:
 		_settle(site, height_at)
 	for piece in _debris:
 		_settle(piece, height_at)
-	for piece in _pilot_remains:
+	for piece in _captain_remains:
 		_settle(piece, height_at)
-	for item in carryables:
+	for item in _ground_items:
 		_settle(item, height_at)
 	for mound: Node3D in _crash_scar.get_children():
 		_settle(mound, height_at)

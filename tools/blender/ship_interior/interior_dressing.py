@@ -26,7 +26,8 @@ META = {
              "The nose is at +Y, so the scene turns it to face -X, like the exterior. Nothing is emissive: the "
              "wreck is dead apart from the scene's lights and spark points. The airlock chamber, both doorways "
              "and the walking routes are left clear, and nothing overhead hangs below 2.1 m where the player can "
-             "walk. The suit rack, the fallen duct and the toppled locker get collision boxes in the scene.",
+             "walk. The archway to the aft corridor in the end wall (1.2 wide, 2.1 high) is framed and left open. "
+             "The suit rack, the fallen duct and the toppled locker get collision boxes in the scene.",
 }
 
 # The interior this dresses, in the ship scene's coordinates. Matches Hull/Interior in ship.tscn.
@@ -47,6 +48,8 @@ DUCT_Z = (-1.6, -1.2)
 DUCT_Y = (2.72, 2.98)
 RACK_X = (-1.7, -0.1)
 RACK_Z = 2.3
+ARCH = 0.6                       # half-width of the archway to the aft corridor. Matches Hull/AftDoorway
+ARCH_TRIM = 0.12
 
 
 def P(x, y, z):
@@ -200,17 +203,26 @@ def panels(m, rng):
                         continue                                   # the wall gauges
                 side_panel(m, side, x, y, states.get((side, i, row), ""), rng)
 
-    # the end wall behind the generator and the crates
+    # the end wall behind the generator and the crates, open in the middle for the archway
+    inner = ARCH + ARCH_TRIM + 0.01
     for z0, z1 in ((-SIDE + 0.1, -0.95), (-0.85, 0.85), (0.95, SIDE - 0.1)):
         for y in (LOWER, UPPER):
             mat = "panel_grey" if rng.random() < 0.65 else "hull_white"
-            gbox(m, (X1 - PANEL, X1), y, (z0, z1), mat)
+            if z0 < 0 < z1:
+                for s in (-1, 1):                                  # a strip either side of the archway trim
+                    gbox(m, (X1 - PANEL, X1), y, (s * inner, s * z1), mat)
+            else:
+                gbox(m, (X1 - PANEL, X1), y, (z0, z1), mat)
     for z in (-0.9, 0.9):
         gbox(m, (X1 - 0.08, X1), (FLOOR, CEILING), (z - 0.06, z + 0.06), "dark_grey")
 
 
 def door_and_window_trim(m):
-    """Frames round the bulkhead doorway (1.2 wide, 2.1 high) and the cockpit window."""
+    """Frames round the bulkhead doorway and the archway (both 1.2 wide, 2.1 high) and the cockpit window."""
+    for s in (-1, 1):
+        gbox(m, (X1 - 0.035, X1), (FLOOR, 2.27), (s * ARCH, s * (ARCH + ARCH_TRIM)), "dark_grey")
+    gbox(m, (X1 - 0.035, X1), (2.15, 2.27), (-ARCH - ARCH_TRIM, ARCH + ARCH_TRIM), "dark_grey")
+    gbox(m, (X1 - 0.045, X1), (2.17, 2.25), (-0.3, 0.3), "warning")
     for face, into in ((BULKHEAD[0], -1), (BULKHEAD[1], 1)):
         x = (face, face + into * 0.035)
         for s in (-1, 1):
@@ -307,9 +319,9 @@ def hanging_cables(m):
     cable(m, [(-0.94, 2.9, 0.95), (-0.55, 2.66, 1.0), (0.0, 2.55, 1.02), (0.55, 2.64, 1.0), (0.94, 2.9, 0.95)],
           0.014, "charcoal")
     cable(m, [(1.06, 2.9, -0.4), (1.5, 2.72, -0.45), (2.3, 2.6, -0.5), (2.94, 2.9, -0.45)], 0.012, "charcoal")
-    # down the end wall, by the toppled locker
-    cable(m, [(5.55, CEILING, -0.5), (5.6, 2.3, -0.45), (5.62, 1.7, -0.4), (5.6, 1.35, -0.38)], 0.014, "charcoal")
-    cable(m, [(5.6, CEILING, -0.62), (5.63, 2.5, -0.66), (5.62, 2.05, -0.7)], 0.011, "metal_light")
+    # down the end wall, between the archway and the generator
+    cable(m, [(5.55, CEILING, -1.0), (5.6, 2.3, -0.95), (5.62, 1.7, -0.9), (5.6, 1.35, -0.88)], 0.014, "charcoal")
+    cable(m, [(5.6, CEILING, -1.12), (5.63, 2.5, -1.16), (5.62, 2.05, -1.2)], 0.011, "metal_light")
     # cockpit: out of the ceiling by the window, and a loop over the seats
     cable(m, [(-5.45, CEILING, -2.3), (-5.4, 2.65, -2.34), (-5.42, 2.35, -2.3), (-5.38, 2.2, -2.28)], 0.014, "charcoal")
     cable(m, [(-4.94, 2.9, 1.6), (-4.5, 2.7, 1.66), (-4.0, 2.62, 1.7), (-3.5, 2.7, 1.66), (-3.06, 2.9, 1.6)],
@@ -434,22 +446,23 @@ def suit_rack(m):
 
 
 def toppled_locker(m):
-    """Equipment locker torn off the end wall, on its back with the door sprung and its contents out."""
-    body = move(5.3, FLOOR + 0.225, 0.4) @ rot("Y", 6)
+    """Equipment locker torn off the end wall beside the archway, on its back across the mouth of the crate
+    nook with its door off behind it and its contents out."""
+    body = move(4.95, FLOOR + 0.225, 0.95) @ rot("Y", -86)
     sbox(m, (0.56, 0.45, 1.2), body, "panel_grey")
     sbox(m, (0.5, 0.01, 1.1), body @ move(0, 0.226, 0), "charcoal")                          # open front, now the top
     for z in (-0.3, 0.3):
         sbox(m, (0.5, 0.04, 0.02), body @ move(0, 0.215, z), "dark_grey")                    # shelves
-    door = move(5.54, FLOOR + 0.45, 0.4) @ rot("Y", 6) @ rot("Z", 80)                        # flopped against the wall
-    sbox(m, (0.5, 0.02, 1.16), door @ move(0.25, 0, 0), "hull_white")
-    sbox(m, (0.16, 0.03, 0.06), door @ move(0.4, -0.02, 0.4), "dark_grey")                   # handle
+    door = move(4.42, FLOOR + 0.05, 1.68) @ rot("Y", 24) @ rot("X", 4)                       # torn off, on the deck
+    sbox(m, (0.5, 0.02, 1.16), door, "hull_white")
+    sbox(m, (0.16, 0.03, 0.06), door @ move(0.15, 0.02, 0.4), "dark_grey")                   # handle
     # where it was fixed
-    gbox(m, (X1 - PANEL - 0.02, X1 - PANEL), (2.0, 2.06), (-0.2, 0.75), "charcoal")
-    gbox(m, (X1 - PANEL - 0.05, X1 - PANEL), (1.98, 2.08), (0.68, 0.75), "dark_grey")
-    # spilled, against its side
-    seg(m, (4.93, FLOOR + 0.06, 0.55), (4.95, FLOOR + 0.06, 0.82), 0.06, "warning", 8)
-    seg(m, (4.9, FLOOR + 0.05, 0.02), (4.96, FLOOR + 0.05, 0.22), 0.05, "metal_light", 8)
-    sbox(m, (0.2, 0.1, 0.14), move(5.0, FLOOR + 0.05, 1.12) @ rot("Y", 40), "accent_dark")
+    gbox(m, (X1 - PANEL - 0.02, X1 - PANEL), (2.0, 2.06), (0.98, 1.93), "charcoal")
+    gbox(m, (X1 - PANEL - 0.05, X1 - PANEL), (1.98, 2.08), (1.86, 1.93), "dark_grey")
+    # spilled, off its end
+    seg(m, (4.1, FLOOR + 0.06, 0.82), (4.2, FLOOR + 0.06, 1.07), 0.06, "warning", 8)
+    seg(m, (4.02, FLOOR + 0.05, 1.3), (4.2, FLOOR + 0.05, 1.22), 0.05, "metal_light", 8)
+    sbox(m, (0.2, 0.1, 0.14), move(4.16, FLOOR + 0.05, 0.58) @ rot("Y", 40), "accent_dark")
 
 
 # ---------------------------------------------------------------- cockpit

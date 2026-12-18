@@ -7,7 +7,7 @@ extends StaticBody3D
 signal used
 signal unlocked
 
-const PROMPT_TEXT: String = "Use keypad"
+const PROMPT_TEXT: String = "Enter code"
 const LOCKED_COLOR := Color(1.0, 0.15, 0.1)
 const UNLOCKED_COLOR := Color(0.2, 1.0, 0.3)
 
@@ -19,7 +19,7 @@ var is_unlocked: bool = false
 
 var _screen_material: StandardMaterial3D
 
-# The model is swapped for an imported scene, so its parts are reached by path.
+# The model is an imported scene, so its parts can only be reached by path.
 @onready var _screen: MeshInstance3D = $Model/Keypad/Screen
 @onready var _beep: AudioStreamPlayer3D = $Beep
 @onready var _deny: AudioStreamPlayer3D = $Deny
