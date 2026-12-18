@@ -1,0 +1,251 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/keypad_panel.gd" id="1_keypad_panel"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.03, 0.05, 0.07, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.6, 0.65, 1)
+
+[sub_resource type="InputEventKey" id="InputEventKey_digit_0"]
+physical_keycode = 48
+
+[sub_resource type="InputEventKey" id="InputEventKey_numpad_0"]
+physical_keycode = 4194438
+
+[sub_resource type="Shortcut" id="Shortcut_digit_0"]
+events = [SubResource("InputEventKey_digit_0"), SubResource("InputEventKey_numpad_0")]
+
+[sub_resource type="InputEventKey" id="InputEventKey_digit_1"]
+physical_keycode = 49
+
+[sub_resource type="InputEventKey" id="InputEventKey_numpad_1"]
+physical_keycode = 4194439
+
+[sub_resource type="Shortcut" id="Shortcut_digit_1"]
+events = [SubResource("InputEventKey_digit_1"), SubResource("InputEventKey_numpad_1")]
+
+[sub_resource type="InputEventKey" id="InputEventKey_digit_2"]
+physical_keycode = 50
+
+[sub_resource type="InputEventKey" id="InputEventKey_numpad_2"]
+physical_keycode = 4194440
+
+[sub_resource type="Shortcut" id="Shortcut_digit_2"]
+events = [SubResource("InputEventKey_digit_2"), SubResource("InputEventKey_numpad_2")]
+
+[sub_resource type="InputEventKey" id="InputEventKey_digit_3"]
+physical_keycode = 51
+
+[sub_resource type="InputEventKey" id="InputEventKey_numpad_3"]
+physical_keycode = 4194441
+
+[sub_resource type="Shortcut" id="Shortcut_digit_3"]
+events = [SubResource("InputEventKey_digit_3"), SubResource("InputEventKey_numpad_3")]
+
+[sub_resource type="InputEventKey" id="InputEventKey_digit_4"]
+physical_keycode = 52
+
+[sub_resource type="InputEventKey" id="InputEventKey_numpad_4"]
+physical_keycode = 4194442
+
+[sub_resource type="Shortcut" id="Shortcut_digit_4"]
+events = [SubResource("InputEventKey_digit_4"), SubResource("InputEventKey_numpad_4")]
+
+[sub_resource type="InputEventKey" id="InputEventKey_digit_5"]
+physical_keycode = 53
+
+[sub_resource type="InputEventKey" id="InputEventKey_numpad_5"]
+physical_keycode = 4194443
+
+[sub_resource type="Shortcut" id="Shortcut_digit_5"]
+events = [SubResource("InputEventKey_digit_5"), SubResource("InputEventKey_numpad_5")]
+
+[sub_resource type="InputEventKey" id="InputEventKey_digit_6"]
+physical_keycode = 54
+
+[sub_resource type="InputEventKey" id="InputEventKey_numpad_6"]
+physical_keycode = 4194444
+
+[sub_resource type="Shortcut" id="Shortcut_digit_6"]
+events = [SubResource("InputEventKey_digit_6"), SubResource("InputEventKey_numpad_6")]
+
+[sub_resource type="InputEventKey" id="InputEventKey_digit_7"]
+physical_keycode = 55
+
+[sub_resource type="InputEventKey" id="InputEventKey_numpad_7"]
+physical_keycode = 4194445
+
+[sub_resource type="Shortcut" id="Shortcut_digit_7"]
+events = [SubResource("InputEventKey_digit_7"), SubResource("InputEventKey_numpad_7")]
+
+[sub_resource type="InputEventKey" id="InputEventKey_digit_8"]
+physical_keycode = 56
+
+[sub_resource type="InputEventKey" id="InputEventKey_numpad_8"]
+physical_keycode = 4194446
+
+[sub_resource type="Shortcut" id="Shortcut_digit_8"]
+events = [SubResource("InputEventKey_digit_8"), SubResource("InputEventKey_numpad_8")]
+
+[sub_resource type="InputEventKey" id="InputEventKey_digit_9"]
+physical_keycode = 57
+
+[sub_resource type="InputEventKey" id="InputEventKey_numpad_9"]
+physical_keycode = 4194447
+
+[sub_resource type="Shortcut" id="Shortcut_digit_9"]
+events = [SubResource("InputEventKey_digit_9"), SubResource("InputEventKey_numpad_9")]
+
+[node name="KeypadPanel" type="CanvasLayer"]
+layer = 5
+visible = false
+script = ExtResource("1_keypad_panel")
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 22
+
+[node name="Rows" type="VBoxContainer" parent="Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.85, 0.9, 1)
+theme_override_font_sizes/font_size = 22
+text = "SURVEY LAB"
+horizontal_alignment = 1
+
+[node name="Display" type="Label" parent="Center/Panel/Margin/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "_ _ _ _"
+horizontal_alignment = 1
+
+[node name="Keys" type="GridContainer" parent="Center/Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="Digit1" type="Button" parent="Center/Panel/Margin/Rows/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 56)
+layout_mode = 2
+focus_mode = 0
+shortcut = SubResource("Shortcut_digit_1")
+shortcut_in_tooltip = false
+text = "1"
+
+[node name="Digit2" type="Button" parent="Center/Panel/Margin/Rows/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 56)
+layout_mode = 2
+focus_mode = 0
+shortcut = SubResource("Shortcut_digit_2")
+shortcut_in_tooltip = false
+text = "2"
+
+[node name="Digit3" type="Button" parent="Center/Panel/Margin/Rows/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 56)
+layout_mode = 2
+focus_mode = 0
+shortcut = SubResource("Shortcut_digit_3")
+shortcut_in_tooltip = false
+text = "3"
+
+[node name="Digit4" type="Button" parent="Center/Panel/Margin/Rows/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 56)
+layout_mode = 2
+focus_mode = 0
+shortcut = SubResource("Shortcut_digit_4")
+shortcut_in_tooltip = false
+text = "4"
+
+[node name="Digit5" type="Button" parent="Center/Panel/Margin/Rows/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 56)
+layout_mode = 2
+focus_mode = 0
+shortcut = SubResource("Shortcut_digit_5")
+shortcut_in_tooltip = false
+text = "5"
+
+[node name="Digit6" type="Button" parent="Center/Panel/Margin/Rows/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 56)
+layout_mode = 2
+focus_mode = 0
+shortcut = SubResource("Shortcut_digit_6")
+shortcut_in_tooltip = false
+text = "6"
+
+[node name="Digit7" type="Button" parent="Center/Panel/Margin/Rows/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 56)
+layout_mode = 2
+focus_mode = 0
+shortcut = SubResource("Shortcut_digit_7")
+shortcut_in_tooltip = false
+text = "7"
+
+[node name="Digit8" type="Button" parent="Center/Panel/Margin/Rows/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 56)
+layout_mode = 2
+focus_mode = 0
+shortcut = SubResource("Shortcut_digit_8")
+shortcut_in_tooltip = false
+text = "8"
+
+[node name="Digit9" type="Button" parent="Center/Panel/Margin/Rows/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 56)
+layout_mode = 2
+focus_mode = 0
+shortcut = SubResource("Shortcut_digit_9")
+shortcut_in_tooltip = false
+text = "9"
+
+[node name="ClearButton" type="Button" parent="Center/Panel/Margin/Rows/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 56)
+layout_mode = 2
+focus_mode = 0
+text = "Clear"
+
+[node name="Digit0" type="Button" parent="Center/Panel/Margin/Rows/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 56)
+layout_mode = 2
+focus_mode = 0
+shortcut = SubResource("Shortcut_digit_0")
+shortcut_in_tooltip = false
+text = "0"
+
+[node name="CloseButton" type="Button" parent="Center/Panel/Margin/Rows/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 56)
+layout_mode = 2
+focus_mode = 0
+text = "Close"

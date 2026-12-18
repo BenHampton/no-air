@@ -54,7 +54,7 @@ const BACKDROP_STEP: float = 6.0
 ## inside the terrain's hill_start so it stands on ground the player can reach.
 @export var map_radius: float = 90.0
 ## The creature stays at least this far from the map's centre, clear of the ship.
-@export var ship_clearance: float = 12.0
+@export var ship_clearance: float = 24.0
 
 @export_group("Light")
 ## The appear distance is multiplied by these with the flashlight on and off.

@@ -6,6 +6,9 @@ extends StaticBody3D
 ## No rocks closer to the origin than this, to keep the ship's pad clear.
 @export var inner_radius: float = 18.0
 @export var outer_radius: float = 130.0
+## The ship's footprint on the ground plane (world x and z), which reaches
+## further aft than inner_radius. No rock touches it.
+@export var keep_clear := Rect2(-6.0, -3.0, 27.0, 6.0)
 ## Rock size is roughly its radius in metres.
 @export var min_size: float = 0.4
 @export var max_size: float = 2.5
@@ -41,6 +44,11 @@ func scatter(height_at: Callable) -> void:
 		# Cubing the random value makes small rocks common and boulders rare.
 		var rock_size := lerpf(min_size, max_size, pow(rng.randf(), 3.0))
 		var index := rng.randi_range(0, _meshes.size() - 1)
+		var yaw := rng.randf_range(0.0, TAU)
+		# Checked only after every random value for this rock has been drawn, so
+		# leaving one out does not move the others.
+		if keep_clear.grow(rock_size).has_point(Vector2(x, z)):
+			continue
 
 		# The size is baked into the collision points, so the shape node itself
 		# stays unscaled; only the visual mesh is scaled.
@@ -53,7 +61,7 @@ func scatter(height_at: Callable) -> void:
 		var collision := CollisionShape3D.new()
 		collision.shape = shape
 		collision.transform = Transform3D(
-			Basis(Vector3.UP, rng.randf_range(0.0, TAU)),
+			Basis(Vector3.UP, yaw),
 			Vector3(x, ground + rock_size * rest_height, z)
 		)
 		add_child(collision)

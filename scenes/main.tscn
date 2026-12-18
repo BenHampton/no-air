@@ -28,6 +28,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/suit/radio_voice_1.wav" id="26_radio_voice_1"]
 [ext_resource type="AudioStream" path="res://assets/audio/suit/radio_voice_2.wav" id="27_radio_voice_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/suit/radio_voice_3.wav" id="28_radio_voice_3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/keypad_panel.tscn" id="29_keypad_panel"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("5_sky")
@@ -151,3 +152,5 @@ bus = &"Suit"
 [node name="Hud" parent="." instance=ExtResource("7_hud")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("23_pause_menu")]
+
+[node name="KeypadPanel" parent="." instance=ExtResource("29_keypad_panel")]

@@ -109,6 +109,64 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
   - <https://en.wikipedia.org/wiki/Destiny_(ISS_module)>
   - <https://en.wikipedia.org/wiki/Bulkhead_(partition)>
 
+### section_door
+
+![section_door](ship_interior/section_door.png)
+
+- Model: `assets/models/ship_interior/section_door.glb` (source `assets/source/ship_interior/section_door.blend`, script `tools/blender/ship_interior/section_door.py`)
+- Dimensions: 1.40 x 0.26 x 2.10 m
+- Triangles: 672
+- Based on: Hinged joiner and watertight doors between ship compartments: a steel leaf with pressed stiffening panels, a small sight glass, a lever latch and one dogging bar, lighter than the airlock hatch and worn from use
+- Separate child objects: `Frame`, `Leaf`, `StatusLight`
+- Notes: Fits a 1.4 x 2.1 m doorway in a 0.2 m partition, with a 1.0 m clear opening and no sill. The front is +Y (the corridor side). `Frame`, `Leaf` and `StatusLight` are children of the root; `Leaf` pivots about its local Z at the hinge edge (its origin, on the floor at the -X jamb); `StatusLight` is emissive and shows on both faces of the header.
+- References:
+  - <https://en.wikipedia.org/wiki/Compartment_(ship)>
+  - <https://en.wikipedia.org/wiki/Bulkhead_(partition)>
+
+### fuse_box
+
+![fuse_box](ship_interior/fuse_box.png)
+
+- Model: `assets/models/ship_interior/fuse_box.glb` (source `assets/source/ship_interior/fuse_box.blend`, script `tools/blender/ship_interior/fuse_box.py`)
+- Dimensions: 0.47 x 0.23 x 0.53 m
+- Triangles: 452
+- Based on: Open-fronted marine distribution boards and fused knife-switch disconnects: a steel tray with a clip holder for one large cartridge fuse, a throw lever, breakers and a pilot lamp
+- Separate child objects: `Box`, `Lever`, `Socket`, `StatusLight`
+- Notes: Wall-mounted, so the origin is the centre of the mounting face (the back, on the XZ plane) and the box projects along +Y. `Box`, `Socket`, `Lever` and `StatusLight` are children of the root. `Socket` is the empty fuse holder; its origin is where the base of `equipment/fuse` goes, with the fuse upright. `Lever` is modelled down (off) and pivots about its local X at its origin. `StatusLight` is emissive.
+- References:
+  - <https://en.wikipedia.org/wiki/Distribution_board>
+  - <https://en.wikipedia.org/wiki/Knife_switch>
+  - <https://en.wikipedia.org/wiki/Fuse_(electrical)>
+
+### keypad
+
+![keypad](ship_interior/keypad.png)
+
+- Model: `assets/models/ship_interior/keypad.glb` (source `assets/source/ship_interior/keypad.blend`, script `tools/blender/ship_interior/keypad.py`)
+- Dimensions: 0.23 x 0.05 x 0.33 m
+- Triangles: 220
+- Based on: Surface-mounted access control keypads (about 120 x 75 mm on a real door), enlarged to read at arm's length in first person: a sealed housing, a 3 x 4 key grid and a one-line display
+- Separate child objects: `Body`, `Screen`
+- Notes: Wall-mounted, so the origin is the centre of the mounting face (the back, on the XZ plane) and the keypad projects along +Y. `Body` and `Screen` are children of the root; `Screen` is emissive.
+- References:
+  - <https://en.wikipedia.org/wiki/Keypad>
+  - <https://en.wikipedia.org/wiki/Electronic_lock>
+
+### aft_dressing
+
+![aft_dressing](ship_interior/aft_dressing.png)
+
+- Model: `assets/models/ship_interior/aft_dressing.glb` (source `assets/source/ship_interior/aft_dressing.blend`, script `tools/blender/ship_interior/aft_dressing.py`)
+- Dimensions: 5.41 x 11.70 x 2.95 m
+- Triangles: 9208
+- Based on: The working spaces behind a small ship's main compartment: a framed passage with a grating walkway, a berthing space of narrow bunks and lockers, a machinery space of pipe runs, gas racks and a switchboard, and a sample laboratory with benches, core tubes, transport cases and one restraint table (submarine berthing, ISS crew quarters, core repositories)
+- Notes: Visual dressing only, written in the coordinates of `scenes/ship/ship.tscn` like `interior_dressing` and instanced with the same transform (the nose is at +Y). It covers the corridor (x 6..13, z -1..1), crew quarters (z 1.2..2.7), engineering (z -2.7..-1.2) and the survey lab (x 13.2..17.7). Nothing is emissive. The three doorways, the fuse box and keypad positions and a 0.9 m walking strip in every room are left clear, and nothing overhead hangs below 2.1 m where the player can walk. Furniture gets collision boxes in the scene.
+- References:
+  - <https://en.wikipedia.org/wiki/Berth_(sleeping)>
+  - <https://en.wikipedia.org/wiki/Zvezda_(ISS_module)>
+  - <https://en.wikipedia.org/wiki/Engine_room>
+  - <https://en.wikipedia.org/wiki/Core_sample>
+
 ## equipment
 
 ### oxygen_tank
@@ -165,6 +223,30 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
   - <https://ntrs.nasa.gov/citations/20100030503>
   - <https://ntrs.nasa.gov/api/citations/20100030503/downloads/20100030503.pdf>
 
+### pry_bar
+
+![pry_bar](equipment/pry_bar.png)
+
+- Model: `assets/models/equipment/pry_bar.glb` (source `assets/source/equipment/pry_bar.blend`, script `tools/blender/equipment/pry_bar.py`)
+- Dimensions: 0.17 x 0.76 x 0.03 m
+- Triangles: 164
+- Based on: 30 inch (750 mm) gooseneck wrecking bar: hexagonal 19 to 22 mm steel stock, a hooked claw at one end and an angled chisel at the other
+- Notes: Below the usual triangle range because the item is thin in view. The stock is drawn a little heavier than a real bar so it reads when carried.
+- References:
+  - <https://en.wikipedia.org/wiki/Crowbar_(tool)>
+
+### fuse
+
+![fuse](equipment/fuse.png)
+
+- Model: `assets/models/equipment/fuse.glb` (source `assets/source/equipment/fuse.blend`, script `tools/blender/equipment/fuse.py`)
+- Dimensions: 0.07 x 0.07 x 0.20 m
+- Triangles: 172
+- Based on: Industrial high-rupturing-capacity cartridge fuses (large ferrule types run 50 to 80 mm across and up to 200 mm long): a ceramic barrel between two metal end caps, with an indicator window
+- Notes: Stands upright so it drops into the `Socket` of `ship_interior/fuse_box` at that object's origin. Below the usual triangle range because the item is tiny in view.
+- References:
+  - <https://en.wikipedia.org/wiki/Fuse_(electrical)>
+
 ## surface
 
 ### escape_pod
@@ -202,11 +284,11 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 ![ship_exterior](surface/ship_exterior.png)
 
 - Model: `assets/models/surface/ship_exterior.glb` (source `assets/source/surface/ship_exterior.blend`, script `tools/blender/surface/ship_exterior.py`)
-- Dimensions: 18.75 x 19.56 x 6.00 m
-- Triangles: 1380
-- Based on: Lifting-body shuttles and dropships (Dream Chaser, HL-20): a blunt nose under a hooded cockpit window, a high wing, a dorsal fin and a block of engine bells, here after a belly landing: nose dug in, one wing torn off, panels missing
+- Dimensions: 18.75 x 31.56 x 6.00 m
+- Triangles: 2336
+- Based on: Lifting-body shuttles and dropships (Dream Chaser, HL-20): a blunt nose under a hooded cockpit window, a high wing, a dorsal fin and a block of engine bells, here after a belly landing: nose dug in, one wing torn off, panels missing, and the comet strike that brought it down burnt into the aft flank
 - Separate child objects: `BrokenWing`, `ExteriorLight`
-- Notes: A visual shell only: it wraps the interior box in `scenes/ship/ship.tscn` (x -6..6, y -0.2..3.3, z -3..3 there) and leaves the cockpit window and the airlock doorway open. The nose is at +Y, so the scene turns it to face -X. The geometry is written in the ship scene's coordinates. `ExteriorLight` is the emissive lamp over the airlock door; `BrokenWing` lies on the ground on the side away from the door.
+- Notes: A visual shell only: it wraps the interior box in `scenes/ship/ship.tscn` (x -6..18, y -0.2..3.3, z -3..3 there) and leaves the cockpit window and the airlock doorway open. The nose is at +Y, so the scene turns it to face -X. The geometry is written in the ship scene's coordinates. `ExteriorLight` is the emissive lamp over the airlock door; `BrokenWing` lies on the ground on the side away from the door. The strike wound is on the upper flank of that side at x 14..17; it is surface damage only and does not open into the survey lab behind it.
 - References:
   - <https://en.wikipedia.org/wiki/Dream_Chaser>
   - <https://en.wikipedia.org/wiki/HL-20_Personnel_Launch_System>
@@ -230,8 +312,8 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 ![ship_flight](surface/ship_flight.png)
 
 - Model: `assets/models/surface/ship_flight.glb` (source `assets/source/surface/ship_flight.blend`, script `tools/blender/surface/ship_flight.py`)
-- Dimensions: 14.40 x 19.30 x 5.55 m
-- Triangles: 1032
+- Dimensions: 14.40 x 31.30 x 5.55 m
+- Triangles: 1600
 - Based on: The same lifting-body shuttle as `ship_exterior` (Dream Chaser, HL-20), before the crash: both wings, every plate in place, the nose and the engine bells straight
 - Separate child objects: `ExteriorLight`, `TornWing`
 - Notes: For the intro only (`scenes/intro/crash_intro.tscn`). Same coordinates and size as `ship_exterior`, so the nose is at +Y. The hull is plugged with a dark box, so the cockpit window reads as glass and nothing shows through. `TornWing` is the wing the crash tears off, a separate object with its origin at the wing root; `ExteriorLight` is the lamp over the airlock door.

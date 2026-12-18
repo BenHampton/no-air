@@ -1,4 +1,21 @@
 {
+  "equipment/fuse": {
+    "based_on": "Industrial high-rupturing-capacity cartridge fuses (large ferrule types run 50 to 80 mm across and up to 200 mm long): a ceramic barrel between two metal end caps, with an indicator window",
+    "category": "equipment",
+    "dimensions": [
+      0.07,
+      0.07,
+      0.2
+    ],
+    "name": "fuse",
+    "notes": "Stands upright so it drops into the `Socket` of `ship_interior/fuse_box` at that object's origin. Below the usual triangle range because the item is tiny in view.",
+    "order": 6,
+    "parts": [],
+    "references": [
+      "https://en.wikipedia.org/wiki/Fuse_(electrical)"
+    ],
+    "triangles": 172
+  },
   "equipment/oxygen_tank": {
     "based_on": "6.8 litre 300 bar composite SCBA breathing cylinder (about 155 to 162 mm diameter and 550 to 650 mm long with its valve)",
     "category": "equipment",
@@ -38,6 +55,23 @@
     ],
     "triangles": 308
   },
+  "equipment/pry_bar": {
+    "based_on": "30 inch (750 mm) gooseneck wrecking bar: hexagonal 19 to 22 mm steel stock, a hooked claw at one end and an angled chisel at the other",
+    "category": "equipment",
+    "dimensions": [
+      0.17,
+      0.76,
+      0.03
+    ],
+    "name": "pry_bar",
+    "notes": "Below the usual triangle range because the item is thin in view. The stock is drawn a little heavier than a real bar so it reads when carried.",
+    "order": 5,
+    "parts": [],
+    "references": [
+      "https://en.wikipedia.org/wiki/Crowbar_(tool)"
+    ],
+    "triangles": 164
+  },
   "equipment/toolbox": {
     "based_on": "5-tray steel cantilever toolbox, 530 x 200 x 200 mm closed (two lidded top trays over two trays and a base tub, linked by pivot arms on each end)",
     "category": "equipment",
@@ -75,6 +109,26 @@
       "https://www.toolstop.co.uk/milwaukee-48227412-adjustable-wrench-12-inch-300mm-p80160/"
     ],
     "triangles": 116
+  },
+  "ship_interior/aft_dressing": {
+    "based_on": "The working spaces behind a small ship's main compartment: a framed passage with a grating walkway, a berthing space of narrow bunks and lockers, a machinery space of pipe runs, gas racks and a switchboard, and a sample laboratory with benches, core tubes, transport cases and one restraint table (submarine berthing, ISS crew quarters, core repositories)",
+    "category": "ship_interior",
+    "dimensions": [
+      5.41,
+      11.7,
+      2.95
+    ],
+    "name": "aft_dressing",
+    "notes": "Visual dressing only, written in the coordinates of `scenes/ship/ship.tscn` like `interior_dressing` and instanced with the same transform (the nose is at +Y). It covers the corridor (x 6..13, z -1..1), crew quarters (z 1.2..2.7), engineering (z -2.7..-1.2) and the survey lab (x 13.2..17.7). Nothing is emissive. The three doorways, the fuse box and keypad positions and a 0.9 m walking strip in every room are left clear, and nothing overhead hangs below 2.1 m where the player can walk. Furniture gets collision boxes in the scene.",
+    "order": 11,
+    "parts": [],
+    "references": [
+      "https://en.wikipedia.org/wiki/Berth_(sleeping)",
+      "https://en.wikipedia.org/wiki/Zvezda_(ISS_module)",
+      "https://en.wikipedia.org/wiki/Engine_room",
+      "https://en.wikipedia.org/wiki/Core_sample"
+    ],
+    "triangles": 9208
   },
   "ship_interior/air_generator": {
     "based_on": "ISS Oxygen Generation System rack (a 2.0 x 1.05 x 0.86 m standard payload rack holding an electrolysis cell stack in a pressure dome, plumbing and a power supply), laid out as a skid-mounted industrial unit with a hand pump pedestal",
@@ -164,6 +218,30 @@
     ],
     "triangles": 240
   },
+  "ship_interior/fuse_box": {
+    "based_on": "Open-fronted marine distribution boards and fused knife-switch disconnects: a steel tray with a clip holder for one large cartridge fuse, a throw lever, breakers and a pilot lamp",
+    "category": "ship_interior",
+    "dimensions": [
+      0.47,
+      0.23,
+      0.53
+    ],
+    "name": "fuse_box",
+    "notes": "Wall-mounted, so the origin is the centre of the mounting face (the back, on the XZ plane) and the box projects along +Y. `Box`, `Socket`, `Lever` and `StatusLight` are children of the root. `Socket` is the empty fuse holder; its origin is where the base of `equipment/fuse` goes, with the fuse upright. `Lever` is modelled down (off) and pivots about its local X at its origin. `StatusLight` is emissive.",
+    "order": 9,
+    "parts": [
+      "Box",
+      "Lever",
+      "Socket",
+      "StatusLight"
+    ],
+    "references": [
+      "https://en.wikipedia.org/wiki/Distribution_board",
+      "https://en.wikipedia.org/wiki/Knife_switch",
+      "https://en.wikipedia.org/wiki/Fuse_(electrical)"
+    ],
+    "triangles": 452
+  },
   "ship_interior/interior_dressing": {
     "based_on": "Spacecraft and submarine interiors after a casualty: exposed frames and ceiling beams, pipe and conduit runs, a dropped air duct, pulled wall panels, a blown junction box and a suit rack with one suit gone (ISS module racks and standoffs, flooded-compartment photographs)",
     "category": "ship_interior",
@@ -183,6 +261,27 @@
     ],
     "triangles": 5226
   },
+  "ship_interior/keypad": {
+    "based_on": "Surface-mounted access control keypads (about 120 x 75 mm on a real door), enlarged to read at arm's length in first person: a sealed housing, a 3 x 4 key grid and a one-line display",
+    "category": "ship_interior",
+    "dimensions": [
+      0.23,
+      0.05,
+      0.33
+    ],
+    "name": "keypad",
+    "notes": "Wall-mounted, so the origin is the centre of the mounting face (the back, on the XZ plane) and the keypad projects along +Y. `Body` and `Screen` are children of the root; `Screen` is emissive.",
+    "order": 10,
+    "parts": [
+      "Body",
+      "Screen"
+    ],
+    "references": [
+      "https://en.wikipedia.org/wiki/Keypad",
+      "https://en.wikipedia.org/wiki/Electronic_lock"
+    ],
+    "triangles": 220
+  },
   "ship_interior/pilot_seat": {
     "based_on": "Soyuz Kazbek shock-absorbing couch (a rigid shell with raised sides and head wings holding a body-moulded liner, mounted on a damper strut), set upright as a cockpit seat",
     "category": "ship_interior",
@@ -201,6 +300,28 @@
       "https://www.nasa.gov/history/SP-4225/nasa1/photo/nasa1-photo-39.htm"
     ],
     "triangles": 312
+  },
+  "ship_interior/section_door": {
+    "based_on": "Hinged joiner and watertight doors between ship compartments: a steel leaf with pressed stiffening panels, a small sight glass, a lever latch and one dogging bar, lighter than the airlock hatch and worn from use",
+    "category": "ship_interior",
+    "dimensions": [
+      1.4,
+      0.26,
+      2.1
+    ],
+    "name": "section_door",
+    "notes": "Fits a 1.4 x 2.1 m doorway in a 0.2 m partition, with a 1.0 m clear opening and no sill. The front is +Y (the corridor side). `Frame`, `Leaf` and `StatusLight` are children of the root; `Leaf` pivots about its local Z at the hinge edge (its origin, on the floor at the -X jamb); `StatusLight` is emissive and shows on both faces of the header.",
+    "order": 8,
+    "parts": [
+      "Frame",
+      "Leaf",
+      "StatusLight"
+    ],
+    "references": [
+      "https://en.wikipedia.org/wiki/Compartment_(ship)",
+      "https://en.wikipedia.org/wiki/Bulkhead_(partition)"
+    ],
+    "triangles": 672
   },
   "ship_interior/storage_crate": {
     "based_on": "ISS Cargo Transfer Bag sizing (a single CTB is about 0.50 x 0.42 x 0.25 m; this is roughly a double) built as a ribbed hard-shell transit case",
@@ -375,15 +496,15 @@
     "triangles": 70
   },
   "surface/ship_exterior": {
-    "based_on": "Lifting-body shuttles and dropships (Dream Chaser, HL-20): a blunt nose under a hooded cockpit window, a high wing, a dorsal fin and a block of engine bells, here after a belly landing: nose dug in, one wing torn off, panels missing",
+    "based_on": "Lifting-body shuttles and dropships (Dream Chaser, HL-20): a blunt nose under a hooded cockpit window, a high wing, a dorsal fin and a block of engine bells, here after a belly landing: nose dug in, one wing torn off, panels missing, and the comet strike that brought it down burnt into the aft flank",
     "category": "surface",
     "dimensions": [
       18.75,
-      19.56,
+      31.56,
       6.0
     ],
     "name": "ship_exterior",
-    "notes": "A visual shell only: it wraps the interior box in `scenes/ship/ship.tscn` (x -6..6, y -0.2..3.3, z -3..3 there) and leaves the cockpit window and the airlock doorway open. The nose is at +Y, so the scene turns it to face -X. The geometry is written in the ship scene's coordinates. `ExteriorLight` is the emissive lamp over the airlock door; `BrokenWing` lies on the ground on the side away from the door.",
+    "notes": "A visual shell only: it wraps the interior box in `scenes/ship/ship.tscn` (x -6..18, y -0.2..3.3, z -3..3 there) and leaves the cockpit window and the airlock doorway open. The nose is at +Y, so the scene turns it to face -X. The geometry is written in the ship scene's coordinates. `ExteriorLight` is the emissive lamp over the airlock door; `BrokenWing` lies on the ground on the side away from the door. The strike wound is on the upper flank of that side at x 14..17; it is surface damage only and does not open into the survey lab behind it.",
     "order": 3,
     "parts": [
       "BrokenWing",
@@ -394,14 +515,14 @@
       "https://en.wikipedia.org/wiki/HL-20_Personnel_Launch_System",
       "https://en.wikipedia.org/wiki/Lifting_body"
     ],
-    "triangles": 1380
+    "triangles": 2336
   },
   "surface/ship_flight": {
     "based_on": "The same lifting-body shuttle as `ship_exterior` (Dream Chaser, HL-20), before the crash: both wings, every plate in place, the nose and the engine bells straight",
     "category": "surface",
     "dimensions": [
       14.4,
-      19.3,
+      31.3,
       5.55
     ],
     "name": "ship_flight",
@@ -416,6 +537,6 @@
       "https://en.wikipedia.org/wiki/HL-20_Personnel_Launch_System",
       "https://en.wikipedia.org/wiki/Lifting_body"
     ],
-    "triangles": 1032
+    "triangles": 1600
   }
 }

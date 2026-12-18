@@ -4,8 +4,9 @@ extends Node3D
 ## night and refills in a powered ship or in daylight. Running out of either
 ## restarts the scene from the last checkpoint. The flashlight recharges in a
 ## powered ship. Counts the repairs, saves a checkpoint after each and ends the
-## run after the last. Also tells the ship, the surface, the HUD and the other
-## systems what the state of the run is.
+## run after the last. Opening one of the ship's sealed sections costs ship air
+## and is saved as well. Also tells the ship, the surface, the HUD and the
+## other systems what the state of the run is.
 
 const REPAIR_COUNT: int = 5
 const SUFFOCATED_MESSAGE: String = "You ran out of air"
@@ -22,6 +23,14 @@ const REPAIR_MESSAGES: Array[String] = [
 	"Relay locked. Pickup is on the next night pass. The pod has no power cell.",
 ]
 const REPAIR_MESSAGE_TIME: float = 6.0
+const FUSE_ID: StringName = &"fuse"
+const FUSE_FITTED_MESSAGE: String = "Fuse fitted."
+## Shown when a sealed section is first opened, by section id.
+const SECTION_MESSAGES: Dictionary[StringName, String] = {
+	Sections.CREW_QUARTERS: "The room fills from the ship's air.",
+	Sections.ENGINEERING: "The room fills from the ship's air. The generator is working harder.",
+	Sections.LAB: "The room fills from the ship's air.",
+}
 ## Shown one after the other on the black screen once the pod has its cell.
 const ENDING_LINES: Array[String] = [
 	"The pod's engine lights. The wreck falls away.",
@@ -89,6 +98,8 @@ var _conditions := GameConditions.new()
 @onready var _creature_glimpses: CreatureGlimpses = $CreatureGlimpses
 @onready var _hypoxia_effects: HypoxiaEffects = $HypoxiaEffects
 @onready var _radio: Radio = $Radio
+@onready var _keypad_panel: KeypadPanel = $KeypadPanel
+@onready var _pause_menu: PauseMenu = $PauseMenu
 
 
 func _ready() -> void:
@@ -139,7 +150,7 @@ func _wire() -> void:
 
 	_surface.pick_up_requested.connect(_on_item_pick_up_requested)
 	_surface.refused.connect(_hud.show_message)
-	_surface.item_used.connect(_on_surface_item_used)
+	_surface.item_used.connect(_on_item_used)
 	_surface.repair_completed.connect(_on_surface_repair_completed)
 	_surface.reading_changed.connect(_ship.signal_readout.set_reading)
 	_ship.signal_readout.read_requested.connect(_surface.read_signal)
@@ -148,6 +159,18 @@ func _wire() -> void:
 	_ship.terminal.text_opened.connect(_hud.show_text)
 	_ship.terminal.text_closed.connect(_hud.hide_text)
 	_radio.subtitle_changed.connect(_hud.set_subtitle)
+
+	_ship.sections.pick_up_requested.connect(_on_item_pick_up_requested)
+	_ship.sections.item_used.connect(_on_item_used)
+	_ship.sections.refused.connect(_hud.show_message)
+	_ship.sections.text_opened.connect(_hud.show_text)
+	_ship.sections.text_closed.connect(_hud.hide_text)
+	_ship.sections.section_opened.connect(_on_section_opened)
+	_ship.sections.fuse_fitted.connect(_on_fuse_fitted)
+	_ship.sections.keypad_used.connect(_on_keypad_used)
+	_keypad_panel.key_pressed.connect(_ship.sections.press_key)
+	_keypad_panel.code_entered.connect(_on_keypad_code_entered)
+	_keypad_panel.closed.connect(_on_keypad_closed)
 
 
 ## Refills the shared conditions and tells every system that follows the state
@@ -198,7 +221,8 @@ func _on_item_pick_up_requested(item: Carryable) -> void:
 		_hud.show_message(HANDS_FULL_MESSAGE)
 
 
-func _on_surface_item_used(item: Carryable) -> void:
+## For the item_used signal of the surface and of the ship's sections.
+func _on_item_used(item: Carryable) -> void:
 	if item.item_id != Surface.OXYGEN_TANK_ID or item != _player.carried:
 		return
 
@@ -224,12 +248,59 @@ func _on_surface_repair_completed(index: int) -> void:
 		_escape()
 		return
 
+	_save_checkpoint()
+	_hud.show_message(REPAIR_MESSAGES[index], REPAIR_MESSAGE_TIME)
+
+
+## A section's door has just opened for the first time.
+func _on_section_opened(id: StringName) -> void:
+	_ship.vent_section()
+	if id == Sections.ENGINEERING:
+		_ship.generator.set_section_load(true)
+	_save_checkpoint()
+	_hud.show_message(SECTION_MESSAGES[id])
+
+
+func _on_fuse_fitted() -> void:
+	# The fuse box has checked that the fuse is the item carried.
+	var fuse := _player.take_carried()
+	if fuse:
+		fuse.consume()
+	_save_checkpoint()
+	_hud.show_message(FUSE_FITTED_MESSAGE)
+
+
+## The keypad takes the keyboard and the mouse; the run goes on behind it.
+func _on_keypad_used() -> void:
+	if _dead or _escaped:
+		return
+
+	_player.set_controls_enabled(false)
+	_pause_menu.set_pointer_needed(true)
+	_keypad_panel.open()
+
+
+func _on_keypad_code_entered(code: String) -> void:
+	if _ship.sections.try_code(code):
+		_keypad_panel.close()
+	else:
+		_keypad_panel.deny()
+
+
+func _on_keypad_closed() -> void:
+	_pause_menu.set_pointer_needed(false)
+	if not _dead and not _escaped:
+		_player.set_controls_enabled(true)
+
+
+func _save_checkpoint() -> void:
 	var checkpoint := Checkpoint.new()
 	checkpoint.repairs_completed = repairs_completed
 	checkpoint.time = _day_night.time
 	checkpoint.tank_used = tank_used
+	checkpoint.opened_sections = _ship.sections.get_opened()
+	checkpoint.fuse_fitted = _ship.sections.is_fuse_fitted()
 	checkpoint.save()
-	_hud.show_message(REPAIR_MESSAGES[index], REPAIR_MESSAGE_TIME)
 
 
 ## Puts the run back where the saved checkpoint left it, if there is one.
@@ -242,7 +313,21 @@ func _restore_checkpoint() -> void:
 	repairs_completed = clampi(checkpoint.repairs_completed, 0, REPAIR_COUNT - 1)
 	tank_used = checkpoint.tank_used
 	_day_night.set_time(_get_retry_time(checkpoint.time))
-	_surface.apply_progress(repairs_completed, tank_used)
+	# What the run has used up is gone from wherever it was kept.
+	_surface.apply_progress(repairs_completed)
+	var used: Array[StringName] = []
+	for index in repairs_completed:
+		used.append(_surface.repair_points[index].required_item)
+	if tank_used:
+		used.append(Surface.OXYGEN_TANK_ID)
+	if checkpoint.fuse_fitted:
+		used.append(FUSE_ID)
+	for item_id in used:
+		_surface.consume_item(item_id)
+		_ship.sections.consume_item(item_id)
+
+	_ship.sections.restore(checkpoint.opened_sections, checkpoint.fuse_fitted)
+	_ship.generator.set_section_load(_ship.sections.is_open(Sections.ENGINEERING))
 	_apply_wear()
 
 
@@ -284,6 +369,7 @@ func _get_cell_lock_message(night: bool) -> String:
 ## Coroutine: fades out with the cause of death, then restarts the scene.
 func _die(message: String) -> void:
 	_dead = true
+	_keypad_panel.close()
 	_player.set_controls_enabled(false)
 	await _hud.fade_out(message)
 	get_tree().reload_current_scene()
@@ -293,6 +379,7 @@ func _die(message: String) -> void:
 ## leaves for the main menu.
 func _escape() -> void:
 	_escaped = true
+	_keypad_panel.close()
 	Checkpoint.clear()
 	_player.set_controls_enabled(false)
 	await _hud.fade_out("", ENDING_FADE_TIME)

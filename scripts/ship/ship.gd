@@ -7,15 +7,42 @@ extends Node3D
 ## cell is pulled, which also shuts down the terminal and the sparking faults
 ## in the wreck. The lamp over the airlock door outside is on the same supply
 ## and flickers harder. A wall gauge shows how much of the day or night is left, and the
-## cockpit readout shows the relay signal.
+## cockpit readout shows the relay signal. Aft of the main bay a corridor leads
+## to three sealed sections; each takes some of the ship's air when it is first
+## opened, and is dark and outside the pressurised interior until then.
 
 ## The pressurised interior in the ship's local space. Matches Hull/Interior.
-const INTERIOR := AABB(Vector3(-5.7, 0.05, -2.7), Vector3(11.4, 2.95, 5.4))
+const INTERIOR := AABB(Vector3(-5.7, 0.05, -2.7), Vector3(23.4, 2.95, 5.4))
 ## The airlock chamber and its walls in the ship's local space. Matches
 ## Hull/AirlockWallWest, AirlockWallEast and AirlockWallInner.
 const AIRLOCK_CHAMBER := AABB(Vector3(2.1, 0.05, 0.9), Vector3(1.8, 2.95, 1.8))
 ## The outside of the hull in the ship's local space. Matches Hull/Outer.
-const HULL := AABB(Vector3(-6.0, -0.2, -3.0), Vector3(12.0, 3.5, 6.0))
+const HULL := AABB(Vector3(-6.0, -0.2, -3.0), Vector3(24.0, 3.5, 6.0))
+## The corridor aft of the main bay in the ship's local space: the gap between
+## Hull/CorridorWallCrew and Hull/CorridorWallEngineering.
+const CORRIDOR := AABB(Vector3(6.0, 0.05, -1.0), Vector3(7.0, 2.95, 2.0))
+## The three sealed sections in the ship's local space: the rooms those two
+## walls and Hull/LabWall divide the aft hull into.
+const CREW_QUARTERS := AABB(Vector3(6.0, 0.05, 1.2), Vector3(7.0, 2.95, 1.5))
+const ENGINEERING := AABB(Vector3(6.0, 0.05, -2.7), Vector3(7.0, 2.95, 1.5))
+const LAB := AABB(Vector3(13.2, 0.05, -2.7), Vector3(4.5, 2.95, 5.4))
+const SECTION_ROOMS: Dictionary[StringName, AABB] = {
+	Sections.CREW_QUARTERS: CREW_QUARTERS,
+	Sections.ENGINEERING: ENGINEERING,
+	Sections.LAB: LAB,
+}
+## The section each of _lights is in, in the same order. A light in a section
+## stays dark until that section is open; an empty id is a light that is
+## always on the supply.
+const LIGHT_SECTIONS: Array[StringName] = [
+	&"",
+	&"",
+	&"",
+	&"",
+	Sections.CREW_QUARTERS,
+	Sections.ENGINEERING,
+	Sections.LAB,
+]
 const MIN_LIGHT: float = 0.1
 const DAY_CLOCK_TEXT: String = "DAYLIGHT"
 const NIGHT_CLOCK_TEXT: String = "NIGHT"
@@ -31,6 +58,8 @@ const FLICKER_DIM: float = 0.15
 @export var drain_time: float = 60.0
 ## Seconds for an empty ship to fill with the generator running.
 @export var refill_time: float = 30.0
+## How much of the ship's air a sealed section takes when it is first opened.
+@export var section_air_cost: float = 0.25
 
 ## The share of the time the exterior lamp is flickered out.
 @export_range(0.0, 1.0) var flicker_chance: float = 0.3
@@ -39,9 +68,10 @@ const FLICKER_DIM: float = 0.15
 @export var flicker_max_time: float = 0.7
 
 @export_group("Interior flicker")
-## For each of the interior lights (main bay, cockpit, airlock chamber), the
-## chance that it dips each time its flicker is rolled again.
-@export var dip_chances: Array[float] = [0.25, 0.6, 0.35]
+## For each of the interior lights (main bay, cockpit, airlock chamber,
+## corridor, crew quarters, engineering, lab), the chance that it dips each
+## time its flicker is rolled again.
+@export var dip_chances: Array[float] = [0.25, 0.6, 0.35, 0.45, 0.3, 0.5, 0.4]
 ## The shortest and longest an interior light holds steady, in seconds.
 @export var steady_min_time: float = 0.3
 @export var steady_max_time: float = 3.0
@@ -76,6 +106,7 @@ var _dip_levels: Array[float] = []
 @onready var signal_readout: SignalReadout = $SignalReadout
 @onready var terminal: Terminal = $Terminal
 @onready var airlock: Airlock = $Airlock
+@onready var sections: Sections = $Sections
 @onready var _air_gauge: Node3D = $AirGaugePivot
 @onready var _clock_gauge: Node3D = $ClockGaugePivot
 @onready var _clock_gauge_mesh: MeshInstance3D = $ClockGaugePivot/Gauge
@@ -85,6 +116,10 @@ var _dip_levels: Array[float] = []
 	$MainBayLight,
 	$CockpitLight,
 	$Airlock/ChamberLight,
+	$CorridorLight,
+	$CrewLight,
+	$EngineeringLight,
+	$LabLight,
 ]
 # The fixture each of _lights hangs from, in the same order. They are imported
 # scenes, so the lens can only be reached by path.
@@ -92,6 +127,10 @@ var _dip_levels: Array[float] = []
 	$MainBayFixture/EmergencyLight/Lens,
 	$CockpitFixture/EmergencyLight/Lens,
 	$AirlockFixture/EmergencyLight/Lens,
+	$CorridorFixture/EmergencyLight/Lens,
+	$CrewFixture/EmergencyLight/Lens,
+	$EngineeringFixture/EmergencyLight/Lens,
+	$LabFixture/EmergencyLight/Lens,
 ]
 @onready var _exterior_light: OmniLight3D = $ExteriorLight
 # Part of the imported hull model, so it can only be reached by path.
@@ -105,6 +144,7 @@ var _dip_levels: Array[float] = []
 
 func _ready() -> void:
 	assert(dip_chances.size() == _lights.size(), "dip_chances needs one entry per interior light")
+	assert(LIGHT_SECTIONS.size() == _lights.size(), "LIGHT_SECTIONS needs one entry per light")
 	for light in _lights:
 		_light_energies.append(light.light_energy)
 		_dip_times.append(randf_range(steady_min_time, steady_max_time))
@@ -143,6 +183,8 @@ func _process(delta: float) -> void:
 		if _dip_times[i] <= 0.0:
 			_roll_dip(i)
 		var level := light_level * _dip_levels[i]
+		if LIGHT_SECTIONS[i] != &"" and not sections.is_open(LIGHT_SECTIONS[i]):
+			level = 0.0
 		_lights[i].light_energy = _light_energies[i] * level
 		_lens_materials[i].emission_energy_multiplier = _lens_energies[i] * level
 
@@ -159,15 +201,25 @@ func set_conditions(conditions: GameConditions) -> void:
 	signal_readout.set_active(conditions.repairs_completed == ALIGNMENT_REPAIR)
 	terminal.set_conditions(conditions)
 	airlock.set_player_position(airlock.to_local(conditions.player_position))
+	sections.set_conditions(conditions)
 
 
 ## Whether a world-space point is inside the pressurised interior. The airlock
-## chamber is part of it only while the airlock is pressurised.
+## chamber is part of it only while the airlock is pressurised, and a sealed
+## section only once it has been opened.
 func contains(point: Vector3) -> bool:
 	var local := to_local(point)
 	if not INTERIOR.has_point(local):
 		return false
+	for id in SECTION_ROOMS:
+		if SECTION_ROOMS[id].has_point(local) and not sections.is_open(id):
+			return false
 	return airlock.pressurised or not AIRLOCK_CHAMBER.has_point(local)
+
+
+## Takes the air a newly opened section fills with out of the ship's supply.
+func vent_section() -> void:
+	air = maxf(air - section_air_cost, 0.0)
 
 
 ## A random world-space point on the outside of the hull: one of the four

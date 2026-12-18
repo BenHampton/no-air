@@ -25,9 +25,8 @@ const OXYGEN_TANK_ID: StringName = &"oxygen_tank"
 ## Everything lying on the surface that can be picked up.
 @onready var carryables: Array[Carryable] = [
 	$DebrisField/Cable,
-	$DebrisField/OxygenTank,
-	$PanelSite/DishPanel,
-	$RidgeFoot/Amplifier,
+	$DebrisField/PryBar,
+	$RidgeFoot/Fuse,
 ]
 @onready var _alignment: DishAlignment = $AntennaMast/Alignment
 @onready var _heat_sources: Array[HeatSource] = [$RouteHeat, $FieldHeat]
@@ -103,30 +102,26 @@ func read_signal() -> void:
 
 
 ## Puts the sites in the state they have after that many repairs, for a run
-## restored from a checkpoint: the parts already installed are gone from where
-## they lay, and so is the oxygen tank if it has been used.
-func apply_progress(repairs: int, tank_used: bool) -> void:
+## restored from a checkpoint. The parts those repairs used up are taken away
+## by Main, through consume_item(), because some are kept in the ship.
+func apply_progress(repairs: int) -> void:
 	var conditions := GameConditions.new()
 	conditions.repairs_completed = repairs
 	set_conditions(conditions)
 
-	for point in repair_points:
-		if point.state == RepairPoint.State.DONE and point.required_item != &"":
-			_consume(point.required_item)
-	if tank_used:
-		_consume(OXYGEN_TANK_ID)
-
 	if _alignment.state == RepairPoint.State.DONE:
 		reading_changed.emit(DishAlignment.LOCKED_TEXT)
+
+
+## Takes a part lying on the surface out of the game, for a run saved after it
+## was used or installed.
+func consume_item(item_id: StringName) -> void:
+	for item in carryables:
+		if item.item_id == item_id:
+			item.consume()
 
 
 func _settle(node: Node3D, height_at: Callable) -> void:
 	var at := node.global_position
 	at.y = height_at.call(at.x, at.z)
 	node.global_position = at
-
-
-func _consume(item_id: StringName) -> void:
-	for item in carryables:
-		if item.item_id == item_id:
-			item.consume()

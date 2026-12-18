@@ -1,4 +1,4 @@
-"""Ship exterior: the crashed hull's outer shell, built around the 12 x 3.5 x 6 m greybox interior."""
+"""Ship exterior: the crashed hull's outer shell, built around the 24 x 3.5 x 6 m greybox interior."""
 import math
 import os
 import random
@@ -15,37 +15,46 @@ META = {
     "scale": "human",
     "based_on": "Lifting-body shuttles and dropships (Dream Chaser, HL-20): a blunt nose under a hooded "
                 "cockpit window, a high wing, a dorsal fin and a block of engine bells, here after a belly "
-                "landing: nose dug in, one wing torn off, panels missing",
+                "landing: nose dug in, one wing torn off, panels missing, and the comet strike that brought it "
+                "down burnt into the aft flank",
     "references": [
         "https://en.wikipedia.org/wiki/Dream_Chaser",
         "https://en.wikipedia.org/wiki/HL-20_Personnel_Launch_System",
         "https://en.wikipedia.org/wiki/Lifting_body",
     ],
-    "notes": "A visual shell only: it wraps the interior box in `scenes/ship/ship.tscn` (x -6..6, y -0.2..3.3, "
+    "notes": "A visual shell only: it wraps the interior box in `scenes/ship/ship.tscn` (x -6..18, y -0.2..3.3, "
              "z -3..3 there) and leaves the cockpit window and the airlock doorway open. The nose is at +Y, "
              "so the scene turns it to face -X. The geometry is written in the ship scene's coordinates. "
              "`ExteriorLight` is the emissive lamp over the airlock door; `BrokenWing` lies on the ground "
-             "on the side away from the door.",
+             "on the side away from the door. The strike wound is on the upper flank of that side at "
+             "x 14..17; it is surface damage only and does not open into the survey lab behind it.",
 }
 
 # The interior box this shell wraps, in the ship scene's coordinates (x along the ship, nose at -x;
 # y up; the airlock door is on the +z side).
-HALF_LENGTH = 6.0
+NOSE_X = -6.0
+TAIL_X = 18.0
 HALF_WIDTH = 3.0
 FLOOR_Y = -0.2
 ROOF_Y = 3.3
 SKIN = 0.05                      # how far the plating stands off the box
 SIDE = HALF_WIDTH + SKIN
-END = HALF_LENGTH + SKIN
+FRONT = NOSE_X - SKIN
+AFT = TAIL_X + SKIN
 PANEL_GAP = 0.03
-PANEL_COLUMNS = [-6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0]
+PANEL_COLUMNS = [NOSE_X + 2.0 * k for k in range(13)]
 PANEL_ROWS = [(1.1, 2.2), (2.2, ROOF_Y)]
 SKIRT_TOP = 1.1
 DOOR_COLUMN = 4                  # index into PANEL_COLUMNS of the column the airlock door is in
 DOOR_X = (2.28, 3.72)
 # (side, column, row) of the plates that were torn off: side is +1 for the door side, -1 for the other
-MISSING_PANELS = {(-1, 1, 0), (-1, 3, 1), (-1, 4, 0), (1, 0, 1), (1, 2, 0)}
-SCORCHED_PANELS = {(-1, 5, 0), (-1, 5, 1), (1, 5, 1)}
+MISSING_PANELS = {(-1, 1, 0), (-1, 3, 1), (-1, 4, 0), (1, 0, 1), (1, 2, 0), (1, 8, 0), (-1, 7, 0)}
+SCORCHED_PANELS = {(-1, 11, 0), (-1, 9, 1), (1, 11, 1)}
+BUCKLED_PANELS = {(1, 6, 1), (1, 9, 0), (1, 10, 1), (-1, 6, 1), (-1, 8, 0), (-1, 10, 0)}
+RADIATOR_PANELS = {(1, 7, 1), (1, 8, 1)}
+STRIKE_PANELS = {(-1, 10, 1), (-1, 11, 1)}    # replaced by the strike wound
+STRIKE_X = (14.0, 18.0)
+ENGINE_X = TAIL_X - 6.0          # the engine block was written for a hull that ended at x 6
 
 
 def P(x, y, z):
@@ -101,14 +110,103 @@ def side_plating(m, side, rng, intact=False):
                     rx = x[0] + 0.25 + k * 0.48
                     gbox(m, (rx, rx + 0.07), y, sorted((side * HALF_WIDTH, side * (SIDE - 0.01))), "dark_grey")
                 continue
+            if not intact and (side, col, row) in STRIKE_PANELS:
+                continue
             if not intact and (side, col, row) in SCORCHED_PANELS:
                 mat = "charcoal"
             else:
                 mat = "panel_grey" if rng.random() < 0.3 else "hull_white"
+            if (side, col, row) in RADIATOR_PANELS:
+                gbox(m, x, y, z, "dark_grey")
+                for k in range(7):                                   # fins
+                    fx = x[0] + 0.16 + k * 0.27
+                    gbox(m, (fx, fx + 0.06), (y[0] + 0.1, y[1] - 0.1),
+                         sorted((side * SIDE, side * (SIDE + 0.06))), "metal_light")
+                continue
+            if not intact and (side, col, row) in BUCKLED_PANELS:
+                buckled_plate(m, side, x, y, mat, rng)
+                continue
             gbox(m, x, y, z, mat)
     # stripe along the waist, where the plating meets the skirt
-    for x in ((-END, DOOR_X[0] - 0.28), (DOOR_X[1] + 0.28, END)) if side > 0 else ((-END, END),):
+    for x in ((FRONT, DOOR_X[0] - 0.28), (DOOR_X[1] + 0.28, AFT)) if side > 0 else ((FRONT, AFT),):
         gbox(m, x, (SKIRT_TOP - 0.02, SKIRT_TOP + 0.1), sorted((side * HALF_WIDTH, side * (SIDE + 0.02))), "dark_grey")
+
+
+def buckled_plate(m, side, x, y, mat, rng):
+    """A plate the crash has sprung: pushed out into a shallow pyramid, off-centre."""
+    back, face = side * (HALF_WIDTH - 0.02), side * SIDE
+    apex = (x[0] + (x[1] - x[0]) * rng.uniform(0.3, 0.7), y[0] + (y[1] - y[0]) * rng.uniform(0.3, 0.7),
+            side * (SIDE + rng.uniform(0.12, 0.2)))
+    corners = [(x[0], y[0]), (x[1], y[0]), (x[1], y[1]), (x[0], y[1])]
+    verts = [P(px, py, face) for px, py in corners] + [P(px, py, back) for px, py in corners] + [P(*apex)]
+    faces = [(k, (k + 1) % 4, 8) for k in range(4)]
+    faces += [(k, (k + 1) % 4, 4 + (k + 1) % 4, 4 + k) for k in range(4)] + [(4, 5, 6, 7)]
+    m.add(verts, faces, mat)
+
+
+def shard(m, points, mat, thickness=0.04):
+    """A flat piece of torn plating on the far side from the door. points are (x, y, out), with out the
+    distance each corner has been bent away from the hull."""
+    n = len(points)
+    verts = [P(x, y, -(SIDE + out)) for x, y, out in points]
+    verts += [P(x, y, -(SIDE + out + thickness)) for x, y, out in points]
+    faces = [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)]
+    faces += [tuple(range(n)), tuple(range(n, 2 * n))]
+    m.add(verts, faces, mat)
+
+
+def strike_wound(m):
+    """Where the comet hit: the plating of two upper bays burnt off the far flank, the edges peeled back,
+    the frames bent and the fairing above scorched. The pressure hull behind is blackened but whole."""
+    x0, x1 = STRIKE_X[0] + PANEL_GAP, STRIKE_X[1] - PANEL_GAP
+    y0, y1 = PANEL_ROWS[1][0] + PANEL_GAP, PANEL_ROWS[1][1] - PANEL_GAP
+    gbox(m, (x0, x1), (y0, y1), (-(HALF_WIDTH + 0.012), -(HALF_WIDTH - 0.02)), "charcoal")
+    # the seat of the impact, glazed
+    core = [(15.0, 2.5), (15.7, 2.34), (16.5, 2.5), (16.8, 2.85), (16.4, 3.16), (15.6, 3.2), (15.05, 2.95)]
+    shard(m, [(x, y, -0.035) for x, y in core], "glass_dark", 0.012)
+    # frames: whole at the edges, snapped and bent out either side of the hit
+    for x in (14.25, 14.75, 17.2, 17.65):
+        gbox(m, (x, x + 0.07), (y0, y1), (-(SIDE - 0.01), -HALF_WIDTH), "dark_grey")
+    for x, top, lean in ((15.3, 2.75, 0.22), (16.3, 2.6, 0.3)):
+        solid(m, [[(x, y0, -HALF_WIDTH), (x + 0.07, y0, -HALF_WIDTH), (x + 0.07, y0, -SIDE), (x, y0, -SIDE)],
+                  [(x + 0.1, top, -HALF_WIDTH - lean), (x + 0.17, top, -HALF_WIDTH - lean),
+                   (x + 0.17, top, -SIDE - lean), (x + 0.1, top, -SIDE - lean)]], "dark_grey")
+    for x, bottom, lean in ((15.75, 2.95, 0.16),):
+        solid(m, [[(x, y1, -HALF_WIDTH), (x + 0.07, y1, -HALF_WIDTH), (x + 0.07, y1, -SIDE), (x, y1, -SIDE)],
+                  [(x - 0.08, bottom, -HALF_WIDTH - lean), (x - 0.01, bottom, -HALF_WIDTH - lean),
+                   (x - 0.01, bottom, -SIDE - lean), (x - 0.08, bottom, -SIDE - lean)]], "dark_grey")
+    # what is left of the plating, peeled back from the hole
+    shard(m, [(x0, y0, 0.0), (x0, y1, 0.0), (14.95, 2.95, 0.42)], "hull_white")
+    shard(m, [(x0, y0, 0.0), (15.3, y0, 0.0), (14.9, 2.55, 0.3)], "charcoal")
+    shard(m, [(x1, y1, 0.0), (x1, y0, 0.0), (17.05, 2.6, 0.5)], "charcoal")
+    shard(m, [(16.2, y0, 0.0), (17.4, y0, 0.0), (16.9, 2.48, 0.26)], "hull_white")
+    shard(m, [(15.2, y1, 0.0), (16.9, y1, 0.0), (16.3, 3.02, 0.34)], "charcoal")
+    # the fairing above: a burnt slab up the slope and a lip curled off its edge
+    edge_z, edge_y, rise_z, rise_y = -SIDE, ROOF_Y - 0.02, 1.35, 0.67
+
+    def slope(t, off):
+        return (edge_z + rise_z * t - 0.445 * off, edge_y + rise_y * t + 0.896 * off)
+
+    solid(m, [at_x(14.5, [slope(0.0, 0.0), slope(0.45, 0.0), slope(0.45, 0.035), slope(0.0, 0.035)]),
+              at_x(15.6, [slope(0.0, 0.0), slope(0.85, 0.0), slope(0.85, 0.035), slope(0.0, 0.035)]),
+              at_x(16.6, [slope(0.0, 0.0), slope(0.7, 0.0), slope(0.7, 0.035), slope(0.0, 0.035)]),
+              at_x(17.5, [slope(0.0, 0.0), slope(0.3, 0.0), slope(0.3, 0.035), slope(0.0, 0.035)])], "charcoal")
+    solid(m, [at_x(15.4, [slope(0.05, 0.035), slope(0.4, 0.035), slope(0.4, 0.05), slope(0.05, 0.05)]),
+              at_x(16.3, [slope(0.05, 0.035), slope(0.5, 0.035), slope(0.5, 0.05), slope(0.05, 0.05)])], "glass_dark")
+    solid(m, [at_x(15.1, [slope(0.0, 0.035), slope(0.12, 0.035), slope(0.12, 0.08), slope(0.0, 0.08)]),
+              at_x(15.9, [slope(-0.1, 0.3), slope(0.1, 0.22), slope(0.1, 0.27), slope(-0.1, 0.35)]),
+              at_x(16.6, [slope(0.0, 0.035), slope(0.12, 0.035), slope(0.12, 0.08), slope(0.0, 0.08)])], "hull_white")
+    # comet ice still wedged in the wound, and what fell out of it onto the skirt and the ground
+    for (x, y, z), size, mat in (((15.55, 2.72, -SIDE - 0.08), 0.24, "ice"), ((16.35, 2.95, -SIDE - 0.06), 0.16, "ice"),
+                                 ((15.2, 0.5, -3.75), 0.3, "charcoal"), ((16.1, 0.0, -4.15), 0.42, "ice"),
+                                 ((16.9, -0.05, -3.9), 0.3, "charcoal"), ((15.0, -0.1, -4.4), 0.22, "ice")):
+        solid(m, [[(x - size, y - size * 0.5, z + size * 0.4), (x + size * 0.8, y - size * 0.6, z + size * 0.5),
+                   (x + size * 0.6, y - size * 0.4, z - size * 0.7), (x - size * 0.7, y - size * 0.5, z - size * 0.5)],
+                  [(x - size * 0.4, y + size * 0.5, z + size * 0.2), (x + size * 0.3, y + size * 0.7, z + size * 0.1),
+                   (x + size * 0.2, y + size * 0.4, z - size * 0.3), (x - size * 0.3, y + size * 0.3, z - size * 0.2)]],
+              mat)
+    # soot dragged aft and down from the hit
+    shard(m, [(14.6, 1.15, 0.0), (17.6, 1.15, 0.0), (17.2, 2.2, 0.0), (15.2, 2.2, 0.0)], "charcoal", 0.012)
 
 
 def skirt(m, side, x0, x1):
@@ -128,17 +226,20 @@ def build(intact=False):
     rng = random.Random(4)
     m = Mesh()
 
+    e = ENGINE_X
+
     # ---- sides
     side_plating(m, 1, rng, intact)
     side_plating(m, -1, rng, intact)
-    skirt(m, 1, -END, DOOR_X[0] - 0.28)
-    skirt(m, 1, DOOR_X[1] + 0.28, END)
-    skirt(m, -1, -END, END)
+    skirt(m, 1, FRONT, DOOR_X[0] - 0.28)
+    skirt(m, 1, DOOR_X[1] + 0.28, AFT)
+    skirt(m, -1, FRONT, AFT)
     # a plate hanging by its top edge, under one of the gaps
     if not intact:
         hang = [(-3.9, 2.15), (-2.1, 2.15), (-2.1, 2.1), (-3.9, 2.1)]
         solid(m, [[(x, y, -SIDE) for x, y in hang],
                   [(x + 0.1, y - 1.0, -SIDE - 0.5 - 0.04 * i) for i, (x, y) in enumerate(hang)]], "hull_white")
+        strike_wound(m)
 
     # ---- airlock doorway (door side, column 2..4 m, up to the first row of plating)
     for x in ((DOOR_X[0] - 0.28, DOOR_X[0]), (DOOR_X[1], DOOR_X[1] + 0.28)):
@@ -149,12 +250,12 @@ def build(intact=False):
             gbox(m, x, y, (SIDE, SIDE + 0.045), "warning")
 
     # ---- front wall around the cockpit window (window: y 1.3..2.3, z -1.75..1.75)
-    front = (-END, -HALF_LENGTH + 0.02)
+    front = (FRONT, NOSE_X + 0.02)
     gbox(m, front, (2.33, ROOF_Y), (-SIDE, SIDE), "hull_white")
     gbox(m, front, (1.2, 2.33), (1.78, SIDE), "hull_white")
     gbox(m, front, (1.2, 2.33), (-SIDE, -1.78), "hull_white")
     for z in (-1.78, 1.72):                                                     # window posts
-        gbox(m, (-END - 0.04, -END), (1.2, 2.36), (z, z + 0.06), "dark_grey")
+        gbox(m, (FRONT - 0.04, FRONT), (1.2, 2.36), (z, z + 0.06), "dark_grey")
 
     # ---- nose: runs down from under the window into the ground, knocked off line by the impact
     if intact:
@@ -168,7 +269,7 @@ def build(intact=False):
             [(-0.5, -0.7), (1.3, -0.7), (1.2, 0.15), (-0.4, 0.05)],
         ]
     solid(m, [
-        at_x(-HALF_LENGTH - 0.02, [(-SIDE, -0.25), (SIDE, -0.25), (SIDE, 1.25), (-SIDE, 1.25)]),
+        at_x(NOSE_X - 0.02, [(-SIDE, -0.25), (SIDE, -0.25), (SIDE, 1.25), (-SIDE, 1.25)]),
         at_x(-8.4, nose[0]),
         at_x(-10.6, nose[1]),
     ], "hull_white")
@@ -181,12 +282,18 @@ def build(intact=False):
     full = [(-SIDE, ROOF_Y - 0.02), (SIDE, ROOF_Y - 0.02), (1.7, 3.95), (-1.7, 3.95)]
     solid(m, [
         at_x(-7.4, [(-2.7, 2.45), (2.7, 2.45), (1.5, 2.9), (-1.5, 2.9)]),
-        at_x(-END, full),
-        at_x(END, full),
-        at_x(7.4, [(-2.5, 3.0), (2.5, 3.0), (1.4, 3.4), (-1.4, 3.4)]),
+        at_x(FRONT, full),
+        at_x(AFT, full),
+        at_x(e + 7.4, [(-2.5, 3.0), (2.5, 3.0), (1.4, 3.4), (-1.4, 3.4)]),
     ], "hull_white")
-    solid(m, [at_z(-0.08, [(2.5, 3.9), (5.8, 3.9), (6.3, 5.3), (5.3, 5.3)]),
-              at_z(0.08, [(2.5, 3.9), (5.8, 3.9), (6.3, 5.3), (5.3, 5.3)])], "panel_grey")   # dorsal fin
+    fin = [(e + 2.5, 3.9), (e + 5.8, 3.9), (e + 6.3, 5.3), (e + 5.3, 5.3)]
+    solid(m, [at_z(-0.08, fin), at_z(0.08, fin)], "panel_grey")                 # dorsal fin
+    gbox(m, (6.6, 13.6), (3.93, 4.12), (-0.28, 0.28), "panel_grey")             # service spine over the aft rooms
+    for x in (7.6, 10.1, 12.6):
+        gbox(m, (x, x + 0.5), (4.12, 4.2), (-0.2, 0.2), "dark_grey")
+    for z in (-3.4, 3.4):                                                       # aft thruster blocks, on the skirt
+        gbox(m, (16.7, 17.3), (0.45, 0.8), (z - 0.22, z + 0.22), "dark_grey")
+        m.tube(P(17.3, 0.62, z), P(17.5, 0.62, z), 0.07, "charcoal", segs=6, r2=0.1)
     gbox(m, (-1.2, 0.2), (3.93, 4.1), (-0.6, 0.6), "panel_grey")                # roof hatch
     gbox(m, (1.0, 1.6), (3.93, 4.2), (0.7, 1.2), "dark_grey")                   # vent
     # aerial, bent in the crash
@@ -195,15 +302,15 @@ def build(intact=False):
     m.cyl(0.25, 0.16, P(-4.2, 4.1, -0.7), "glass_dark", segs=8, r2=0.12)
 
     # ---- engine block
-    gbox(m, (HALF_LENGTH - 0.02, END), (FLOOR_Y, ROOF_Y), (-SIDE, SIDE), "panel_grey")
-    gbox(m, (HALF_LENGTH, 7.4), (0.1, 3.0), (-2.5, 2.5), "dark_grey")
-    askew = (8.7, 1.55, -1.25) if intact else (8.55, 1.15, -1.65)               # the second bell is knocked askew
-    for z, end in ((1.25, (8.7, 1.55, 1.25)), (-1.25, askew)):
-        m.tube(P(7.4, 1.55, z), P(*end), 0.7, "charcoal", segs=10, r2=0.95)
-        m.tube(P(7.0, 1.55, z), P(7.4, 1.55, z), 0.5, "metal_light", segs=10, r2=0.7)
-    m.tube(P(7.4, 2.6, 0.0), P(8.1, 2.6, 0.0), 0.3, "charcoal", segs=8, r2=0.42)
+    gbox(m, (TAIL_X - 0.02, AFT), (FLOOR_Y, ROOF_Y), (-SIDE, SIDE), "panel_grey")
+    gbox(m, (TAIL_X, e + 7.4), (0.1, 3.0), (-2.5, 2.5), "dark_grey")
+    askew = (e + 8.7, 1.55, -1.25) if intact else (e + 8.55, 1.15, -1.65)       # the second bell is knocked askew
+    for z, end in ((1.25, (e + 8.7, 1.55, 1.25)), (-1.25, askew)):
+        m.tube(P(e + 7.4, 1.55, z), P(*end), 0.7, "charcoal", segs=10, r2=0.95)
+        m.tube(P(e + 7.0, 1.55, z), P(e + 7.4, 1.55, z), 0.5, "metal_light", segs=10, r2=0.7)
+    m.tube(P(e + 7.4, 2.6, 0.0), P(e + 8.1, 2.6, 0.0), 0.3, "charcoal", segs=8, r2=0.42)
     for z in (-2.2, 2.2):                                                       # heat-stained strakes
-        gbox(m, (6.2, 7.6), (0.4, 2.6), (z - 0.06, z + 0.06), "charcoal")
+        gbox(m, (e + 6.2, e + 7.6), (0.4, 2.6), (z - 0.06, z + 0.06), "charcoal")
 
     # ---- wings: high on the hull, so the door side one roofs over the airlock
     root = [(0.8, 2.45), (5.6, 2.45), (5.6, 2.75), (0.8, 2.75)]
@@ -213,7 +320,7 @@ def build(intact=False):
     solid(m, wing, "hull_white")
     if intact:
         # what the window, the doorway and the open belly would otherwise show through to
-        gbox(m, (-HALF_LENGTH, HALF_LENGTH), (FLOOR_Y - 0.04, ROOF_Y), (-HALF_WIDTH, HALF_WIDTH), "glass_dark")
+        gbox(m, (NOSE_X, TAIL_X), (FLOOR_Y - 0.04, ROOF_Y), (-HALF_WIDTH, HALF_WIDTH), "glass_dark")
         root_ob = m.obj("ShipFlight")
         torn = Mesh()
         solid(torn, mirrored(wing), "hull_white")

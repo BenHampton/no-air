@@ -1,7 +1,8 @@
 class_name Checkpoint
 extends Resource
 ## The progress kept between runs: one small file in the player's data folder,
-## written after each repair and read when the game scene starts.
+## written after each repair, each section opened and the fuse being fitted,
+## and read when the game scene starts.
 
 const PATH: String = "user://checkpoint.tres"
 
@@ -9,6 +10,9 @@ const PATH: String = "user://checkpoint.tres"
 ## Time of day in seconds since sunrise, as DayNight.time.
 @export var time: float = 0.0
 @export var tank_used: bool = false
+## The ids of the aft sections opened so far, as in Sections.
+@export var opened_sections: Array[StringName] = []
+@export var fuse_fitted: bool = false
 
 
 static func exists() -> bool:

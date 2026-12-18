@@ -1,10 +1,14 @@
+class_name PauseMenu
 extends CanvasLayer
 ## The pause menu, drawn over the HUD and still running while the tree is
 ## paused. The `pause` action opens and closes it. It also owns the mouse
-## during the game: captured while playing, free while the menu is open.
+## during the game: captured while playing, free while the menu is open or
+## while something else on screen needs the pointer.
 
 ## Whether the game pauses by itself when its window loses focus.
 @export var pause_on_focus_loss: bool = true
+
+var _pointer_needed: bool = false
 
 @onready var _resume: Button = %ResumeButton
 @onready var _restart: Button = %RestartButton
@@ -32,12 +36,24 @@ func _notification(what: int) -> void:
 		_set_open(true)
 
 
+## Frees the mouse while the game is running, for something on screen that is
+## clicked on, or gives it back to the view.
+func set_pointer_needed(needed: bool) -> void:
+	_pointer_needed = needed
+	_update_mouse()
+
+
 func _set_open(open: bool) -> void:
 	get_tree().paused = open
 	visible = open
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open else Input.MOUSE_MODE_CAPTURED
+	_update_mouse()
 	if open:
 		_resume.grab_focus()
+
+
+func _update_mouse() -> void:
+	var free := get_tree().paused or _pointer_needed
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if free else Input.MOUSE_MODE_CAPTURED
 
 
 func _on_resume_pressed() -> void:

@@ -54,7 +54,7 @@ Starting values (all `@export`, expect to tune them by playing):
 - Charge is shown on the machine itself (gauge, light colour, sound pitch), not only on the HUD.
 - As charge falls the machine visibly and audibly struggles: lights dim, hum drops, alarms start below 25%.
 - Stalled generator: needs a burst of presses to restart before it produces air again, so letting it die costs more than keeping it alive.
-- Later in the game the decay rate increases, so the generator "dies" over the course of the story.
+- Later in the game the decay rate increases, so the generator "dies" over the course of the story: each repair done scales the decay time by 0.85, and so does opening engineering (see "Aft sections").
 
 ### Player
 
@@ -74,16 +74,41 @@ Starting values (all `@export`, expect to tune them by playing):
 ### World
 
 - One map: the wreck plus roughly 200 m of moon surface around it.
-- Ship interior: cockpit, main bay (generator), airlock. Pressurised.
+- Ship interior: cockpit, main bay (generator), airlock, and aft of the bay a corridor with three sealed sections. Pressurised, apart from a section that is still sealed.
 - Surface: vacuum. Crash debris and points of interest hold the repair parts, placed so that further parts need a fuller charge and a better plan.
 - Black sky, hard sunlight, long shadows. Inside the ship: dim emergency lighting tied to generator charge.
+
+### Aft sections
+
+The hull is 24 m long (x -6 to 18 in the ship scene, nose at -x). An open archway in the main bay's rear wall leads to a corridor (x 6 to 13, 2 m wide) with crew quarters on the airlock side, engineering on the generator side and the survey lab across the end (x 13.2 to 17.7). Each is behind a door that starts shut, opens once and stays open.
+
+| Section | Lock | Opens when | Refusal |
+| --- | --- | --- | --- |
+| Crew quarters | Jammed | The door is used while carrying the pry bar (kept, not used up) | "Jammed. It needs something to lever it." |
+| Engineering | Unpowered | The fuse is fitted at the corridor fuse box (used up), then "Reroute power" is used there while the generator is running | "The fuse is blown." / "No power to reroute." |
+| Survey lab | Coded | The right code, 7719, is entered on the keypad beside the door | Deny sound, the door stays shut |
+
+- The keypad opens an on-screen pad: number keys or the mouse, four digits, `pause` closes it. The game does not pause while it is up.
+- The first time a section opens, ship air drops by 0.25. A sealed section is dark and is not part of the pressurised interior; once open its light joins the ship's flickering supply.
+- Once engineering is open the generator's charge decays 15% faster for the rest of the run, on top of the wear from repairs.
+- Something knocks inside the lab at random intervals until the lab is opened, heard only while the player is inside the ship. The lab is empty.
+- Where things are: the pry bar is in the debris field and the fuse is with the captain's suit at the ridge foot; the oxygen tank and the dish panel (repair 2) are in engineering; the amplifier (repair 3) is in the lab; the cable (repair 1) stays in the debris field. The note with the lab code is in the crew quarters.
+- Notes are papers read where they lie, in the same text panel as the terminal: three in the crew quarters, one in engineering, two in the lab.
+
+| Value | Default |
+| --- | --- |
+| Ship air lost when a section first opens | 0.25 |
+| Decay time scale once engineering is open | 0.85 |
+| Lab code | 7719 |
+| Wait between knocks | 10 to 35 s |
+| Door swing | 1.4 s |
 
 ### Repairs and winning
 
 - Three to five repair tasks, each "bring part X to system Y and interact". Final list comes from `docs/STORY.md`.
 - Some repairs can only be done at night, each for a reason the player can see (the story gives the reasons). Night repairs come later and are harder: the cold allows only short dashes from the ship, in the dark, with the creature about. Trying one by day tells the player to come back after dark.
 - Completing the last repair triggers the ending (launch or rescue).
-- Death restarts from the last completed repair.
+- Death restarts from the last checkpoint. A checkpoint is saved after each repair, when a section opens and when the fuse is fitted, and keeps the repairs done, the time of day, whether the oxygen tank is used, the sections opened and the fuse.
 
 ### Day and night
 

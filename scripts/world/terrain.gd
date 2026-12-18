@@ -3,7 +3,7 @@ extends StaticBody3D
 ## Generates a flat-shaded low-poly moon surface with matching collision:
 ## rolling regolith, a few craters, hills that rise toward the edge to hide the
 ## map border, and an invisible wall that keeps the player on the map.
-## The area around the origin is kept level so the ship can sit on it.
+## A strip from the origin along +x is kept level so the ship can sit on it.
 
 const Rocks := preload("res://scripts/world/rocks.gd")
 
@@ -18,6 +18,10 @@ const CRATER_REACH: float = 1.5
 @export var cell_size: float = 3.0
 @export var height: float = 3.0
 @export var flat_radius: float = 14.0
+## How far the level pad is stretched along +x from the origin, to lie under
+## the ship's aft sections and engines. The ground is level within flat_radius
+## of that line.
+@export var flat_length: float = 12.0
 @export var blend_distance: float = 25.0
 @export var noise_seed: int = 7
 @export var noise_frequency: float = 0.02
@@ -121,7 +125,8 @@ func _sample_heights() -> void:
 
 func _surface_height(x: float, z: float) -> float:
 	var distance := Vector2(x, z).length()
-	var level := smoothstep(flat_radius, flat_radius + blend_distance, distance)
+	var pad_distance := Vector2(x - clampf(x, 0.0, flat_length), z).length()
+	var level := smoothstep(flat_radius, flat_radius + blend_distance, pad_distance)
 	var result := _noise.get_noise_2d(x, z) * height * level
 
 	for crater in _craters:

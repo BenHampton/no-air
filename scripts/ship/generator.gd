@@ -2,8 +2,9 @@ class_name Generator
 extends Node3D
 ## The hand-pumped air generator. Each interact adds charge, charge decays all
 ## the time, and at zero the generator stalls until it is pumped back up past
-## restart_charge. It decays faster with every repair done, and once its power
-## cell has been pulled it is dead for good. Its gauge, lamps, hum and alarm
+## restart_charge. It decays faster with every repair done and while it feeds
+## the engineering section, and once its power cell has been pulled it is dead
+## for good. Its gauge, lamps, hum and alarm
 ## all follow the charge.
 
 signal cell_removed
@@ -27,6 +28,8 @@ const ALARM_BLINK_TIME: float = 0.6
 @export var start_charge: float = 0.6
 ## What each completed repair multiplies the decay time by.
 @export var wear_decay_scale: float = 0.85
+## What feeding the engineering section multiplies the decay time by.
+@export var section_decay_scale: float = 0.85
 ## Below this charge the alarm lamp blinks and the alarm sounds.
 @export var alarm_charge: float = 0.25
 
@@ -47,6 +50,8 @@ var has_cell: bool = true
 
 ## Fraction of decay_time left after wear.
 var _wear: float = 1.0
+## Fraction of decay_time left by the engineering section's load.
+var _section_load: float = 1.0
 var _press_tween: Tween
 var _alarm_blink: float = 0.0
 var _button_material: StandardMaterial3D
@@ -78,7 +83,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	charge = maxf(charge - delta / (decay_time * _wear), 0.0)
+	charge = maxf(charge - delta / (decay_time * _wear * _section_load), 0.0)
 	if charge == 0.0:
 		running = false
 
@@ -110,6 +115,12 @@ func interact() -> void:
 ## Makes charge decay faster for the number of repairs done so far.
 func set_wear(repairs: int) -> void:
 	_wear = pow(wear_decay_scale, repairs)
+
+
+## Makes charge decay faster while the engineering section is on the supply,
+## on top of the wear.
+func set_section_load(loaded: bool) -> void:
+	_section_load = section_decay_scale if loaded else 1.0
 
 
 ## Takes the power cell out. The generator stalls and cannot be pumped again.
