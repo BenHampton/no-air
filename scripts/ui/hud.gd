@@ -27,6 +27,12 @@ const FADE_TEXT_TIME: float = 1.0
 const LOW_COLOR: Color = Color(1.0, 0.36, 0.3)
 const LOW_PULSE_SPEED: float = 6.0
 const LOW_PULSE_MIN_ALPHA: float = 0.45
+## Where the notice sits: at the top of the screen, or, while the text panel
+## covers the top, below the panel and the prompt. Offsets from the top of the
+## screen and from its centre, in pixels.
+const NOTICE_TOP: float = 48.0
+const NOTICE_BELOW_TEXT: float = 84.0
+const NOTICE_HEIGHT: float = 60.0
 ## Opacity of the crosshair with nothing to interact with and with a prompt.
 const CROSSHAIR_IDLE_ALPHA: float = 0.45
 const CROSSHAIR_ACTIVE_ALPHA: float = 1.0
@@ -151,10 +157,12 @@ func show_text(title: String, body: String) -> void:
 	_text_title.text = title
 	_text_body.text = body
 	_text_panel.visible = true
+	_place_notice(true)
 
 
 func hide_text() -> void:
 	_text_panel.visible = false
+	_place_notice(false)
 
 
 func is_text_open() -> bool:
@@ -202,6 +210,16 @@ func show_fade_text(text: String, hold_time: float = 3.0) -> void:
 	tween.tween_interval(hold_time)
 	tween.tween_property(_message, "modulate:a", 0.0, FADE_TEXT_TIME)
 	await tween.finished
+
+
+# Moves the notice out from under the text panel while it is open.
+func _place_notice(below_text: bool) -> void:
+	var anchor := 0.5 if below_text else 0.0
+	var top := NOTICE_BELOW_TEXT if below_text else NOTICE_TOP
+	_notice.anchor_top = anchor
+	_notice.anchor_bottom = anchor
+	_notice.offset_top = top
+	_notice.offset_bottom = top + NOTICE_HEIGHT
 
 
 # Tints a gauge, its label included, and starts or stops its pulse. Does
