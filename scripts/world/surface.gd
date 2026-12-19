@@ -11,8 +11,6 @@ signal reading_changed(text: String)
 signal pick_up_requested(item: Carryable)
 signal item_used(item: Carryable)
 
-const OXYGEN_TANK_ID: StringName = &"oxygen_tank"
-
 ## Every repair on the surface, in the order they are done: the entry at an
 ## index is the repair with that repair_index.
 @onready var repair_points: Array[RepairPoint] = [

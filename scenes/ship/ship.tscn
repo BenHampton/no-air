@@ -149,7 +149,8 @@ body = "Main power lost. Life support is on the generator cell.
 AIR GENERATOR: drive failed. Cannot be repaired. Pump by hand.
 ANTENNA: mast down, 8 m outside the airlock. Feed cable torn out.
 ESCAPE POD: thrown clear in the crash. No power.
-AFT SECTIONS: three rooms sealed. Pressure low. Opening one draws down cabin air.
+AFT SECTIONS: three rooms sealed. Pressure low. Opening one draws
+down cabin air.
 HULL TOOL LOCKER: torn off with the wing. Contents in the debris field.
 The cable is in the debris field, 25 m out, straight on past the mast.
 Fit the cable at the mast to start restoring the radio."
@@ -167,23 +168,27 @@ Crew aboard: 1 of 3."
 [sub_resource type="Resource" id="Resource_log_captain_note"]
 script = ExtResource("19_log_entry")
 title = "Captain, personal (unsent)"
-body = "We checked in at K-7719, all nominal. Then a comet, on radar only as it hit.
+body = "Last waypoint cleared was K-7719. All nominal. Then a comet,
+on radar only as it hit.
 Our surveyor went out through the breach. I was pinned in it until we hit.
 You were still out when I got the door working. I didn't wake you.
 Something has been at the hull since the sun went down.
 Slow knocks, one wall and then the next, like it is looking for
-I am going out to see. If I am not back by the time you read th"
+I am going out to see. My suit is spent. I have taken one off the rack.
+If I am not back by the time you read th"
 
 [sub_resource type="Resource" id="Resource_log_captain_work_list"]
 script = ExtResource("19_log_entry")
 title = "Captain: work list"
 body = "Written by day. You are still out. For when you are up.
-Crew quarters: door is bent in its frame. It wants the long bar. The bar
-was in the hull locker and the locker is out in the debris with the wing.
-Engineering: aft bus fuse blew. I have the spare, thigh pocket.
+Crew quarters: door is bent in its frame. It wants the long bar. The hull
+locker went when the wing did. What was in it is out in the debris field,
+past the mast.
+Engineering: aft bus fuse blew. The door is dead and so is the lab keypad.
+I have the spare, thigh pocket.
 The reroute pulls on the cell. I want you on the pump when I throw it.
 Lab: locked from the corridor before descent. Not by me. I never had
-the code. The surveyor wrote it down somewhere in quarters.
+the code. The surveyor will have written it down somewhere in quarters.
 Something is loose in the lab. It knocks about. Leave that room for last."
 
 [sub_resource type="Resource" id="Resource_log_suit_advisory"]
@@ -191,7 +196,7 @@ script = ExtResource("19_log_entry")
 title = "Suit advisory"
 body = "Antenna feed restored. Next fault: dish panel missing.
 Spare panel: engineering stores. Aft corridor, generator side.
-Engineering door: no power. Aft bus fuse blown.
+Engineering door: no power. Aft bus fuse blew at impact.
 Spare fuse: not in the corridor locker. Signed out: CAPTAIN.
 WARNING: the suit is not rated for night cold. Outside after dark it holds
 warmth for 40 seconds. Be inside before dusk."
@@ -201,7 +206,7 @@ min_repairs = 1
 script = ExtResource("19_log_entry")
 title = "Crew log: flight engineer"
 body = "Logged by FLIGHT ENGINEER. Local night. Cabin air 9%.
-The captain has the fuse.
+The captain has the fuse. Not in the pocket. Out, on their knees.
 The captain is at the foot of the ridge. Straight out past the nose, 85 m.
 You can see the place from the cockpit window.
 Go by day. It is the longest walk. Fill the generator before you leave.
@@ -212,11 +217,10 @@ min_repairs = 1
 script = ExtResource("19_log_entry")
 title = "Signal amplifier"
 body = "Dish panel fitted. Next fault: signal amplifier burnt out.
-Spare amplifier: survey lab, instrument rack. End of the aft corridor.
+Spare amplifier: survey lab, centre table. End of the aft corridor.
 Lab door: locked at the keypad before descent. User: SURVEYOR.
 Code: four digits. Not on file.
-Lab motion sensor: ACTIVE.
-Lab occupancy: 0."
+Lab motion sensor, last reading: MOTION. Occupancy: 0."
 min_repairs = 2
 
 [sub_resource type="Resource" id="Resource_log_relay_window"]
@@ -449,7 +453,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.3, 0.05, 0)
 collision_layer = 5
 collision_mask = 0
 script = ExtResource("5_terminal")
-entries = Array[ExtResource("19_log_entry")]([SubResource("Resource_log_damage_report"), SubResource("Resource_log_airlock_log"), SubResource("Resource_log_captain_note"), SubResource("Resource_log_captain_work_list"), SubResource("Resource_log_suit_advisory"), SubResource("Resource_log_engineer_one"), SubResource("Resource_log_amplifier"), SubResource("Resource_log_relay_window"), SubResource("Resource_log_engineer_two"), SubResource("Resource_log_relay_reply"), SubResource("Resource_log_pod_power")])
+entries = Array[ExtResource("19_log_entry")]([SubResource("Resource_log_damage_report"), SubResource("Resource_log_airlock_log"), SubResource("Resource_log_captain_work_list"), SubResource("Resource_log_captain_note"), SubResource("Resource_log_suit_advisory"), SubResource("Resource_log_engineer_one"), SubResource("Resource_log_amplifier"), SubResource("Resource_log_relay_window"), SubResource("Resource_log_engineer_two"), SubResource("Resource_log_relay_reply"), SubResource("Resource_log_pod_power")])
 
 [node name="Model" parent="Terminal" instance=ExtResource("13_control_console")]
 
@@ -531,33 +535,33 @@ shadow_enabled = true
 omni_range = 5.0
 
 [node name="CorridorLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 2.6, 0)
 light_color = Color(1, 0.45, 0.35, 1)
+light_energy = 0.7
 shadow_enabled = true
-omni_range = 6.0
+omni_range = 4.0
 
 [node name="CrewLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.6, 1.95)
 light_color = Color(1, 0.6, 0.4, 1)
-light_energy = 0.8
-shadow_enabled = true
+light_energy = 0.45
 omni_range = 5.0
 
 [node name="EngineeringLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.6, -1.95)
 light_color = Color(1, 0.67, 0.24, 1)
-light_energy = 0.8
-shadow_enabled = true
+light_energy = 0.6
 omni_range = 5.0
 
 [node name="LabLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.45, 2.6, 0)
 light_color = Color(0.5, 0.7, 1, 1)
+light_energy = 0.3
 shadow_enabled = true
-omni_range = 6.0
+omni_range = 4.5
 
 [node name="CorridorFixture" parent="." instance=ExtResource("18_emergency_light")]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.5, 3, 0)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 7.5, 3, 0)
 
 [node name="CrewFixture" parent="." instance=ExtResource("18_emergency_light")]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.5, 3, 1.95)
@@ -766,7 +770,7 @@ open_sound = ExtResource("33_door_grind")
 [node name="LabDoor" parent="Sections" instance=ExtResource("24_section_door")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.1, 0.05, 0)
 section_id = &"lab"
-shut_text = "Locked. The keypad opens it."
+shut_text = "Locked. From this side."
 open_angle_degrees = -92.0
 open_sound = ExtResource("33_door_grind")
 
@@ -787,12 +791,11 @@ transform = Transform3D(0.9903, 0, 0.1392, 0, 1, 0, -0.1392, 0, 0.9903, 15.45, 0
 
 [node name="CrewNoteCode" parent="Sections" instance=ExtResource("27_note")]
 transform = Transform3D(0.9781, 0.2079, 0, 0, 0, -1, -0.2079, 0.9781, 0, 12.66, 0.78, 2.18)
-title = "Card taped inside a locker"
+title = "Card, pulled off its tape"
 body = "LAB LOCK
-I reset it at every waypoint. Four digits: the number of the waypoint
-we last cleared. Nothing to remember. It is always on the flight plan.
-Last cleared was K-7719. So the door is 7719 until we are down.
-The captain says anyone could work that out. That is the idea.
+Four digits. The waypoint we last cleared.
+Resets every waypoint. Nothing to remember.
+Last cleared: K-7719.
 If I am not here, somebody has to be able to get in.
 
 Later. I was wrong about that. Leave it shut."
@@ -817,8 +820,7 @@ Put the light on and it stops.
 The engineer says it is the coolant line. I let them think I believe it.
 Tonight I tapped back. Three.
 It gave me four.
-I have not been back in. I am writing this in the corridor
-with my back against the door."
+I have not been back in."
 
 [node name="EngineeringNote" parent="Sections" instance=ExtResource("27_note")]
 transform = Transform3D(-0.9925, 0.1219, 0, 0, 0, -1, -0.1219, -0.9925, 0, 9.98, 0.9, -2.3)
@@ -826,13 +828,13 @@ title = "Maintenance tag, flight engineer"
 body = "AFT BUS. One fuse fitted. One spare, corridor locker. No others aboard.
 If the bus ever has to run off the generator cell, the cell will
 drain faster and it will not recover. Last resort only.
-Spare dish panel is racked behind the oxygen bottle. One bottle. Full.
+One oxygen bottle. Full.
 
 Tapping aft again on my rounds. Told the surveyor it was the coolant
 line, so they would sleep. It is not. That line is dry."
 
 [node name="LabNote1" parent="Sections" instance=ExtResource("27_note")]
-transform = Transform3D(0.9976, 0.0698, 0, 0, 0, -1, -0.0698, 0.9976, 0, 16.25, 0.9, 2.27)
+transform = Transform3D(-0.9613, -0.2756, 0, 0, 0, -1, 0.2756, -0.9613, 0, 15.28, 0.9, -2.3)
 title = "Printed slip, sample locker 2"
 body = "SAMPLE LOCKER 2. TRAY K-7719/1.
 SEALED BY: SURVEYOR.
@@ -847,19 +849,19 @@ Locker temperature: NO READING.
 END OF RECORD"
 
 [node name="LabNote2" parent="Sections" instance=ExtResource("27_note")]
-transform = Transform3D(-0.9613, -0.2756, 0, 0, 0, -1, 0.2756, -0.9613, 0, 15.28, 0.9, -2.3)
+transform = Transform3D(0.9976, 0.0698, 0, 0, 0, -1, -0.0698, 0.9976, 0, 14.45, 0.9, 2.3)
 title = "Handwritten, by the survey scope"
 body = "Survey scope, not nav. Nav shows nothing. I have stopped asking why.
 One return behind us since 7719. Same bearing before the burn
 and after it. A rock does not keep station.
-It was dark until the tray went empty. Now it has a tail.
+It had no tail yesterday. It has one now.
 I should tell the captain. I want one more fix first.
 The knocking has moved. It is not coming from the locker."
 
 [node name="Knock" type="AudioStreamPlayer3D" parent="Sections"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1, 0)
 volume_db = -6.0
-unit_size = 8.0
+unit_size = 2.5
 max_db = 0.0
 max_distance = 25.0
 bus = &"World"

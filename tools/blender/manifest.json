@@ -111,7 +111,7 @@
     "triangles": 116
   },
   "ship_interior/aft_dressing": {
-    "based_on": "The working spaces behind a small ship's main compartment: a framed passage with a grating walkway, a berthing space of narrow bunks and lockers, a machinery space of pipe runs, gas racks and a switchboard, and a sample laboratory with benches, core tubes, transport cases and one restraint table (submarine berthing, ISS crew quarters, core repositories)",
+    "based_on": "The working spaces behind a small ship's main compartment: a framed passage with a grating walkway, a berthing space of narrow bunks and lockers, a machinery space of pipe runs, gas racks and a switchboard, and a sample laboratory with benches, core tubes, transport cases and one steel examination table (submarine berthing, ISS crew quarters, core repositories)",
     "category": "ship_interior",
     "dimensions": [
       5.41,
@@ -128,7 +128,7 @@
       "https://en.wikipedia.org/wiki/Engine_room",
       "https://en.wikipedia.org/wiki/Core_sample"
     ],
-    "triangles": 9208
+    "triangles": 8516
   },
   "ship_interior/air_generator": {
     "based_on": "ISS Oxygen Generation System rack (a 2.0 x 1.05 x 0.86 m standard payload rack holding an electrolysis cell stack in a pressure dome, plumbing and a power supply), laid out as a skid-mounted industrial unit with a hand pump pedestal",

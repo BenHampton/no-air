@@ -4,9 +4,9 @@ extends Node3D
 ## night and refills in a powered ship or in daylight. Running out of either
 ## restarts the scene from the last checkpoint. The flashlight recharges in a
 ## powered ship. Counts the repairs, saves a checkpoint after each and ends the
-## run after the last. Opening one of the ship's sealed sections costs ship air
-## and is saved as well. Also tells the ship, the surface, the HUD and the
-## other systems what the state of the run is.
+## run after the last. Opening one of the ship's sealed sections is saved as
+## well. Also tells the ship, the surface, the HUD and the other systems what
+## the state of the run is.
 
 const REPAIR_COUNT: int = 5
 const SUFFOCATED_MESSAGE: String = "You ran out of air"
@@ -23,14 +23,13 @@ const REPAIR_MESSAGES: Array[String] = [
 	"Relay locked. Pickup is on the next night pass. The pod has no power cell.",
 ]
 const REPAIR_MESSAGE_TIME: float = 6.0
-const FUSE_ID: StringName = &"fuse"
 const FUSE_FITTED_MESSAGE: String = "Fuse fitted. The aft bus is dead until power is rerouted."
 const WRONG_CODE_MESSAGE: String = "Code refused."
 ## Shown when a sealed section is first opened, by section id.
 const SECTION_MESSAGES: Dictionary[StringName, String] = {
 	Sections.CREW_QUARTERS: "The frame gives. Cabin air goes past you into the dark.",
-	Sections.ENGINEERING: "The door grinds back. The air thins. The generator drops a note.",
-	Sections.LAB: "Code accepted. The air goes in ahead of you. The knocking has stopped.",
+	Sections.ENGINEERING: "The door grinds back. The air thins. The generator labours.",
+	Sections.LAB: "The bolt draws. The air goes in ahead of you.",
 }
 ## Seconds a section's message stays up: they are longer than a refusal.
 const SECTION_MESSAGE_TIME: float = 6.0
@@ -226,7 +225,7 @@ func _on_item_pick_up_requested(item: Carryable) -> void:
 
 ## For the item_used signal of the surface and of the ship's sections.
 func _on_item_used(item: Carryable) -> void:
-	if item.item_id != Surface.OXYGEN_TANK_ID or item != _player.carried:
+	if item.item_id != Sections.OXYGEN_TANK_ID or item != _player.carried:
 		return
 
 	suit_air = 1.0
@@ -255,11 +254,9 @@ func _on_surface_repair_completed(index: int) -> void:
 	_hud.show_message(REPAIR_MESSAGES[index], REPAIR_MESSAGE_TIME)
 
 
-## A section's door has just opened for the first time.
+## A section's door has just opened for the first time. The ship has already
+## taken the air it costs.
 func _on_section_opened(id: StringName) -> void:
-	_ship.vent_section()
-	if id == Sections.ENGINEERING:
-		_ship.generator.set_section_load(true)
 	_save_checkpoint()
 	_hud.show_message(SECTION_MESSAGES[id], SECTION_MESSAGE_TIME)
 
@@ -273,14 +270,16 @@ func _on_fuse_fitted() -> void:
 	_hud.show_message(FUSE_FITTED_MESSAGE, SECTION_MESSAGE_TIME)
 
 
-## The keypad takes the keyboard and the mouse; the run goes on behind it.
-func _on_keypad_used() -> void:
-	if _dead or _escaped:
+## The keypad takes the keyboard and the mouse; the run goes on behind it. A
+## player without controls stops where they are, so it waits for one in the
+## air to land.
+func _on_keypad_used(code_length: int) -> void:
+	if _dead or _escaped or not _player.is_on_floor():
 		return
 
 	_player.set_controls_enabled(false)
 	_pause_menu.set_pointer_needed(true)
-	_keypad_panel.open()
+	_keypad_panel.open(code_length)
 
 
 func _on_keypad_code_entered(code: String) -> void:
@@ -317,21 +316,23 @@ func _restore_checkpoint() -> void:
 	repairs_completed = clampi(checkpoint.repairs_completed, 0, REPAIR_COUNT - 1)
 	tank_used = checkpoint.tank_used
 	_day_night.set_time(_get_retry_time(checkpoint.time))
+	_ship.restore_sections(checkpoint.opened_sections, checkpoint.fuse_fitted)
 	# What the run has used up is gone from wherever it was kept.
 	_surface.apply_progress(repairs_completed)
 	var used: Array[StringName] = []
 	for index in repairs_completed:
-		used.append(_surface.repair_points[index].required_item)
+		var required_item := _surface.repair_points[index].required_item
+		if required_item != &"":
+			used.append(required_item)
 	if tank_used:
-		used.append(Surface.OXYGEN_TANK_ID)
-	if checkpoint.fuse_fitted:
-		used.append(FUSE_ID)
+		used.append(Sections.OXYGEN_TANK_ID)
+	# The box, not the save: a rerouted box has its fuse whatever was saved.
+	if _ship.sections.is_fuse_fitted():
+		used.append(FuseBox.FUSE_ID)
 	for item_id in used:
 		_surface.consume_item(item_id)
 		_ship.sections.consume_item(item_id)
 
-	_ship.sections.restore(checkpoint.opened_sections, checkpoint.fuse_fitted)
-	_ship.generator.set_section_load(_ship.sections.is_open(Sections.ENGINEERING))
 	_apply_wear()
 
 

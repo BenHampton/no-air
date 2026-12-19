@@ -87,14 +87,15 @@ The hull is 24 m long (x -6 to 18 in the ship scene, nose at -x). An open archwa
 | --- | --- | --- | --- |
 | Crew quarters | Jammed | The door is used while carrying the pry bar (kept, not used up) | "Jammed. It needs something to lever it." |
 | Engineering | Unpowered | The fuse is fitted at the corridor fuse box (used up), then "Reroute power" is used there while the generator is running | "The fuse is blown." / "No power to reroute." |
-| Survey lab | Coded | The right code, 7719, is entered on the keypad beside the door | Deny sound and "Code refused.", the door stays shut |
+| Survey lab | Coded | The right code, 7719, is entered on the keypad beside the door, which is dead until power has been rerouted at the fuse box | "The keypad is dead." / deny sound and "Code refused.", the door stays shut |
 
 - The prompts are "Lever the door" on the crew quarters door, "Fit fuse" then "Reroute power" on the fuse box (its lever goes up when power is rerouted) and "Enter code" on the keypad.
-- The crew quarters and engineering doors swing out into the corridor and the lab door swings into the lab. An open leaf is solid, so the corridor is walked around the two leaves.
-- The keypad opens an on-screen pad: number keys or the mouse, four digits, `pause` closes it. The game does not pause while it is up.
-- The first time a section opens, ship air drops by 0.25. A sealed section is dark and is not part of the pressurised interior; once open its light joins the ship's flickering supply.
+- The crew quarters and engineering doors swing out into the corridor and the lab door swings into the lab (a leaf swung into either side room would cut its 0.9 m walking strip in two). An open leaf is solid, so the corridor is walked around the two leaves; it turns solid only once it has stopped and the player is clear of it.
+- The keypad's screen is dark and using it gives "The keypad is dead." until the fuse box has rerouted power, so the lab cannot be opened before engineering; the screen lights red when power arrives. An open door's status light and the unlocked keypad show dim amber, not green. It then opens an on-screen pad: number keys or the mouse, as many digits as the code has, `pause` closes it. The game does not pause while it is up, and the pad does not open while the player is in the air. A saved run with the lab open and engineering shut still loads with the lab open.
+- The first time a section opens, ship air drops by 0.25. A sealed section is dark and is not part of the pressurised interior. The lights of the three rooms are on the aft bus, which is dead until power is rerouted: a room's light joins the ship's flickering supply once that room and engineering are both open. They are dim (crew quarters 0.45, engineering 0.6, lab 0.3 against the main bay's 1.5), the lab's dips most often, and the one corridor light is at the archway end, so the lab end of the corridor is near dark.
+- The lab's light goes out for good the first time the amplifier is picked up. A run restored with the amplifier already installed has it out; one restored with the amplifier back on its table has it on again.
 - Once engineering is open the generator's charge decays 15% faster for the rest of the run, on top of the wear from repairs.
-- Something knocks inside the lab at random intervals until the lab is opened, heard only while the player is inside the ship: faint in the main bay, clearly from the lab door at the corridor end, never loud. The lab is empty.
+- Something knocks inside the lab at long random intervals until the lab is opened, heard only while the player is inside the ship: all but lost in the main bay, clear only at the corridor end, never loud, and each knock pitched a little differently. It follows the flashlight: within 4 m of it the wait does not run down while the flashlight is on, and runs down three times faster while it is off. The lab is empty.
 - Where things are: the pry bar is in the debris field and the fuse lies in the lap of the captain's suit at the ridge foot; the oxygen tank and the dish panel (repair 2) are on the engineering workbench; the amplifier (repair 3) is on the specimen table in the lab; the cable (repair 1) stays in the debris field. The note with the lab code is in the crew quarters.
 - Notes are papers read where they lie, in the same text panel as the terminal: three in the crew quarters, one in engineering, two in the lab.
 - The furniture in the three rooms and the toppled locker beside the archway are solid.
@@ -104,7 +105,13 @@ The hull is 24 m long (x -6 to 18 in the ship scene, nose at -x). An open archwa
 | Ship air lost when a section first opens | 0.25 |
 | Decay time scale once engineering is open | 0.85 |
 | Lab code | 7719 |
-| Wait between knocks | 10 to 35 s |
+| Wait between knocks | 40 to 150 s |
+| Wait before the first knock | 60 to 90 s |
+| Knock pitch | 0.93 to 1.06 |
+| Knock radius that follows the flashlight | 4 m |
+| Knock wait speed there in the dark | 3 times |
+| Open leaf turns solid with the player clear by | 0.5 m |
+| Lab light dip chance | 0.7 |
 | Door swing | 1.4 s |
 | Door open angle | 92 degrees |
 | Fuse box lever, up | 70 degrees, in 0.25 s |
@@ -182,8 +189,8 @@ Everything the breach takes is fast: a loose thing crosses the cabin in 0.42 s a
 
 Radio lines, shown in the HUD's subtitle style at 1.2, 4.3, 6.8 and 9.4 s, with the contact line at 11.3 s. The voices are the radio noise clips, not recorded speech.
 
-1. KESTREL: Control, Kestrel. Waypoint K-7719, on time. All systems nominal.
-2. CONTROL: Kestrel, Control. Copy K-7719. You are clear to begin descent.
+1. KESTREL: Control, Kestrel. Last waypoint cleared, K-7719. On time. All systems nominal.
+2. CONTROL: Kestrel, Control. Copy, last cleared K-7719. You are clear to begin descent.
 3. KESTREL: Copy, Control. Crew of three, all well. Starting descent checks.
 4. CONTROL: Understood, Kestrel. Your track is clear all the way to the—
 5. KESTREL: Contact, close. Where did that—

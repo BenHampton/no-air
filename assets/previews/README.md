@@ -158,8 +158,8 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/ship_interior/aft_dressing.glb` (source `assets/source/ship_interior/aft_dressing.blend`, script `tools/blender/ship_interior/aft_dressing.py`)
 - Dimensions: 5.41 x 11.70 x 2.95 m
-- Triangles: 9208
-- Based on: The working spaces behind a small ship's main compartment: a framed passage with a grating walkway, a berthing space of narrow bunks and lockers, a machinery space of pipe runs, gas racks and a switchboard, and a sample laboratory with benches, core tubes, transport cases and one restraint table (submarine berthing, ISS crew quarters, core repositories)
+- Triangles: 8516
+- Based on: The working spaces behind a small ship's main compartment: a framed passage with a grating walkway, a berthing space of narrow bunks and lockers, a machinery space of pipe runs, gas racks and a switchboard, and a sample laboratory with benches, core tubes, transport cases and one steel examination table (submarine berthing, ISS crew quarters, core repositories)
 - Notes: Visual dressing only, written in the coordinates of `scenes/ship/ship.tscn` like `interior_dressing` and instanced with the same transform (the nose is at +Y). It covers the corridor (x 6..13, z -1..1), crew quarters (z 1.2..2.7), engineering (z -2.7..-1.2) and the survey lab (x 13.2..17.7). Nothing is emissive. The three doorways, the fuse box and keypad positions and a 0.9 m walking strip in every room are left clear, and nothing overhead hangs below 2.1 m where the player can walk. Furniture gets collision boxes in the scene.
 - References:
   - <https://en.wikipedia.org/wiki/Berth_(sleeping)>

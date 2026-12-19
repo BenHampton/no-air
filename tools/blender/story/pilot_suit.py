@@ -1,4 +1,4 @@
-"""The pilot's suit: an empty-looking suit sat on the ground, leaning back, legs out."""
+"""The captain's suit: an empty-looking suit sat on the ground, leaning back, legs out."""
 import math
 import os
 import sys

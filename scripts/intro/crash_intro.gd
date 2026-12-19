@@ -29,8 +29,8 @@ const SKIP_TEXT: String = "Skip"
 ## The check-in with mission control, shown as subtitles, and the seconds
 ## after the start at which each line comes up.
 @export var radio_lines: Array[String] = [
-	"KESTREL: Control, Kestrel. Waypoint K-7719, on time. All systems nominal.",
-	"CONTROL: Kestrel, Control. Copy K-7719. You are clear to begin descent.",
+	"KESTREL: Control, Kestrel. Last waypoint cleared, K-7719. On time. All systems nominal.",
+	"CONTROL: Kestrel, Control. Copy, last cleared K-7719. You are clear to begin descent.",
 	"KESTREL: Copy, Control. Crew of three, all well. Starting descent checks.",
 	"CONTROL: Understood, Kestrel. Your track is clear all the way to the—",
 ]

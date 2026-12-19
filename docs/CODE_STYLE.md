@@ -155,7 +155,7 @@ _player.interactor.target_changed.connect(_hud.set_prompt)             # good: P
 - Only named actions from the `[input]` section of `project.godot` (`move_forward`, `jump`, `interact`, ...). Add a new action there in the same change that first uses it.
 - No keycodes and no key names in scripts, including in prompt text.
 - One-off presses are handled in `_unhandled_input()` with `event.is_action_pressed()`. Held state and movement axes are polled with `Input` in `_physics_process()`.
-- Allowed exceptions: `jump` is polled in `_physics_process()` because it has to be resolved against `is_on_floor()` in the same tick; the built-in `ui_cancel` action and a left click release and recapture the mouse in `player_camera.gd`.
+- Allowed exceptions: `jump` is polled in `_physics_process()` because it has to be resolved against `is_on_floor()` in the same tick; the built-in `ui_cancel` action and a left click release and recapture the mouse in `player_camera.gd`; the digit buttons of `scenes/ui/keypad_panel.tscn` carry `Shortcut` resources with the `physical_keycode` of their number key (top row and numpad), because typing a code is typing digits, not an action to rebind.
 - Call `get_viewport().set_input_as_handled()` when an event is consumed and must not reach anything else.
 
 ### `_process` and `_physics_process`

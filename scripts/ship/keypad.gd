@@ -1,21 +1,32 @@
 class_name Keypad
 extends StaticBody3D
-## The keypad beside the lab door. Using it asks for the on-screen keypad;
-## whoever shows that passes each key press and the finished code back. The
-## right code unlocks it for good. It only reports: Sections opens the door.
+## The keypad beside the lab door. It is dead, with a dark screen, until
+## Sections tells it the aft bus has power. Using it then asks for the
+## on-screen keypad; whoever shows that passes each key press and the finished
+## code back. The right code unlocks it for good. It only reports: Sections
+## opens the door.
 
-signal used
+## Emitted when the on-screen keypad is asked for, with the number of digits
+## in the code.
+signal used(code_length: int)
 signal unlocked
+signal refused(message: String)
 
 const PROMPT_TEXT: String = "Enter code"
 const LOCKED_COLOR := Color(1.0, 0.15, 0.1)
-const UNLOCKED_COLOR := Color(0.2, 1.0, 0.3)
+# Dim amber: green would read as safe.
+const UNLOCKED_COLOR := Color(0.9, 0.55, 0.15)
+const DEAD_COLOR := Color(0.02, 0.02, 0.02)
 
 @export var code: String = "7719"
+## Shown when the keypad is used before it has power.
+@export var dead_text: String = "The keypad is dead."
 
 ## What `interact` would do, for the interactor.
 var prompt: String = PROMPT_TEXT
 var is_unlocked: bool = false
+## Whether the aft bus feeds the keypad.
+var powered: bool = false
 
 var _screen_material: StandardMaterial3D
 
@@ -33,8 +44,19 @@ func _ready() -> void:
 
 
 func interact() -> void:
-	if not is_unlocked:
-		used.emit()
+	if is_unlocked:
+		return
+
+	if powered:
+		used.emit(code.length())
+	else:
+		refused.emit(dead_text)
+
+
+## Lights the screen and lets the keypad take a code, or the reverse.
+func set_powered(value: bool) -> void:
+	powered = value
+	_show_state()
 
 
 ## Sounds one key press.
@@ -71,6 +93,10 @@ func _set_unlocked() -> void:
 
 
 func _show_state() -> void:
-	var color := UNLOCKED_COLOR if is_unlocked else LOCKED_COLOR
+	var color := DEAD_COLOR
+	if is_unlocked:
+		color = UNLOCKED_COLOR
+	elif powered:
+		color = LOCKED_COLOR
 	_screen_material.albedo_color = color
 	_screen_material.emission = color

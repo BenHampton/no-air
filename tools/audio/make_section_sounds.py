@@ -57,7 +57,9 @@ ACCEPT_BOLT_AT = 0.3
 ACCEPT_PEAK = 0.8
 KNOCK_PEAK = 0.6
 # Everything above this is lost in the bulkhead between the room and the listener.
-KNOCK_MUFFLE_HZ = 240.0
+KNOCK_MUFFLE_HZ = 500.0
+# Time constant of the extra decay that shortens the struck-panel ring of thud() to a tap.
+KNOCK_DECAY = 0.12
 # (seconds, start of each knock) of each knocking variant.
 KNOCK_SLOW = (3.2, (0.15, 1.2, 2.25))
 KNOCK_PAUSE = (4.0, (0.15, 0.95, 3.1))
@@ -226,9 +228,10 @@ def keypad_accept(rng):
 
 
 def knock(rng):
-    """One heavy blow on the far side of a door, with everything but the low
+    """One light, deliberate tap on the far side of a metal door, with the top
     end lost in the bulkhead."""
-    hit = thud(rng, 0.9, rng.uniform(54.0, 60.0), 300.0, ring=0.18)
+    hit = thud(rng, 0.4, rng.uniform(150.0, 190.0), 300.0, ring=0.18)
+    hit = [x * math.exp(-(i / SAMPLE_RATE) / KNOCK_DECAY) for i, x in enumerate(hit)]
     return normalised(low_pass(low_pass(hit, KNOCK_MUFFLE_HZ), KNOCK_MUFFLE_HZ))
 
 

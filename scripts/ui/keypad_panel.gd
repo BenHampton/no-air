@@ -15,10 +15,9 @@ const EMPTY_SLOT: String = "_"
 const SLOT_SEPARATOR: String = " "
 const DENIED_TEXT: String = "DENIED"
 
-## How many digits make a code.
-@export var code_length: int = 4
-
 var _entry: String = ""
+## How many digits make a code. Set by open().
+var _code_length: int = 0
 
 @onready var _display: Label = %Display
 @onready var _digits: Array[Button] = [
@@ -51,7 +50,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func open() -> void:
+## Shows the keypad, empty, for a code of that many digits.
+func open(code_length: int) -> void:
+	_code_length = code_length
 	_entry = ""
 	_show_entry()
 	visible = true
@@ -73,7 +74,7 @@ func deny() -> void:
 
 func _show_entry() -> void:
 	var slots: PackedStringArray = []
-	for i in code_length:
+	for i in _code_length:
 		slots.append(_entry[i] if i < _entry.length() else EMPTY_SLOT)
 	_display.text = SLOT_SEPARATOR.join(slots)
 
@@ -82,7 +83,7 @@ func _on_digit_pressed(digit: int) -> void:
 	_entry += str(digit)
 	_show_entry()
 	key_pressed.emit()
-	if _entry.length() == code_length:
+	if _entry.length() == _code_length:
 		code_entered.emit(_entry)
 
 

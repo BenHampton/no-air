@@ -2,13 +2,15 @@ class_name FuseBox
 extends StaticBody3D
 ## The corridor fuse box that feeds the engineering door. It needs the spare
 ## fuse fitted, and then reroutes power to the door, once, while the generator
-## runs; its lever goes up and stays up. It only reports: Sections opens the door and Main takes the fuse out
-## of the hand. Sections calls set_conditions() every frame.
+## runs; its lever goes up and stays up. It only reports: Sections opens the
+## door and Main takes the fuse out of the hand. Sections calls
+## set_conditions() every frame.
 
 signal fuse_fitted
 signal rerouted
 signal refused(message: String)
 
+## The item_id of the spare fuse.
 const FUSE_ID: StringName = &"fuse"
 const FIT_PROMPT: String = "Fit fuse"
 const REROUTE_PROMPT: String = "Reroute power"

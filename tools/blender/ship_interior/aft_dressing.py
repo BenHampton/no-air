@@ -29,7 +29,7 @@ META = {
     "based_on": "The working spaces behind a small ship's main compartment: a framed passage with a grating "
                 "walkway, a berthing space of narrow bunks and lockers, a machinery space of pipe runs, gas "
                 "racks and a switchboard, and a sample laboratory with benches, core tubes, transport cases "
-                "and one restraint table (submarine berthing, ISS crew quarters, core repositories)",
+                "and one steel examination table (submarine berthing, ISS crew quarters, core repositories)",
     "references": [
         "https://en.wikipedia.org/wiki/Berth_(sleeping)",
         "https://en.wikipedia.org/wiki/Zvezda_(ISS_module)",
@@ -151,11 +151,6 @@ def core_tube(m, a, b, mat, r=0.045):
     seg(m, start, b, r + 0.008, "metal_light", 6)
 
 
-def strap(m, xf, length, mat="warning", width=0.07):
-    """Flat restraint strap running along local x from the origin of xf."""
-    sbox(m, (length, 0.008, width), xf @ move(length / 2, 0, 0), mat)
-
-
 # ---------------------------------------------------------------- corridor
 
 def corridor(m, rng):
@@ -249,7 +244,7 @@ def bunk(m, x0, state, rng):
         gbox(m, (x0 + 0.5, x0 + 0.68), (0.565, 0.575), (BUNK_Z + 0.03, SIDE - 0.02), "hull_white")   # turned-down sheet
         gbox(m, (x0 + 0.08, x0 + 0.42), (0.54, 0.62), (2.2, 2.62), "hull_white")                     # pillow
         return
-    # torn apart: the mattress heaved up against the wall and slashed, the base bare, the locker emptied
+    # searched: the mattress heaved up against the wall, the base bare, the locker emptied
     gbox(m, (x0 + 0.03, x1 - 0.03), (0.42, 0.43), (BUNK_Z + 0.03, SIDE - 0.02), "charcoal")
     for k in range(6):
         sx = x0 + 0.2 + k * 0.3
@@ -259,8 +254,6 @@ def bunk(m, x0, state, rng):
         gbox(m, (sx - 0.035, sx + 0.035), (0.43, 0.45), (BUNK_Z + 0.04, SIDE - 0.03), "metal_light")
     heave = move((x0 + x1) / 2, 0.45, 2.52) @ rot("Y", 3) @ rot("X", 56)
     sbox(m, (1.8, 0.12, 0.55), heave @ move(0, 0.06, -0.275), "accent_dark")
-    for along, turn, length in ((-0.45, 24, 0.42), (0.05, 17, 0.36), (0.5, 30, 0.3)):              # slashes
-        sbox(m, (0.035, 0.006, length), heave @ move(along, -0.003, -0.27) @ rot("Y", turn), "hull_white")
     # the blanket dragged off across the floor, the pillow split on the base
     spill = move(x0 + 1.15, FLOOR + 0.012, 1.78) @ rot("Y", 24)
     sbox(m, (1.0, 0.02, 0.52), spill, "panel_grey")
@@ -499,8 +492,8 @@ def bench(m, side, x, cabinets):
 
 
 def specimen_table(m, rng):
-    """The table in the middle of the lab: a heavy pedestal, a rimmed steel top, four restraint straps torn
-    through and two floor tethers snapped. Nothing is on it."""
+    """The table in the middle of the lab: a heavy pedestal and a rimmed steel top under the examination lamp.
+    Nothing is on it."""
     x0, x1 = TABLE_X
     cx = (x0 + x1) / 2
     gbox(m, (x0 + 0.05, x1 - 0.05), (FLOOR, FLOOR + 0.08), (-0.8, 0.8), "charcoal")
@@ -512,38 +505,6 @@ def specimen_table(m, rng):
     for x in (x0, x1 - 0.03):
         gbox(m, (x, x + 0.03), (BENCH, BENCH + 0.03), (-TABLE_Z + 0.03, TABLE_Z - 0.03), "dark_grey")
     gbox(m, (cx - 0.05, cx + 0.05), (BENCH, BENCH + 0.003), (-0.85, 0.85), "panel_grey")             # drain channel
-    top = BENCH + 0.034
-    for z in (-0.7, -0.25, 0.25, 0.7):                                                               # strap anchors
-        for x in (x0 - 0.03, x1):
-            gbox(m, (x, x + 0.03), (0.8, 0.9), (z - 0.06, z + 0.06), "dark_grey")
-    # 1: torn in the middle, one half thrown back over the top, the other hanging
-    strap(m, move(x0, top, -0.7) @ rot("Y", 6), 0.36)
-    strap(m, move(x0 + 0.35, top, -0.74) @ rot("Y", 6) @ rot("Z", 22), 0.1)
-    strap(m, move(x1 + 0.034, 0.9, -0.7) @ rot("Z", -93), 0.5)
-    # 2: both halves hanging, the buckle end on the floor
-    strap(m, move(x0 - 0.034, 0.9, -0.25) @ rot("Z", -87), 0.42)
-    strap(m, move(x1 + 0.034, 0.9, -0.25) @ rot("Z", -91), 0.72)
-    strap(m, move(x1 + 0.03, FLOOR + 0.012, -0.25) @ rot("Y", -24), 0.42)
-    sbox(m, (0.09, 0.025, 0.1), move(x1 + 0.44, FLOOR + 0.02, -0.07) @ rot("Y", -24), "metal_light")
-    # 3: still across, torn most of the way through and lifted
-    strap(m, move(x0, top, 0.25) @ rot("Y", -3), 0.52)
-    strap(m, move(x0 + 0.52, top, 0.277) @ rot("Y", -3) @ rot("Z", 28), 0.16)
-    strap(m, move(x1 + 0.034, 0.9, 0.25) @ rot("Z", -90), 0.2)
-    # 4: pulled out of its anchor, lying loose across the top
-    strap(m, move(x0 + 0.1, top, 0.9) @ rot("Y", 32), 0.74)
-    sbox(m, (0.09, 0.025, 0.1), move(x0 + 0.12, top + 0.008, 0.89) @ rot("Y", 32), "metal_light")
-    strap(m, move(x0 - 0.034, 0.9, 0.7) @ rot("Z", -88), 0.14)
-    # gouges in the top, between the straps
-    for a, b, w in (((x0 + 0.2, -0.52), (x0 + 0.55, -0.4), 0.014), ((x0 + 0.22, -0.47), (x0 + 0.6, -0.36), 0.012),
-                    ((x0 + 0.25, -0.43), (x0 + 0.52, -0.33), 0.012), ((x1 - 0.3, 0.42), (x1 - 0.1, 0.62), 0.014),
-                    ((x1 - 0.34, 0.46), (x1 - 0.16, 0.66), 0.012)):
-        patch(m, "floor", BENCH, stroke(a, b, w), "charcoal")
-    # floor tethers: an eye plate each end, the lines snapped
-    for z, run in ((-1.25, [(cx + 0.1, -1.1), (cx + 0.5, -0.95), (cx + 0.78, -1.15)]),
-                   (1.25, [(cx - 0.1, 1.12), (cx - 0.42, 1.3), (cx - 0.5, 1.6)])):
-        gbox(m, (cx - 0.1, cx + 0.1), (FLOOR, FLOOR + 0.02), (z - 0.1, z + 0.1), "dark_grey")
-        seg(m, (cx - 0.05, FLOOR + 0.05, z), (cx + 0.05, FLOOR + 0.05, z), 0.02, "metal_light", 5)
-        cable(m, [(cx, FLOOR + 0.03, z)] + [(px, FLOOR + 0.018, pz) for px, pz in run], 0.016, "metal_light", 4)
     # examination lamp over the table, knocked off level
     seg(m, (cx, CEILING, 0.0), (cx, 2.5, 0.0), 0.03, "dark_grey", 6)
     seg(m, (cx, 2.5, 0.0), (cx + 0.18, 2.38, 0.2), 0.025, "dark_grey", 6)
@@ -561,18 +522,11 @@ def lab(m, rng):
     patch(m, "wall_z", -SIDE, blob(rng, 15.46, 2.42, 0.6, 0.15), "charcoal", off=0.004)
     xpanels(m, LAB_X1, -1, [(-SIDE + 0.03, -1.55), (1.55, SIDE - 0.03)], rng)
     gbox(m, (LAB_X1 - PANEL, LAB_X1), UPPER, (-1.55, 1.55), "panel_grey")
-    # the wall the door is in: white panels, scored on this side
+    # the wall the door is in: white panels, and short marks on the floor just inside it
     xpanels(m, LAB_X0, 1, [(-SIDE + 0.03, -1.75), (-1.75, -LAB_DOOR - 0.05), (LAB_DOOR + 0.05, 1.75),
                            (1.75, SIDE - 0.03)], rng, mat="hull_white")
-    face = LAB_X0 + PANEL
-    for z0, y0, reach, drop, n in ((0.86, 1.62, 0.34, 0.75, 4), (1.3, 1.1, 0.28, 0.62, 4), (0.95, 0.72, 0.2, 0.5, 3),
-                                   (-0.9, 1.5, -0.3, 0.7, 4), (-1.25, 0.95, -0.22, 0.55, 3)):
-        for k in range(n):
-            a = (z0 + k * 0.05 * (1 if reach > 0 else -1), y0 - rng.uniform(0.0, 0.06))
-            b = (a[0] + reach * rng.uniform(0.8, 1.1), a[1] - drop * rng.uniform(0.75, 1.0))
-            patch(m, "wall_x", face, stroke(a, b, rng.uniform(0.012, 0.02)), "charcoal")
     for a, b in (((13.3, 0.25), (13.85, 0.4)), ((13.32, 0.32), (13.8, 0.47)), ((13.3, 0.39), (13.7, 0.52)),
-                 ((13.35, -0.5), (13.8, -0.38)), ((13.33, -0.43), (13.74, -0.3))):                   # and the floor
+                 ((13.35, -0.5), (13.8, -0.38)), ((13.33, -0.43), (13.74, -0.3))):
         patch(m, "floor", FLOOR, stroke(a, b, 0.016), "charcoal")
 
     # airlock-side bench: instruments, a rack of cores, cases; and cases on the shelf over it
@@ -644,12 +598,10 @@ def lab(m, rng):
 
     specimen_table(m, rng)
 
-    # a stool on its side in the corner by the door
-    lie = move(13.5, FLOOR + 0.16, 1.5) @ rot("Y", -35) @ rot("Z", -90)
-    for p, q, r, mat in (((0, 0, 0), (0, 0.44, 0), 0.03, "metal_light"), ((0, 0.44, 0), (0, 0.5, 0), 0.16, "accent_dark"),
-                         ((0, 0, 0), (0, 0.03, 0), 0.15, "dark_grey")):
-        a, b = lie @ Vector(p), lie @ Vector(q)
-        seg(m, tuple(a), tuple(b), r, mat, 8)
+    # a stool standing in the corner by the door
+    seg(m, (13.5, FLOOR, 1.5), (13.5, 0.44, 1.5), 0.03, "metal_light", 8)
+    seg(m, (13.5, 0.44, 1.5), (13.5, 0.5, 1.5), 0.16, "accent_dark", 8)
+    seg(m, (13.5, FLOOR, 1.5), (13.5, FLOOR + 0.03, 1.5), 0.15, "dark_grey", 8)
 
     # overhead
     seg(m, (LAB_X0, 2.8, SIDE - 0.14), (LAB_X1, 2.8, SIDE - 0.14), 0.04, "metal_light", 6)
