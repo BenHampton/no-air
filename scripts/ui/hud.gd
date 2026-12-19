@@ -22,21 +22,32 @@ const NOTICE_FADE_TIME: float = 0.5
 const FADE_HOLD_TIME: float = 1.0
 ## Seconds a line of fade text takes to appear and to disappear.
 const FADE_TEXT_TIME: float = 1.0
+## Tint of a gauge that is running low, and how fast it pulses, in radians a
+## second.
+const LOW_COLOR: Color = Color(1.0, 0.36, 0.3)
+const LOW_PULSE_SPEED: float = 6.0
+const LOW_PULSE_MIN_ALPHA: float = 0.45
+## Opacity of the crosshair with nothing to interact with and with a prompt.
+const CROSSHAIR_IDLE_ALPHA: float = 0.45
+const CROSSHAIR_ACTIVE_ALPHA: float = 1.0
 
 var _notice_tween: Tween
 var _fade_tween: Tween
+## The gauges that are low now, each a label and its bar.
+var _low_gauges: Array[Control] = []
 
 @onready var _hypoxia: ColorRect = $Hypoxia
 @onready var _hypoxia_material: ShaderMaterial = _hypoxia.material
 @onready var _frost: ColorRect = $Frost
 @onready var _frost_material: ShaderMaterial = _frost.material
+@onready var _crosshair: Panel = $Crosshair
 @onready var _prompt: Label = $Prompt
 @onready var _carried: Label = $Carried
 @onready var _notice: Label = $Notice
 @onready var _subtitle: Label = $Subtitle
-@onready var _suit_air: ProgressBar = $SuitAir
-@onready var _suit_warmth: ProgressBar = $SuitWarmth
-@onready var _flashlight_battery: ProgressBar = $FlashlightBattery
+@onready var _suit_air: ProgressBar = %SuitAir
+@onready var _suit_warmth: ProgressBar = %SuitWarmth
+@onready var _flashlight_battery: ProgressBar = %FlashlightBattery
 @onready var _text_panel: PanelContainer = $TextPanel
 @onready var _text_title: Label = %TextTitle
 @onready var _text_body: Label = %TextBody
@@ -66,14 +77,27 @@ static func action_key(action: StringName) -> String:
 	return ""
 
 
-## Shows what `interact` would do, or nothing for an empty text.
+func _process(_delta: float) -> void:
+	if _low_gauges.is_empty():
+		return
+
+	var wave := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.001 * LOW_PULSE_SPEED)
+	for gauge in _low_gauges:
+		gauge.modulate.a = lerpf(LOW_PULSE_MIN_ALPHA, 1.0, wave)
+
+
+## Shows what `interact` would do, or nothing for an empty text. The crosshair
+## brightens while there is something to interact with.
 func set_prompt(text: String) -> void:
 	_prompt.text = "[%s] %s" % [action_key(INTERACT_ACTION), text] if text else ""
+	_prompt.visible = not text.is_empty()
+	_crosshair.modulate.a = CROSSHAIR_ACTIVE_ALPHA if text else CROSSHAIR_IDLE_ALPHA
 
 
 ## Shows the carried item with the keys that drop and use it. An empty
 ## item_name clears the line; an empty use_text leaves the use key out.
 func set_carried(item_name: String, use_text: String) -> void:
+	_carried.visible = not item_name.is_empty()
 	if item_name.is_empty():
 		_carried.text = ""
 		return
@@ -101,19 +125,19 @@ func show_message(text: String, duration: float = 3.0) -> void:
 
 func set_suit_air(value: float) -> void:
 	_suit_air.value = value
-	_suit_air.modulate = Color.RED if value < LOW_AIR else Color.WHITE
+	_set_low(_suit_air, value < LOW_AIR)
 
 
 ## Also frosts the screen edges over as warmth falls.
 func set_suit_warmth(value: float) -> void:
 	_suit_warmth.value = value
-	_suit_warmth.modulate = Color.RED if value < LOW_WARMTH else Color.WHITE
+	_set_low(_suit_warmth, value < LOW_WARMTH)
 	_frost_material.set_shader_parameter(FROST_AMOUNT, 1.0 - value)
 
 
 func set_flashlight_battery(value: float) -> void:
 	_flashlight_battery.value = value
-	_flashlight_battery.modulate = Color.RED if value < LOW_BATTERY else Color.WHITE
+	_set_low(_flashlight_battery, value < LOW_BATTERY)
 
 
 ## Darkens the view from the edges inward: 0 is clear, 1 leaves a small patch
@@ -178,6 +202,21 @@ func show_fade_text(text: String, hold_time: float = 3.0) -> void:
 	tween.tween_interval(hold_time)
 	tween.tween_property(_message, "modulate:a", 0.0, FADE_TEXT_TIME)
 	await tween.finished
+
+
+# Tints a gauge, its label included, and starts or stops its pulse. Does
+# nothing unless the state changed, so the pulse is not reset every frame.
+func _set_low(bar: ProgressBar, low: bool) -> void:
+	var gauge := bar.get_parent() as Control
+	if low == _low_gauges.has(gauge):
+		return
+
+	if low:
+		_low_gauges.append(gauge)
+		gauge.modulate = LOW_COLOR
+	else:
+		_low_gauges.erase(gauge)
+		gauge.modulate = Color.WHITE
 
 
 # Only one fade runs at a time. A coroutine waiting on the fade this replaces

@@ -165,7 +165,7 @@ Freezing uses the same death and restart as running out of air, with its own mes
 
 ### HUD
 
-Minimal: suit air gauge, suit warmth gauge, flashlight battery gauge, crosshair dot, interaction prompt. Generator charge and ship air are read from the ship itself.
+Minimal: three thin gauges bottom left (AIR, WARMTH, LIGHT), a crosshair dot, the interaction prompt under it and the carried item bottom right, both on small dark chips that are hidden when empty. A gauge that is low turns red and pulses, label included. The crosshair brightens when there is something to interact with. Generator charge and ship air are read from the ship itself.
 
 ### Intro
 

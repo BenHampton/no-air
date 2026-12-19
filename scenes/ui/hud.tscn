@@ -11,12 +11,54 @@ shader = ExtResource("3_vignette")
 shader = ExtResource("2_frost")
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_text_panel"]
-bg_color = Color(0.03, 0.05, 0.07, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.45, 0.6, 0.65, 1)
+bg_color = Color(0.02, 0.035, 0.045, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.6, 0.65, 0.45)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_text_rule"]
+color = Color(0.45, 0.6, 0.65, 0.35)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_crosshair"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_chip"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.02, 0.035, 0.045, 0.6)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gauge_track"]
+bg_color = Color(1, 1, 1, 0.14)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gauge_fill"]
+bg_color = Color(0.82, 0.93, 0.96, 0.9)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="FontVariation" id="FontVariation_gauge_label"]
+spacing_glyph = 2
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -35,7 +77,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Crosshair" type="ColorRect" parent="."]
+[node name="Crosshair" type="Panel" parent="."]
+modulate = Color(1, 1, 1, 0.45)
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -46,34 +89,39 @@ offset_top = -2.0
 offset_right = 2.0
 offset_bottom = 2.0
 mouse_filter = 2
-color = Color(1, 1, 1, 0.7)
+theme_override_styles/panel = SubResource("StyleBoxFlat_crosshair")
 
 [node name="Prompt" type="Label" parent="."]
+visible = false
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = 30.0
-offset_right = 200.0
-offset_bottom = 60.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
+offset_top = 34.0
+offset_bottom = 34.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.9, 0.95, 0.96, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_chip")
 horizontal_alignment = 1
 
 [node name="Carried" type="Label" parent="."]
+visible = false
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -344.0
-offset_top = -76.0
-offset_right = -24.0
-offset_bottom = -24.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
+offset_left = -32.0
+offset_top = -32.0
+offset_right = -32.0
+offset_bottom = -32.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.9, 0.95, 0.96, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_chip")
 horizontal_alignment = 2
 vertical_alignment = 2
 
@@ -86,9 +134,10 @@ offset_left = -400.0
 offset_top = 48.0
 offset_right = 400.0
 offset_bottom = 108.0
+theme_override_colors/font_color = Color(0.92, 0.94, 0.95, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -111,73 +160,85 @@ horizontal_alignment = 1
 vertical_alignment = 2
 autowrap_mode = 3
 
-[node name="SuitAirLabel" type="Label" parent="."]
+[node name="Gauges" type="HBoxContainer" parent="."]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = -76.0
-offset_right = 264.0
-offset_bottom = -50.0
-text = "SUIT AIR"
-
-[node name="SuitAir" type="ProgressBar" parent="."]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = -46.0
-offset_right = 264.0
-offset_bottom = -24.0
+offset_left = 32.0
+offset_top = -62.0
+offset_right = 484.0
+offset_bottom = -32.0
+grow_vertical = 0
 mouse_filter = 2
+theme_override_constants/separation = 28
+
+[node name="SuitAirGauge" type="VBoxContainer" parent="Gauges"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Gauges/SuitAirGauge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.9, 0.93, 0.75)
+theme_override_fonts/font = SubResource("FontVariation_gauge_label")
+theme_override_font_sizes/font_size = 11
+text = "AIR"
+
+[node name="SuitAir" type="ProgressBar" parent="Gauges/SuitAirGauge"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(132, 4)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_gauge_track")
+theme_override_styles/fill = SubResource("StyleBoxFlat_gauge_fill")
 max_value = 1.0
 step = 0.001
 value = 1.0
 show_percentage = false
 
-[node name="SuitWarmthLabel" type="Label" parent="."]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 288.0
-offset_top = -76.0
-offset_right = 528.0
-offset_bottom = -50.0
-text = "SUIT WARMTH"
-
-[node name="SuitWarmth" type="ProgressBar" parent="."]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 288.0
-offset_top = -46.0
-offset_right = 528.0
-offset_bottom = -24.0
+[node name="SuitWarmthGauge" type="VBoxContainer" parent="Gauges"]
+layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Gauges/SuitWarmthGauge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.9, 0.93, 0.75)
+theme_override_fonts/font = SubResource("FontVariation_gauge_label")
+theme_override_font_sizes/font_size = 11
+text = "WARMTH"
+
+[node name="SuitWarmth" type="ProgressBar" parent="Gauges/SuitWarmthGauge"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(132, 4)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_gauge_track")
+theme_override_styles/fill = SubResource("StyleBoxFlat_gauge_fill")
 max_value = 1.0
 step = 0.001
 value = 1.0
 show_percentage = false
 
-[node name="FlashlightBatteryLabel" type="Label" parent="."]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 552.0
-offset_top = -76.0
-offset_right = 792.0
-offset_bottom = -50.0
-text = "FLASHLIGHT"
-
-[node name="FlashlightBattery" type="ProgressBar" parent="."]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 552.0
-offset_top = -46.0
-offset_right = 792.0
-offset_bottom = -24.0
+[node name="FlashlightGauge" type="VBoxContainer" parent="Gauges"]
+layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Gauges/FlashlightGauge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.9, 0.93, 0.75)
+theme_override_fonts/font = SubResource("FontVariation_gauge_label")
+theme_override_font_sizes/font_size = 11
+text = "LIGHT"
+
+[node name="FlashlightBattery" type="ProgressBar" parent="Gauges/FlashlightGauge"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(132, 4)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_gauge_track")
+theme_override_styles/fill = SubResource("StyleBoxFlat_gauge_fill")
 max_value = 1.0
 step = 0.001
 value = 1.0
@@ -191,7 +252,7 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -340.0
-offset_top = -312.0
+offset_top = -322.0
 offset_right = 340.0
 offset_bottom = 20.0
 mouse_filter = 2
@@ -214,7 +275,13 @@ theme_override_constants/separation = 8
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.85, 0.9, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
+
+[node name="TextRule" type="HSeparator" parent="TextPanel/Margin/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+theme_override_styles/separator = SubResource("StyleBoxLine_text_rule")
 
 [node name="TextBody" type="Label" parent="TextPanel/Margin/Rows"]
 unique_name_in_owner = true
