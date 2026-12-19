@@ -14,6 +14,11 @@ enum Mode { QUIET, NIGHT, FALSE }
 
 ## Height of a surface noise above the ground, so the terrain does not muffle it.
 const SOURCE_HEIGHT: float = 1.0
+## Metres a surface noise keeps clear of the ship's hull, seen from above.
+const HULL_CLEARANCE: float = 2.0
+## Directions tried for a surface noise before the event is skipped, when each
+## one lands on or beside the ship.
+const SOURCE_TRIES: int = 12
 
 ## Raises the stakes from 0 to 1: events come more often and surface noises
 ## come from closer.
@@ -57,6 +62,7 @@ const SOURCE_HEIGHT: float = 1.0
 
 var _hull_point: Callable
 var _height_at: Callable
+var _near_hull: Callable
 var _night: bool = false
 var _player_inside: bool = false
 var _hypoxia: float = 0.0
@@ -85,9 +91,13 @@ func _process(delta: float) -> void:
 ## hull_point is called as hull_point() and must return a random world-space
 ## point on the ship's hull. height_at is called as height_at(x: float,
 ## z: float) and must return the ground height at that world position.
-func setup(hull_point: Callable, height_at: Callable) -> void:
+## near_hull is called as near_hull(point: Vector3, margin: float) and must
+## return whether that world-space point is over the hull, seen from above, or
+## within margin metres of it.
+func setup(hull_point: Callable, height_at: Callable, near_hull: Callable) -> void:
 	_hull_point = hull_point
 	_height_at = height_at
+	_near_hull = near_hull
 
 
 func set_conditions(conditions: GameConditions) -> void:
@@ -122,15 +132,15 @@ func _play_event() -> void:
 		_emitter.unit_size = hull_unit_size
 		_emitter.max_distance = hull_max_distance
 	else:
-		var listener := get_viewport().get_camera_3d().global_position
-		var angle := randf_range(0.0, TAU)
-		var distance := randf_range(false_near, false_far)
-		if not is_false:
-			distance = randf_range(surface_near, surface_far)
-			distance *= lerpf(1.0, intense_distance_scale, intensity)
-		at = listener + Vector3(cos(angle), 0.0, sin(angle)) * distance
-		var ground: float = _height_at.call(at.x, at.z)
-		at.y = ground + SOURCE_HEIGHT
+		var found := false
+		for i in SOURCE_TRIES:
+			at = _random_surface_point(is_false)
+			if not _near_hull.call(at, HULL_CLEARANCE):
+				found = true
+				break
+		# Better no noise than one from inside the ship.
+		if not found:
+			return
 		_emitter.stream = surface_sounds.pick_random()
 		_emitter.volume_db = surface_volume_db
 		_emitter.unit_size = surface_unit_size
@@ -141,3 +151,18 @@ func _play_event() -> void:
 	_emitter.global_position = at
 	_emitter.play()
 	event_played.emit(_player_inside, at)
+
+
+## A random point on the ground around the listener, at the distance for the
+## kind of event, lifted by SOURCE_HEIGHT.
+func _random_surface_point(is_false: bool) -> Vector3:
+	var listener := get_viewport().get_camera_3d().global_position
+	var angle := randf_range(0.0, TAU)
+	var distance := randf_range(false_near, false_far)
+	if not is_false:
+		distance = randf_range(surface_near, surface_far)
+		distance *= lerpf(1.0, intense_distance_scale, intensity)
+	var at := listener + Vector3(cos(angle), 0.0, sin(angle)) * distance
+	var ground: float = _height_at.call(at.x, at.z)
+	at.y = ground + SOURCE_HEIGHT
+	return at

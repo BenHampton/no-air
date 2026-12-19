@@ -146,7 +146,7 @@ func _process(delta: float) -> void:
 func _wire() -> void:
 	_player.interactor.target_changed.connect(_hud.set_prompt)
 	_player.carried_changed.connect(_on_player_carried_changed)
-	_night_events.setup(_ship.random_hull_point, _terrain.get_height)
+	_night_events.setup(_ship.random_hull_point, _terrain.get_height, _is_near_ship)
 	_creature_glimpses.setup(_terrain.get_height)
 	_surface.setup(_terrain.get_height)
 
@@ -210,11 +210,16 @@ func _push_conditions(inside: bool, night: bool) -> void:
 	_player.suit_audio.set_conditions(_conditions)
 
 
+## Tells what the hand holds to everything that tests it at once, not at the
+## next frame: an interact in the same frame as a drop must see the empty hand.
 func _on_player_carried_changed(item: Carryable) -> void:
 	if item:
 		_hud.set_carried(item.display_name, item.use_text)
 	else:
 		_hud.set_carried("", "")
+	_conditions.carried_id = item.item_id if item else &""
+	_ship.set_conditions(_conditions)
+	_surface.set_conditions(_conditions)
 
 
 ## For the pick_up_requested signal of every Carryable in the game.
@@ -349,6 +354,14 @@ func _get_retry_time(saved_time: float) -> float:
 	var too_early := saved_time < retry_time
 	var too_late := saved_time >= dusk and night_left < night_retry_min_time
 	return retry_time if too_early or too_late else saved_time
+
+
+## Whether a world-space point is over the ship's hull, seen from above, or
+## within margin metres of it. Height is ignored.
+func _is_near_ship(point: Vector3, margin: float) -> bool:
+	var local := _ship.to_local(point)
+	local.y = Ship.HULL.get_center().y
+	return Ship.HULL.grow(margin).has_point(local)
 
 
 ## Every repair done wears the generator and brings the night closer.
