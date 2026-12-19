@@ -29,10 +29,10 @@ signal other_breath_started
 @export var calm_heart_time: float = 1.0
 @export var stressed_heart_time: float = 0.42
 ## Stress from which the heartbeat is heard.
-@export_range(0.0, 1.0) var heart_onset_stress: float = 0.3
+@export_range(0.0, 1.0) var heart_onset_stress: float = 0.15
 ## Volume at heart_onset_stress and at stress 1.
-@export var faint_heart_volume_db: float = -16.0
-@export var loud_heart_volume_db: float = -3.0
+@export var faint_heart_volume_db: float = -8.0
+@export var loud_heart_volume_db: float = 1.0
 
 @export_group("Other breath")
 ## Hypoxia above which the second breath is heard.
