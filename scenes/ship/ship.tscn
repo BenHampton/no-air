@@ -217,8 +217,8 @@ min_repairs = 1
 script = ExtResource("19_log_entry")
 title = "Signal amplifier"
 body = "Dish panel fitted. Next fault: signal amplifier burnt out.
-Spare amplifier: survey lab, centre table. End of the aft corridor.
-Lab door: locked at the keypad before descent. User: SURVEYOR.
+Spare, last stowed: survey lab, centre table. End of aft corridor.
+Lab door: last locked at the keypad before descent, by SURVEYOR.
 Code: four digits. Not on file.
 Lab motion sensor, last reading: MOTION. Occupancy: 0."
 min_repairs = 2
