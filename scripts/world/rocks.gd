@@ -1,13 +1,20 @@
 extends StaticBody3D
-## Scatters flat-shaded low-poly boulders with convex collision over the moon
-## surface. The parent terrain calls scatter() once its heightfield is ready.
+## Scatters flat-shaded low-poly boulders over the moon surface. The parent
+## terrain calls scatter() once its heightfield is ready.
+## Each rock collides as an upright cylinder around it: a hull that follows
+## the rounded rock overhangs the ground, and the player's foot wedges under
+## it for good.
+
+## How far a rock's collision reaches below the ground at its centre, so that
+## it meets sloping ground all round.
+const COLLISION_DEPTH: float = 1.0
 
 @export var count: int = 90
 ## No rocks closer to the origin than this, to keep the ship's pad clear.
 @export var inner_radius: float = 18.0
 @export var outer_radius: float = 130.0
 ## The ship's footprint on the ground plane (world x and z), which reaches
-## further aft than inner_radius. No rock touches it.
+## further aft than inner_radius. No rock's outline reaches into it.
 @export var keep_clear := Rect2(-6.0, -3.0, 27.0, 6.0)
 ## Rock size is roughly its radius in metres.
 @export var min_size: float = 0.4
@@ -23,7 +30,10 @@ extends StaticBody3D
 @export var material: Material
 
 var _meshes: Array[ArrayMesh] = []
-var _points: Array[PackedVector3Array] = []
+## Per variant, at unit size: the furthest any of its points is from the
+## vertical axis, and the height of its top above its centre.
+var _radii: Array[float] = []
+var _tops: Array[float] = []
 
 
 ## height_at is called as height_at(x: float, z: float) and must return the
@@ -47,22 +57,23 @@ func scatter(height_at: Callable) -> void:
 		var yaw := rng.randf_range(0.0, TAU)
 		# Checked only after every random value for this rock has been drawn, so
 		# leaving one out does not move the others.
-		if keep_clear.grow(rock_size).has_point(Vector2(x, z)):
+		if keep_clear.grow(_radii[index] * rock_size).has_point(Vector2(x, z)):
 			continue
 
-		# The size is baked into the collision points, so the shape node itself
-		# stays unscaled; only the visual mesh is scaled.
-		var points := _points[index].duplicate()
-		for j in points.size():
-			points[j] *= rock_size
-		var shape := ConvexPolygonShape3D.new()
-		shape.points = points
+		# The size is baked into the cylinder, so the shape node itself stays
+		# unscaled; only the visual mesh is scaled.
+		var center := ground + rock_size * rest_height
+		var top := center + _tops[index] * rock_size
+		var bottom := ground - COLLISION_DEPTH
+		var shape := CylinderShape3D.new()
+		shape.radius = _radii[index] * rock_size
+		shape.height = top - bottom
 
 		var collision := CollisionShape3D.new()
 		collision.shape = shape
 		collision.transform = Transform3D(
 			Basis(Vector3.UP, yaw),
-			Vector3(x, ground + rock_size * rest_height, z)
+			Vector3(x, (top + bottom) * 0.5, z)
 		)
 		add_child(collision)
 
@@ -70,6 +81,7 @@ func scatter(height_at: Callable) -> void:
 		mesh_instance.mesh = _meshes[index]
 		mesh_instance.material_override = material
 		mesh_instance.scale = Vector3.ONE * rock_size
+		mesh_instance.position.y = center - collision.position.y
 		collision.add_child(mesh_instance)
 
 
@@ -116,4 +128,11 @@ func _add_variant(rng: RandomNumberGenerator) -> void:
 	st.generate_normals()
 
 	_meshes.append(st.commit())
-	_points.append(vertices)
+	var radius := 0.0
+	var top := 0.0
+	for v in vertices:
+		radius = maxf(radius, Vector2(v.x, v.z).length())
+		top = maxf(top, v.y)
+	_radii.append(radius)
+	_tops.append(top)
+

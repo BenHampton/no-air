@@ -23,6 +23,11 @@ const RETRY_TIME: float = 1.0
 ## the spacing of the height samples along the way.
 const BACKDROP_DISTANCE: float = 90.0
 const BACKDROP_STEP: float = 6.0
+## Half the creature's width, for keeping it out of rocks.
+const FOOTPRINT_RADIUS: float = 0.5
+## The rock check starts this far above the ground at the spot, so the ground
+## it stands on does not count.
+const FOOTPRINT_LIFT: float = 0.5
 
 ## Raises the stakes from 0 to 1: glimpses come more often and from closer.
 @export_range(0.0, 1.0) var intensity: float = 0.0
@@ -111,11 +116,16 @@ var _retreat: float = 0.0
 var _retreat_from: float = 0.0
 ## Whether the current wait is the short one after the beam found it.
 var _returning: bool = false
+var _footprint_query := PhysicsShapeQueryParameters3D.new()
 
 @onready var _creature: Node3D = $Creature
 
 
 func _ready() -> void:
+	var footprint := CylinderShape3D.new()
+	footprint.radius = FOOTPRINT_RADIUS
+	footprint.height = silhouette_height - FOOTPRINT_LIFT
+	_footprint_query.shape = footprint
 	_countdown = _next_wait()
 	_false_countdown = _next_false_wait()
 
@@ -304,7 +314,7 @@ func _get_map_reach(viewer: Vector3, angle: float) -> float:
 
 ## The spot on the ground at a distance from the viewer in a direction, given
 ## as an angle about the vertical. Returns Vector3.INF if that is closer than
-## vanish_distance or too close to the ship.
+## vanish_distance, too close to the ship or taken by a rock.
 func _find_spot(viewer: Vector3, angle: float, distance: float) -> Vector3:
 	if distance < vanish_distance:
 		return Vector3.INF
@@ -314,7 +324,21 @@ func _find_spot(viewer: Vector3, angle: float, distance: float) -> Vector3:
 		return Vector3.INF
 
 	var ground: float = _height_at.call(spot.x, spot.y)
-	return Vector3(spot.x, ground, spot.y)
+	var at := Vector3(spot.x, ground, spot.y)
+	if _is_blocked(at):
+		return Vector3.INF
+	return at
+
+
+## Whether anything solid stands where the creature would, above the ground at
+## a spot. Called from _process: it only meets static bodies (rocks, props), whose
+## collision state does not change between physics steps.
+func _is_blocked(at: Vector3) -> bool:
+	var footprint: CylinderShape3D = _footprint_query.shape
+	var center := at + Vector3.UP * (FOOTPRINT_LIFT + footprint.height * 0.5)
+	_footprint_query.transform = Transform3D(Basis.IDENTITY, center)
+	var space := get_world_3d().direct_space_state
+	return not space.intersect_shape(_footprint_query, 1).is_empty()
 
 
 func _show_at(at: Vector3, viewer: Vector3, is_false: bool) -> void:

@@ -134,7 +134,7 @@ size = Vector3(2.7, 0.85, 0.6)
 size = Vector3(0.25, 2.1, 1.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_lab_bench"]
-size = Vector3(3.4, 0.85, 0.6)
+size = Vector3(4, 0.85, 0.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_specimen_table"]
 size = Vector3(0.96, 0.85, 2)
@@ -195,9 +195,9 @@ Something is loose in the lab. It knocks about. Leave that room for last."
 script = ExtResource("19_log_entry")
 title = "Suit advisory"
 body = "Antenna feed restored. Next fault: dish panel missing.
-Spare panel: engineering stores. Aft corridor, generator side.
-Engineering door: no power. Aft bus fuse blew at impact.
-Spare fuse: not in the corridor locker. Signed out: CAPTAIN.
+Spare panel, last stowed: engineering. Aft corridor, generator side.
+Engineering door: power lost at impact. Aft bus fuse blew.
+Spare fuse, last signed out: CAPTAIN. Corridor locker.
 WARNING: the suit is not rated for night cold. Outside after dark it holds
 warmth for 40 seconds. Be inside before dusk."
 min_repairs = 1
@@ -720,11 +720,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.875, 1.1, -2)
 shape = SubResource("BoxShape3D_switchboard")
 
 [node name="LabBenchCrewSide" type="CollisionShape3D" parent="DressingBody"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.4, 0.475, 2.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.7, 0.475, 2.4)
 shape = SubResource("BoxShape3D_lab_bench")
 
 [node name="LabBenchEngineeringSide" type="CollisionShape3D" parent="DressingBody"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.4, 0.475, -2.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.7, 0.475, -2.4)
 shape = SubResource("BoxShape3D_lab_bench")
 
 [node name="SpecimenTable" type="CollisionShape3D" parent="DressingBody"]
