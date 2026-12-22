@@ -4,7 +4,7 @@ import sys
 
 sys.dont_write_bytecode = True  # keep __pycache__ out of the repo
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from common import Mesh, R, T, octagon, run  # noqa: E402,F401
+from common import Mesh, R, T, rounded_rect, run  # noqa: E402,F401
 
 META = {
     "order": 9,
@@ -49,7 +49,7 @@ def build():
     b.box((W - 2 * t, 0.004, H - 2 * t), (0, TRAY + 0.002, 0), "charcoal")    # back plate
     b.box((0.012, 0.03, 0.34), (0.005, TRAY + 0.017, -0.02), "panel_grey")    # divider
     # soot round the blown fuse holder
-    b.prism(octagon(0.15, 0.3, 0.045), 0.003, "glass_dark", xf=T(FUSE_X + 0.005, TRAY + 0.0055, 0.03))
+    b.prism(rounded_rect(0.15, 0.3, 0.045), 0.003, "glass_dark", xf=T(FUSE_X + 0.005, TRAY + 0.0055, 0.03))
     for k in range(3):                                                        # breakers
         b.box((0.035, 0.03, 0.06), (0.06 + k * 0.045, TRAY + 0.019, -0.17), "panel_grey")
         b.box((0.016, 0.02, 0.02), (0.06 + k * 0.045, TRAY + 0.044, -0.185), "charcoal")
@@ -77,7 +77,7 @@ def build():
     lev.obj("Lever", root, origin=LEVER)
 
     lamp = Mesh()
-    lamp.cyl(0.018, 0.02, (0.105, TRAY + 0.028, 0.185), "emit_red", axis="Y", segs=8)
+    lamp.cyl(0.018, 0.02, (0.105, TRAY + 0.028, 0.185), "emit_red", axis="Y")
     lamp.obj("StatusLight", root, origin=(0.105, TRAY + 0.02, 0.185))
     return root
 

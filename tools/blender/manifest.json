@@ -3,8 +3,8 @@
     "based_on": "Industrial high-rupturing-capacity cartridge fuses (large ferrule types run 50 to 80 mm across and up to 200 mm long): a ceramic barrel between two metal end caps, with an indicator window",
     "category": "equipment",
     "dimensions": [
-      0.07,
-      0.07,
+      0.08,
+      0.08,
       0.2
     ],
     "name": "fuse",
@@ -14,14 +14,14 @@
     "references": [
       "https://en.wikipedia.org/wiki/Fuse_(electrical)"
     ],
-    "triangles": 172
+    "triangles": 252
   },
   "equipment/oxygen_tank": {
     "based_on": "6.8 litre 300 bar composite SCBA breathing cylinder (about 155 to 162 mm diameter and 550 to 650 mm long with its valve)",
     "category": "equipment",
     "dimensions": [
       0.17,
-      0.16,
+      0.17,
       0.6
     ],
     "name": "oxygen_tank",
@@ -33,7 +33,7 @@
       "https://www.draeger.com/en_uk/Products/Compressed-Air-Breathing-Cylinders",
       "https://www.viking-life.com/products/firefighting-equipment/breathing-and-respiratory/cylinders/cylinder-68-liter-300-bar-composite-full-scott-safety/"
     ],
-    "triangles": 348
+    "triangles": 928
   },
   "equipment/power_cell": {
     "based_on": "spacesuit and station battery modules (the EMU Long Life lithium-ion battery and ISS battery replacement units): a sealed cell block in a handling frame with a carry handle and one connector. No published dimensions were found, so the size is set for one-handed carrying",
@@ -53,7 +53,7 @@
       "https://ntrs.nasa.gov/citations/20100030503",
       "https://ntrs.nasa.gov/api/citations/20100030503/downloads/20100030503.pdf"
     ],
-    "triangles": 308
+    "triangles": 772
   },
   "equipment/pry_bar": {
     "based_on": "30 inch (750 mm) gooseneck wrecking bar: hexagonal 19 to 22 mm steel stock, a hooked claw at one end and an angled chisel at the other",
@@ -89,7 +89,7 @@
       "https://products.elora.de/en/Cantilever-Tool-Box-with-5-trays-800L-810L.html",
       "https://hoffmann-group.com/p/693460-5%402F530"
     ],
-    "triangles": 360
+    "triangles": 760
   },
   "equipment/wrench": {
     "based_on": "12 inch (300 mm) adjustable wrench: about 300 to 311 mm long, 38 to 44 mm jaw capacity, head about 80 mm wide and 17 mm thick",
@@ -108,7 +108,7 @@
       "https://www.dewalt.com/en-us/product/dwht80269/12-all-steel-adjustable-wrench",
       "https://www.toolstop.co.uk/milwaukee-48227412-adjustable-wrench-12-inch-300mm-p80160/"
     ],
-    "triangles": 116
+    "triangles": 580
   },
   "ship_interior/aft_dressing": {
     "based_on": "The working spaces behind a small ship's main compartment: a framed passage with a grating walkway, a berthing space of narrow bunks and lockers, a machinery space of pipe runs, gas racks and a switchboard, and a sample laboratory with benches, core tubes, transport cases and one steel examination table (submarine berthing, ISS crew quarters, core repositories)",
@@ -128,7 +128,7 @@
       "https://en.wikipedia.org/wiki/Engine_room",
       "https://en.wikipedia.org/wiki/Core_sample"
     ],
-    "triangles": 8516
+    "triangles": 36652
   },
   "ship_interior/air_generator": {
     "based_on": "ISS Oxygen Generation System rack (a 2.0 x 1.05 x 0.86 m standard payload rack holding an electrolysis cell stack in a pressure dome, plumbing and a power supply), laid out as a skid-mounted industrial unit with a hand pump pedestal",
@@ -152,7 +152,7 @@
       "https://en.wikipedia.org/wiki/International_Standard_Payload_Rack",
       "https://ntrs.nasa.gov/api/citations/20150016494/downloads/20150016494.pdf"
     ],
-    "triangles": 918
+    "triangles": 4310
   },
   "ship_interior/airlock_door": {
     "based_on": "ISS common hatch (about 1.27 m square opening with rounded corners, a viewport and a rotating latch handle) and the Apollo lunar module hatches, stretched to the ship's 1.4 x 2.1 m doorway",
@@ -175,7 +175,7 @@
       "https://www.nasa.gov/wp-content/uploads/2023/12/ochmo-tb-028-vehicle-hatches.pdf",
       "https://www.xmission.com/~jwindley/lmdoors.html"
     ],
-    "triangles": 564
+    "triangles": 3028
   },
   "ship_interior/control_console": {
     "based_on": "Soyuz descent-module cosmonaut console (Neptun family): one front panel carrying multifunction displays above rows of keys and guarded switches, here widened into a two-seat cockpit desk",
@@ -196,7 +196,7 @@
       "https://en.wikipedia.org/wiki/Information_display_systems",
       "https://spectrum.ieee.org/digital-soyuz-return-could-be-rocky"
     ],
-    "triangles": 368
+    "triangles": 1236
   },
   "ship_interior/emergency_light": {
     "based_on": "oval caged marine bulkhead light (real fittings run about 175 x 130 x 100 mm to 254 x 118 mm): cast back plate, lens dome and a wire guard",
@@ -216,7 +216,7 @@
       "https://www.aquafax.co.uk/products/ag-oval-caged-bulkhead-light-in-brass-no-bulb-vl-112",
       "https://uk.rs-online.com/web/p/bulkhead-lights/7055470"
     ],
-    "triangles": 240
+    "triangles": 656
   },
   "ship_interior/fuse_box": {
     "based_on": "Open-fronted marine distribution boards and fused knife-switch disconnects: a steel tray with a clip holder for one large cartridge fuse, a throw lever, breakers and a pilot lamp",
@@ -240,7 +240,7 @@
       "https://en.wikipedia.org/wiki/Knife_switch",
       "https://en.wikipedia.org/wiki/Fuse_(electrical)"
     ],
-    "triangles": 452
+    "triangles": 756
   },
   "ship_interior/interior_dressing": {
     "based_on": "Spacecraft and submarine interiors after a casualty: exposed frames and ceiling beams, pipe and conduit runs, a dropped air duct, pulled wall panels, a blown junction box and a suit rack with one suit gone (ISS module racks and standoffs, flooded-compartment photographs)",
@@ -259,7 +259,7 @@
       "https://en.wikipedia.org/wiki/Destiny_(ISS_module)",
       "https://en.wikipedia.org/wiki/Bulkhead_(partition)"
     ],
-    "triangles": 5298
+    "triangles": 18370
   },
   "ship_interior/keypad": {
     "based_on": "Surface-mounted access control keypads (about 120 x 75 mm on a real door), enlarged to read at arm's length in first person: a sealed housing, a 3 x 4 key grid and a one-line display",
@@ -280,7 +280,7 @@
       "https://en.wikipedia.org/wiki/Keypad",
       "https://en.wikipedia.org/wiki/Electronic_lock"
     ],
-    "triangles": 220
+    "triangles": 380
   },
   "ship_interior/pilot_seat": {
     "based_on": "Soyuz Kazbek shock-absorbing couch (a rigid shell with raised sides and head wings holding a body-moulded liner, mounted on a damper strut), set upright as a cockpit seat",
@@ -299,7 +299,7 @@
       "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/MagISStra/Facts_about_the_Soyuz",
       "https://www.nasa.gov/history/SP-4225/nasa1/photo/nasa1-photo-39.htm"
     ],
-    "triangles": 312
+    "triangles": 1808
   },
   "ship_interior/section_door": {
     "based_on": "Hinged joiner and watertight doors between ship compartments: a steel leaf with pressed stiffening panels, a small sight glass, a lever latch and one dogging bar, lighter than the airlock hatch and worn from use",
@@ -321,7 +321,7 @@
       "https://en.wikipedia.org/wiki/Compartment_(ship)",
       "https://en.wikipedia.org/wiki/Bulkhead_(partition)"
     ],
-    "triangles": 672
+    "triangles": 2040
   },
   "ship_interior/storage_crate": {
     "based_on": "ISS Cargo Transfer Bag sizing (a single CTB is about 0.50 x 0.42 x 0.25 m; this is roughly a double) built as a ribbed hard-shell transit case",
@@ -341,7 +341,7 @@
       "https://ntrs.nasa.gov/api/citations/20160002631/downloads/20160002631.pdf",
       "https://spacearchitect.org/pubs/AIAA-2012-3599.pdf"
     ],
-    "triangles": 228
+    "triangles": 836
   },
   "story/crew_suit": {
     "based_on": "The same Apollo A7L-type suit as `pilot_suit` (bubble helmet with a dark visor, chest control unit, PLSS-sized backpack), worn and upright, with the red commander's stripes NASA added from Apollo 13 on done in the game's one warning colour",
@@ -370,14 +370,14 @@
       "https://en.wikipedia.org/wiki/Primary_life_support_system",
       "https://www.nasa.gov/history/alsj/alsj-CDRStripes.html"
     ],
-    "triangles": 598
+    "triangles": 5918
   },
   "story/pilot_suit": {
     "based_on": "Apollo A7L-type extravehicular suit: bubble helmet with a dark outer visor, chest control unit, and a backpack sized like the Apollo PLSS (66 x 46 x 25 cm) with the oxygen purge unit on top, posed sitting as the story's static suit on the ridge",
     "category": "story",
     "dimensions": [
-      0.84,
-      1.68,
+      0.83,
+      1.66,
       0.99
     ],
     "name": "pilot_suit",
@@ -391,7 +391,7 @@
       "https://www.nasa.gov/wp-content/uploads/static/history/alsj/alsj-flightplss.pdf",
       "https://www.nasa.gov/wp-content/uploads/static/history/alsj/plss.html"
     ],
-    "triangles": 538
+    "triangles": 5410
   },
   "story/suit_captain": {
     "based_on": "An Apollo A7L-era suit crossed with the hard upper torso and waist ring of the later EMU: bubble helmet under a rear shell, chest control unit, a squared PLSS-sized backpack with an antenna mast, and the commander's stripes NASA added from Apollo 13 on, in the game's warning orange",
@@ -425,7 +425,7 @@
       "https://en.wikipedia.org/wiki/Primary_life_support_system",
       "https://www.nasa.gov/history/alsj/alsj-CDRStripes.html"
     ],
-    "triangles": 2484
+    "triangles": 10872
   },
   "story/suit_engineer": {
     "based_on": "A worn maintenance robot in the proportions of a heavy work suit: the exposed pivot discs, box limbs and actuator struts of industrial arms and humanoid test rigs such as Robonaut 2 and Valkyrie, a flat sensor head with an optic bar on a bare neck actuator, three-digit grippers, pad feet, and a rear power and air plant with pipework, a valve wheel and a hand pump",
@@ -454,14 +454,14 @@
       "https://en.wikipedia.org/wiki/Valkyrie_(robot)",
       "https://en.wikipedia.org/wiki/Primary_life_support_system"
     ],
-    "triangles": 2204
+    "triangles": 12548
   },
   "story/suit_surveyor": {
     "based_on": "A light planetary walking suit in the line of NASA's Mark III and Z-2 prototypes and the Apollo A7LB: a hard upper torso over soft limbs with convoluted (bellows) joints, a low slim backpack, and the Apollo lunar visor assembly's gold sun visor pulled half down over the pressure visor; the survey fittings (helmet scope, chest slate, hip sample case) are the game's own",
     "category": "story",
     "dimensions": [
-      0.68,
-      0.56,
+      0.69,
+      0.57,
       1.83
     ],
     "name": "suit_surveyor",
@@ -483,14 +483,14 @@
       "https://en.wikipedia.org/wiki/Z_series_space_suits",
       "https://en.wikipedia.org/wiki/Apollo/Skylab_spacesuit"
     ],
-    "triangles": 2470
+    "triangles": 9414
   },
   "surface/antenna_dish": {
     "based_on": "Apollo erectable S-band antenna (a 3 m parabolic dish on a tripod, set up beside the lunar module) and the lunar module's steerable S-band dish, at about half the erectable's size",
     "category": "surface",
     "dimensions": [
-      1.5,
-      1.32,
+      1.51,
+      1.33,
       2.47
     ],
     "name": "antenna_dish",
@@ -505,7 +505,7 @@
       "https://airandspace.si.edu/collection-objects/antenna-assembly-s-band-lunar-module-2/nasm_A19711598018",
       "https://spectrum.ieee.org/apollo-communications"
     ],
-    "triangles": 532
+    "triangles": 3452
   },
   "surface/comet": {
     "based_on": "Comet nuclei photographed close up (67P/Churyumov-Gerasimenko, 103P/Hartley): a lumpy two-lobed body of dark dirty ice with a few bright patches where fresh ice is venting",
@@ -530,8 +530,8 @@
     "based_on": "Soyuz descent module (a 2.2 m diameter, 2.1 m tall 'headlight' capsule: shallow heat shield, bell-shaped hull narrowing to a top hatch, small portholes), stood on landing legs over a launch engine",
     "category": "surface",
     "dimensions": [
-      2.4,
-      2.25,
+      2.39,
+      2.27,
       3.15
     ],
     "name": "escape_pod",
@@ -548,7 +548,7 @@
       "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/The_Russian_Soyuz_spacecraft",
       "https://en.wikipedia.org/wiki/Reentry_capsule"
     ],
-    "triangles": 920
+    "triangles": 5776
   },
   "surface/moon_globe": {
     "based_on": "Airless cratered moons photographed from orbit (the lunar far side, Callisto, Mimas): overlapping bowl craters with raised rims on a grey ball, and darker plains where old basins filled in",
@@ -607,7 +607,7 @@
       "https://en.wikipedia.org/wiki/HL-20_Personnel_Launch_System",
       "https://en.wikipedia.org/wiki/Lifting_body"
     ],
-    "triangles": 2336
+    "triangles": 9262
   },
   "surface/ship_flight": {
     "based_on": "The same lifting-body shuttle as `ship_exterior` (Dream Chaser, HL-20), before the crash: both wings, every plate in place, the nose and the engine bells straight",
@@ -629,6 +629,6 @@
       "https://en.wikipedia.org/wiki/HL-20_Personnel_Launch_System",
       "https://en.wikipedia.org/wiki/Lifting_body"
     ],
-    "triangles": 1600
+    "triangles": 7630
   }
 }

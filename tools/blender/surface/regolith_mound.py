@@ -51,7 +51,7 @@ def build():
     faces += [(top + k, top + (k + 1) % SEGS, apex) for k in range(SEGS)]
     faces.append(tuple(range(SEGS)))
     m = Mesh()
-    m.add(verts, faces, "regolith")
+    m.add(verts, faces, "regolith", smooth=False)
     return m.obj("RegolithMound-col")
 
 

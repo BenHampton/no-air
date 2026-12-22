@@ -4,7 +4,7 @@ import sys
 
 sys.dont_write_bytecode = True  # keep __pycache__ out of the repo
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from common import Mesh, R, T, octagon, run  # noqa: E402,F401
+from common import Mesh, R, T, run  # noqa: E402,F401
 
 META = {
     "order": 3,
@@ -26,8 +26,8 @@ def build():
     m.box((0.5, 0.62, 0.04), (0, -0.02, 0.02), "dark_grey")
     for sx in (-1, 1):
         m.box((0.05, 0.62, 0.04), (sx * 0.2, -0.02, 0.06), "panel_grey")
-    m.tube((0, 0, 0.04), (0, 0.02, 0.4), 0.075, "dark_grey", segs=8, r2=0.06)
-    m.tube((0, -0.3, 0.07), (0, -0.2, 0.52), 0.03, "warning", segs=6)
+    m.tube((0, 0, 0.04), (0, 0.02, 0.4), 0.075, "dark_grey", r2=0.06)
+    m.tube((0, -0.3, 0.07), (0, -0.2, 0.52), 0.03, "warning")
 
     # seat pan, tilted nose-up
     pan = T(0, 0.04, 0.44) @ R("X", -6)

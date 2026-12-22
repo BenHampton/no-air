@@ -8,7 +8,7 @@ from mathutils import Matrix, Vector
 
 sys.dont_write_bytecode = True  # keep __pycache__ out of the repo
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from common import Mesh, run  # noqa: E402
+from common import Mesh, T, arc, run  # noqa: E402
 
 META = {
     "order": 3,
@@ -66,11 +66,12 @@ def gbox(m, x, y, z, mat):
     """Box between two corners given as (low, high) pairs in the ship scene's coordinates."""
     size = (z[1] - z[0], x[1] - x[0], y[1] - y[0])
     center = (-(z[0] + z[1]) / 2, -(x[0] + x[1]) / 2, (y[0] + y[1]) / 2)
-    m.box(size, center, mat)
+    m.box(size, center, mat, bevel_segs=1)
 
 
 def solid(m, sections, mat, xf=None):
-    """Closed loft through sections of equal point count, each a list of ship-scene points."""
+    """Closed loft through sections of equal point count, each a list of ship-scene points. Lofts stay
+    faceted: the hull is flat plating, and the wreckage and ice are broken pieces."""
     n = len(sections[0])
     verts = []
     for section in sections:
@@ -83,7 +84,7 @@ def solid(m, sections, mat, xf=None):
         faces += [(a + k, a + (k + 1) % n, b + (k + 1) % n, b + k) for k in range(n)]
     faces.append(tuple(range(n)))
     faces.append(tuple(range((len(sections) - 1) * n, len(sections) * n)))
-    m.add(verts, faces, mat)
+    m.add(verts, faces, mat, smooth=False)
 
 
 def at_x(x, profile):
@@ -141,7 +142,7 @@ def buckled_plate(m, side, x, y, mat, rng):
     verts = [P(px, py, face) for px, py in corners] + [P(px, py, back) for px, py in corners] + [P(*apex)]
     faces = [(k, (k + 1) % 4, 8) for k in range(4)]
     faces += [(k, (k + 1) % 4, 4 + (k + 1) % 4, 4 + k) for k in range(4)] + [(4, 5, 6, 7)]
-    m.add(verts, faces, mat)
+    m.add(verts, faces, mat, smooth=False)
 
 
 def shard(m, points, mat, thickness=0.04):
@@ -152,7 +153,7 @@ def shard(m, points, mat, thickness=0.04):
     verts += [P(x, y, -(SIDE + out + thickness)) for x, y, out in points]
     faces = [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)]
     faces += [tuple(range(n)), tuple(range(n, 2 * n))]
-    m.add(verts, faces, mat)
+    m.add(verts, faces, mat, smooth=False)
 
 
 def strike_wound(m):
@@ -276,7 +277,7 @@ def build(intact=False):
     gbox(m, (-6.6, -6.02), (1.25, 1.31), (-1.9, 1.9), "dark_grey")              # sill under the window
     for z in (-2.5, 2.5):                                                       # thruster blocks
         gbox(m, (-7.3, -6.7), (0.95, 1.3), (z - 0.25, z + 0.25), "dark_grey")
-        m.tube(P(-7.3, 1.12, z), P(-7.5, 1.12, z), 0.07, "charcoal", segs=6, r2=0.1)
+        m.tube(P(-7.3, 1.12, z), P(-7.5, 1.12, z), 0.07, "charcoal", r2=0.1)
 
     # ---- roof fairing, from the brow over the window back over the engines
     full = [(-SIDE, ROOF_Y - 0.02), (SIDE, ROOF_Y - 0.02), (1.7, 3.95), (-1.7, 3.95)]
@@ -293,22 +294,22 @@ def build(intact=False):
         gbox(m, (x, x + 0.5), (4.12, 4.2), (-0.2, 0.2), "dark_grey")
     for z in (-3.4, 3.4):                                                       # aft thruster blocks, on the skirt
         gbox(m, (16.7, 17.3), (0.45, 0.8), (z - 0.22, z + 0.22), "dark_grey")
-        m.tube(P(17.3, 0.62, z), P(17.5, 0.62, z), 0.07, "charcoal", segs=6, r2=0.1)
+        m.tube(P(17.3, 0.62, z), P(17.5, 0.62, z), 0.07, "charcoal", r2=0.1)
     gbox(m, (-1.2, 0.2), (3.93, 4.1), (-0.6, 0.6), "panel_grey")                # roof hatch
     gbox(m, (1.0, 1.6), (3.93, 4.2), (0.7, 1.2), "dark_grey")                   # vent
     # aerial, bent in the crash
-    m.tube(P(-3.0, 3.9, 0.9), P(-3.0 if intact else -3.5, 5.2, 0.9), 0.03, "metal_light", segs=5)
-    m.cyl(0.35, 0.12, P(-4.2, 4.0, -0.7), "dark_grey", segs=8)                  # sensor dome base
-    m.cyl(0.25, 0.16, P(-4.2, 4.1, -0.7), "glass_dark", segs=8, r2=0.12)
+    m.tube(P(-3.0, 3.9, 0.9), P(-3.0 if intact else -3.5, 5.2, 0.9), 0.03, "metal_light")
+    m.cyl(0.35, 0.12, P(-4.2, 4.0, -0.7), "dark_grey")                  # sensor dome base
+    m.lathe(arc(0.25, 0.02, 0, 90, 5, height=0.16), "glass_dark", xf=T(*P(-4.2, 4.0, -0.7)))
 
     # ---- engine block
     gbox(m, (TAIL_X - 0.02, AFT), (FLOOR_Y, ROOF_Y), (-SIDE, SIDE), "panel_grey")
     gbox(m, (TAIL_X, e + 7.4), (0.1, 3.0), (-2.5, 2.5), "dark_grey")
     askew = (e + 8.7, 1.55, -1.25) if intact else (e + 8.55, 1.15, -1.65)       # the second bell is knocked askew
     for z, end in ((1.25, (e + 8.7, 1.55, 1.25)), (-1.25, askew)):
-        m.tube(P(e + 7.4, 1.55, z), P(*end), 0.7, "charcoal", segs=10, r2=0.95)
-        m.tube(P(e + 7.0, 1.55, z), P(e + 7.4, 1.55, z), 0.5, "metal_light", segs=10, r2=0.7)
-    m.tube(P(e + 7.4, 2.6, 0.0), P(e + 8.1, 2.6, 0.0), 0.3, "charcoal", segs=8, r2=0.42)
+        m.tube(P(e + 7.4, 1.55, z), P(*end), 0.7, "charcoal", r2=0.95)
+        m.tube(P(e + 7.0, 1.55, z), P(e + 7.4, 1.55, z), 0.5, "metal_light", r2=0.7)
+    m.tube(P(e + 7.4, 2.6, 0.0), P(e + 8.1, 2.6, 0.0), 0.3, "charcoal", r2=0.42)
     for z in (-2.2, 2.2):                                                       # heat-stained strakes
         gbox(m, (e + 6.2, e + 7.6), (0.4, 2.6), (z - 0.06, z + 0.06), "charcoal")
 

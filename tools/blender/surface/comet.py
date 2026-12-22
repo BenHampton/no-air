@@ -63,7 +63,7 @@ def build():
         for _ in faces:
             roll = rng.random()
             mats.append("emit_ice" if roll < 0.22 else "ice" if roll < 0.7 else "panel_grey")
-        m.add(verts, faces, mats)
+        m.add(verts, faces, mats, smooth=False)
     return m.obj("Comet")
 
 

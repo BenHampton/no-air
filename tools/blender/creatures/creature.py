@@ -65,7 +65,8 @@ REFERENCES = [
 
 # ---------------------------------------------------------------- shape (metres; front is -Y)
 
-LIMB_SEGS = 6
+LIMB_SEGS = 12
+BODY_SEGS = 16
 TILT = 4.0                     # degrees: everything above the waist leans a little to its left (+X)
 WAIST = (0.0, 0.0, 1.78)
 
@@ -93,7 +94,7 @@ ARM_HIGH = [(0.03, -0.02, 1.58), (0.02, -0.10, 0.92), (0.00, -0.12, 0.60)]
 ARM_R = [(0.080, 0.055), (0.062, 0.042), (0.048, 0.016)]
 
 
-def ring(x, y, z, hw, hd, n=6):
+def ring(x, y, z, hw, hd, n=BODY_SEGS):
     return [(x + hw * math.cos(2 * math.pi * k / n), y + hd * math.sin(2 * math.pi * k / n), z) for k in range(n)]
 
 
@@ -112,7 +113,9 @@ def loft(m, rings, mat, xf=None):
 
 def limb(m, points, radii):
     for p1, p2, (r1, r2) in zip(points, points[1:], radii):
-        m.tube(p1, p2, r1, HIDE, segs=LIMB_SEGS, r2=r2)
+        m.tube(p1, p2, r1, HIDE, segs=LIMB_SEGS, r2=r2, bevel=0.0)
+    for p, (r, _) in zip(points, radii):
+        m.sphere(r, p, HIDE, segs=LIMB_SEGS)                # a rounded joint, as thick as the limb below it
 
 
 def build():

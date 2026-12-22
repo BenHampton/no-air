@@ -4,7 +4,7 @@ import sys
 
 sys.dont_write_bytecode = True  # keep __pycache__ out of the repo
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from common import Mesh, R, T, octagon, run  # noqa: E402,F401
+from common import Mesh, R, T, arc, run  # noqa: E402
 
 META = {
     "order": 2,
@@ -58,11 +58,11 @@ def build():
     for i in range(5):                                                     # guarded switches
         m.box((0.045, 0.06, 0.035), (-0.62 + i * 0.07, -0.04, 0.025), "warning" if i == 4 else "dark_grey", xf=shelf)
     m.box((0.1, 0.1, 0.03), (-0.5, 0.07, 0.02), "dark_grey", xf=shelf)     # throttle
-    m.tube((-0.5, 0.07, 0.02), (-0.5, 0.03, 0.14), 0.014, "metal_light", segs=6, xf=shelf)
-    m.box((0.07, 0.04, 0.04), (-0.5, 0.03, 0.15), "charcoal", xf=shelf)
+    m.tube((-0.5, 0.07, 0.02), (-0.5, 0.03, 0.14), 0.014, "metal_light", xf=shelf)
+    m.cyl(0.02, 0.07, (-0.5, 0.03, 0.15), "charcoal", axis="X", xf=shelf)
     m.box((0.12, 0.12, 0.03), (0.5, 0.02, 0.02), "dark_grey", xf=shelf)    # flight stick
-    m.tube((0.5, 0.02, 0.03), (0.5, 0.0, 0.2), 0.018, "charcoal", segs=6, xf=shelf)
-    m.box((0.05, 0.05, 0.07), (0.5, -0.003, 0.22), "charcoal", xf=shelf)
+    m.tube((0.5, 0.02, 0.03), (0.5, 0.0, 0.2), 0.018, "charcoal", xf=shelf)
+    m.lathe(arc(0.025, 0.21, -90, 0, 3) + arc(0.025, 0.23, 0, 90, 3), "charcoal", xf=shelf @ T(0.5, -0.003, 0))
     m.box((0.03, 0.03, 0.02), (0.36, -0.06, 0.02), "emit_red", xf=shelf)
     m.box((0.03, 0.03, 0.02), (0.31, -0.06, 0.02), "emit_green", xf=shelf)
     root = m.obj("ControlConsole")

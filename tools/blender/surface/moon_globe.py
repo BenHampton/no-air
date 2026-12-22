@@ -91,7 +91,7 @@ def build():
         mats.append(shade)
 
     m = Mesh()
-    m.add(verts, faces, mats)
+    m.add(verts, faces, mats, smooth=False)
     return m.obj("MoonGlobe")
 
 

@@ -4,7 +4,7 @@ import sys
 
 sys.dont_write_bytecode = True  # keep __pycache__ out of the repo
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from common import Mesh, R, T, octagon, run  # noqa: E402,F401
+from common import Mesh, R, T, run  # noqa: E402,F401
 
 META = {
     "order": 6,

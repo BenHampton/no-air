@@ -59,13 +59,13 @@ Project facts:
 
 - World scale is 1 unit = 1 metre. The player is 1.8 m tall with eyes at 1.6 m
 - Level geometry is greyboxed with CSG nodes (`use_collision = true`) until real low-poly models replace it
-- Art direction: low-poly, flat shaded, no textures beyond flat colours unless the spec says otherwise
+- Art direction: stylised medium-poly: round things are round and hard edges are lightly bevelled, smooth shaded with hard edges above 50 degrees (`common.py`). Rocks, wreck debris and terrain stay faceted. No textures beyond flat colours unless the spec says otherwise
 
 ## Assets
 
 - Models are made in Blender and exported as glTF binary (`.glb`) into `assets/models/`. Keep the source `.blend` files in `assets/source/`
 - Blender units are metres, +Y forward and +Z up on export (the glTF exporter converts to Godot's Y-up), origin at the base of the object, transforms applied
-- Flat shading, flat-colour materials, no textures unless the spec says otherwise
+- Smooth shading with sharp edges by angle (the `common.py` default; pass `smooth=False` for faceted parts), flat-colour materials, no textures unless the spec says otherwise
 - Collision comes from Godot (simple shapes or the `-col` / `-colonly` name suffixes), not from high-detail meshes
 
 ## Scope rules

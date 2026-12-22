@@ -2,7 +2,8 @@
 
 Every asset script under tools/blender/<category>/<asset>.py defines META and build(), then calls
 run(__file__, build, META). Conventions: metres, +Y is the asset's front, +Z up, origin at the centre
-of the base, flat shading, flat-colour materials.
+of the base, flat-colour materials. Curved surfaces are shaded smooth and edges sharper than
+SHARP_ANGLE stay crisp; boxes get a small rounded bevel that stays inside their stated size.
 
     blender --background --python tools/blender/<category>/<asset>.py
     blender --background --python tools/blender/build_all.py
@@ -88,26 +89,112 @@ def R(axis, degrees):
     return Matrix.Rotation(math.radians(degrees), 4, axis)
 
 
-def octagon(width, height, chamfer):
-    """Chamfered rectangle profile centred on the origin, counter-clockwise."""
-    w, h, c = width / 2, height / 2, chamfer
-    return [(-w + c, -h), (w - c, -h), (w, -h + c), (w, h - c), (w - c, h), (-w + c, h), (-w, h - c), (-w, -h + c)]
+def rounded_rect(width, height, radius, segs=5):
+    """Rectangle profile with quarter-circle corners of `segs` edges, centred on the origin,
+    counter-clockwise. It has the same bounds as the plain rectangle."""
+    w, h = width / 2 - radius, height / 2 - radius
+    points = []
+    for (cx, cy), start in (((w, -h), -90), ((w, h), 0), ((-w, h), 90), ((-w, -h), 180)):
+        for k in range(segs + 1):
+            a = math.radians(start + 90 * k / segs)
+            points.append((cx + radius * math.cos(a), cy + radius * math.sin(a)))
+    return points
+
+
+def door_frame(half_width, height, opening_half, opening_top, radius, sill=None, segs=5):
+    """Profile of a door frame standing on the origin: a rectangle with an opening cut up from its
+    base, the top corners of the opening rounded. With `sill` (the height of a threshold between the
+    posts) the bottom corners are rounded too, on feet that reach in to meet the threshold."""
+    hw, top = opening_half, opening_top
+    quarter = [math.radians(90 * k / segs) for k in range(segs + 1)]
+    points = [(half_width, 0.0), (half_width, height), (-half_width, height), (-half_width, 0.0)]
+    if sill is not None:
+        points += [(-hw + radius, 0.0)]
+        points += [(-hw + radius - radius * math.sin(a), sill + radius - radius * math.cos(a)) for a in quarter]
+    else:
+        points += [(-hw, 0.0)]
+    points += [(-hw + radius - radius * math.cos(a), top - radius + radius * math.sin(a)) for a in quarter]
+    points += [(hw - radius + radius * math.sin(a), top - radius + radius * math.cos(a)) for a in quarter]
+    if sill is not None:
+        points += [(hw - radius + radius * math.cos(a), sill + radius - radius * math.sin(a)) for a in quarter]
+        points += [(hw - radius, 0.0)]
+    else:
+        points += [(hw, 0.0)]
+    return points
+
+
+def arc(radius, z, start, end, steps=6, centre=0.0, height=None):
+    """Lathe profile points on an arc in the (radius, z) plane: the arc has its centre at (centre, z)
+    and runs from angle `start` to `end` in degrees, 0 pointing outwards and 90 up. `height` is its
+    radius along z when that differs from `radius` (a flattened or stretched dome)."""
+    height = radius if height is None else height
+    points = []
+    for k in range(steps + 1):
+        a = math.radians(start + (end - start) * k / steps)
+        points.append((max(0.0, centre + radius * math.cos(a)), z + height * math.sin(a)))
+    return points
+
+
+def round_segs(radius):
+    """Sides for a circle of this radius: enough that it reads as round at arm's length."""
+    for limit, segs in ROUND_SEGS:
+        if radius <= limit:
+            return segs
+    return ROUND_SEGS_MAX
 
 
 # ---------------------------------------------------------------- mesh builder
 
+SHARP_ANGLE = 50.0      # degrees: an edge bent further than this is a hard edge. Above 45 so that a
+#                         chamfer shades as a rounded corner; a hexagon (60) and a box (90) stay crisp
+NORMAL_WEIGHT = 80      # weighted normals: large faces keep their own normal, so flat panels stay flat
+BOX_BEVEL = 0.03        # largest automatic box bevel, metres
+BOX_BEVEL_SHARE = 0.18  # automatic bevel as a share of the box's smallest side
+BOX_BEVEL_MIN = 0.004   # a bevel smaller than this is not worth its triangles: the box stays plain
+BOX_BEVEL_ROUND = 0.01  # a bevel at least this wide gets two segments
+# (largest radius, sides) for round_segs()
+ROUND_SEGS = [(0.012, 8), (0.04, 12), (0.12, 16), (0.35, 24), (1.0, 32)]
+ROUND_SEGS_MAX = 48
+
 _ORIGINS = {}
 
 
+def _auto_bevel(thickness):
+    """(bevel, segments) for a solid whose smallest side is `thickness`; (0, 0) for a thin plate."""
+    bevel = min(BOX_BEVEL, BOX_BEVEL_SHARE * thickness)
+    if bevel < BOX_BEVEL_MIN:
+        return 0.0, 0
+    return bevel, 2 if bevel >= BOX_BEVEL_ROUND else 1
+
+
+def _bevelled(verts, faces, bevel, segs):
+    """Round every edge of a closed solid sharper than SHARP_ANGLE inwards; returns (verts, faces)."""
+    bm = bmesh.new()
+    bm_verts = [bm.verts.new(v) for v in verts]
+    for f in faces:
+        bm.faces.new([bm_verts[i] for i in f])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    limit = math.radians(SHARP_ANGLE)
+    edges = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle() > limit]
+    bmesh.ops.bevel(bm, geom=edges, offset=bevel, offset_type="OFFSET", segments=segs, profile=0.5,
+                    affect="EDGES", clamp_overlap=True)
+    bm.verts.index_update()
+    out = [tuple(v.co) for v in bm.verts], [tuple(v.index for v in f.verts) for f in bm.faces]
+    bm.free()
+    return out
+
+
 class Mesh:
-    """Collects flat-shaded primitives, each with a palette key, then becomes one object."""
+    """Collects primitives, each with a palette key, then becomes one object. Faces are shaded smooth
+    with hard edges above SHARP_ANGLE unless they are added with smooth=False (rocks, debris)."""
 
     def __init__(self):
         self.verts = []
         self.faces = []
         self.mats = []
+        self.smooth = []
 
-    def add(self, verts, faces, mats, xf=None):
+    def add(self, verts, faces, mats, xf=None, smooth=True):
         base = len(self.verts)
         for v in verts:
             v = Vector(v)
@@ -115,44 +202,72 @@ class Mesh:
         for i, f in enumerate(faces):
             self.faces.append([base + j for j in f])
             self.mats.append(mats if isinstance(mats, str) else mats[i])
+            self.smooth.append(smooth)
 
-    def box(self, size, center, mat, rot=None, xf=None):
-        """Axis-aligned box; rot is XYZ Euler degrees about its centre; xf is applied last."""
+    def box(self, size, center, mat, rot=None, xf=None, bevel=None, bevel_segs=None):
+        """Axis-aligned box; rot is XYZ Euler degrees about its centre; xf is applied last. Its edges
+        are rounded inwards by `bevel` metres (0 for none), so the box keeps its size. By default the
+        bevel follows the smallest side, and thin plates stay plain."""
+        auto_bevel, auto_segs = _auto_bevel(min(size))
+        bevel = auto_bevel if bevel is None else min(bevel, 0.49 * min(size))
         sx, sy, sz = (s / 2 for s in size)
         verts = [(x, y, z) for x in (-sx, sx) for y in (-sy, sy) for z in (-sz, sz)]
         faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+        if bevel > 0.0:
+            verts, faces = _bevelled(verts, faces, bevel, bevel_segs or auto_segs or 2)
         m = T(*center)
         if rot:
             m = m @ R("Z", rot[2]) @ R("Y", rot[1]) @ R("X", rot[0])
         self.add(verts, faces, mat, xf @ m if xf else m)
 
-    def tube(self, p1, p2, r, mat, segs=8, r2=None, xf=None):
-        """Capped cylinder or cone frustum from p1 to p2."""
+    def tube(self, p1, p2, r, mat, segs=None, r2=None, xf=None, bevel=None, bevel_segs=None):
+        """Capped cylinder or cone frustum from p1 to p2. segs defaults to round_segs(); pass a small
+        number for a deliberate polygon (a hexagonal nut, a square post). The rims are rounded inwards
+        by `bevel` metres (0 for none), as for box(); a large bevel makes a sausage-ended limb."""
         p1, p2 = Vector(p1), Vector(p2)
         r2 = r if r2 is None else r2
+        segs = segs or round_segs(max(r, r2))
+        length = (p2 - p1).length
+        auto_bevel, auto_segs = _auto_bevel(min(2 * r, 2 * r2, length))
+        bevel = auto_bevel if bevel is None else bevel
+        bevel = min(bevel, 0.9 * min(r, r2), 0.49 * length)
+        steps = (bevel_segs or auto_segs or 2) if bevel > 0.0 else 0
         d = (p2 - p1).normalized()
         up = Vector((0, 0, 1)) if abs(d.z) < 0.99 else Vector((1, 0, 0))
         u = d.cross(up).normalized()
         v = d.cross(u)
+        # rings of (distance along the axis, radius): a quarter-round rim, the wall, a quarter-round rim
+        rings = []
+        for j in range(steps):
+            a = math.pi / 2 * j / steps
+            rings.append((bevel * (1 - math.cos(a)), r - bevel * (1 - math.sin(a))))
+        rings += [(bevel, r), (length - bevel, r2)]
+        for j in range(steps - 1, -1, -1):
+            a = math.pi / 2 * j / steps
+            rings.append((length - bevel * (1 - math.cos(a)), r2 - bevel * (1 - math.sin(a))))
         verts = []
-        for p, rad in ((p1, r), (p2, r2)):
+        for along, rad in rings:
             for k in range(segs):
                 a = 2 * math.pi * (k + 0.5) / segs
-                verts.append(p + rad * (math.cos(a) * u + math.sin(a) * v))
-        faces = [(k, (k + 1) % segs, segs + (k + 1) % segs, segs + k) for k in range(segs)]
+                verts.append(p1 + along * d + rad * (math.cos(a) * u + math.sin(a) * v))
+        faces = []
+        for i in range(len(rings) - 1):
+            a, b = i * segs, (i + 1) * segs
+            faces += [(a + k, a + (k + 1) % segs, b + (k + 1) % segs, b + k) for k in range(segs)]
         faces.append(tuple(range(segs)))
-        faces.append(tuple(range(segs, 2 * segs)))
+        faces.append(tuple(range((len(rings) - 1) * segs, len(rings) * segs)))
         self.add(verts, faces, mat, xf)
 
-    def cyl(self, r, depth, center, mat, axis="Z", segs=8, r2=None, xf=None):
+    def cyl(self, r, depth, center, mat, axis="Z", segs=None, r2=None, xf=None, bevel=None, bevel_segs=None):
         """Cylinder centred on `center` along a main axis."""
         h = Vector({"X": (1, 0, 0), "Y": (0, 1, 0), "Z": (0, 0, 1)}[axis]) * (depth / 2)
         c = Vector(center)
-        self.tube(c - h, c + h, r, mat, segs, r2, xf)
+        self.tube(c - h, c + h, r, mat, segs, r2, xf, bevel, bevel_segs)
 
-    def prism(self, profile, depth, mat, plane="XZ", taper=1.0, xf=None):
+    def prism(self, profile, depth, mat, plane="XZ", taper=1.0, xf=None, bevel=None, bevel_segs=None):
         """Extrude a 2D profile. plane XZ extrudes along Y, XY along Z, YZ along X; centred on the
-        extrusion axis. taper scales the far cap about the profile origin."""
+        extrusion axis. taper scales the far cap about the profile origin. The cap edges and the hard
+        corners of the profile are rounded inwards by `bevel` metres (0 for none), as for box()."""
         n = len(profile)
         place = {
             "XZ": lambda a, b, e: (a, e, b),
@@ -164,12 +279,17 @@ class Mesh:
         faces = [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)]
         faces.append(tuple(range(n)))
         faces.append(tuple(range(n, 2 * n)))
+        auto_bevel, auto_segs = _auto_bevel(depth)
+        bevel = auto_bevel if bevel is None else bevel
+        if bevel > 0.0:
+            verts, faces = _bevelled(verts, faces, bevel, bevel_segs or auto_segs or 2)
         self.add(verts, faces, mat, xf)
 
-    def lathe(self, profile, mat, segs=12, xf=None):
+    def lathe(self, profile, mat, segs=None, xf=None):
         """Revolve (radius, z) points about Z. Radius 0 makes a pole; open ends are capped; a profile that
         returns to its first point makes a ring. mat is one
-        key or one per profile segment. A flat facet faces +Y."""
+        key or one per profile segment. A flat facet faces +Y. segs defaults to round_segs()."""
+        segs = segs or round_segs(max(r for r, _ in profile))
         step = 2 * math.pi / segs
         phase = math.pi / 2 - step / 2
         closed = tuple(profile[0]) == tuple(profile[-1])
@@ -203,6 +323,24 @@ class Mesh:
                 mats.append(m)
         self.add(verts, faces, mats, xf)
 
+    def sphere(self, r, center, mat, segs=None, xf=None):
+        """Ball of radius r. segs defaults to round_segs()."""
+        segs = segs or round_segs(r)
+        m = T(*center)
+        self.lathe(arc(r, 0.0, -90, 90, max(4, segs // 2)), mat, segs, xf @ m if xf else m)
+
+    def torus(self, radius, r, mat, xf=None):
+        """Ring of tube radius r about Z, centred on the origin: a handwheel rim, a seal, a hoop."""
+        steps = round_segs(r)
+        self.lathe(arc(r, 0.0, 0, 360, steps, centre=radius)[:-1] + [(radius + r, 0.0)], mat, xf=xf)
+
+    def pipe(self, points, r, mat, segs=None, xf=None):
+        """Run of tube through the points, with a ball at every bend so the corners are rounded."""
+        for a, b in zip(points, points[1:]):
+            self.tube(a, b, r, mat, segs, xf=xf, bevel=0.0)
+        for p in points[1:-1]:
+            self.sphere(r, p, mat, segs, xf)
+
     def obj(self, name, parent=None, origin=(0.0, 0.0, 0.0)):
         """Create the object. origin is the pivot in asset space; rotation and scale stay identity."""
         origin = Vector(origin)
@@ -211,17 +349,28 @@ class Mesh:
         keys = list(dict.fromkeys(self.mats))
         for k in keys:
             me.materials.append(material(k))
-        for poly, k in zip(me.polygons, self.mats):
+        for poly, k, smooth in zip(me.polygons, self.mats, self.smooth):
             poly.material_index = keys.index(k)
-            poly.use_smooth = False
+            poly.use_smooth = smooth
         bm = bmesh.new()
         bm.from_mesh(me)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        limit = math.radians(SHARP_ANGLE)
+        for edge in bm.edges:
+            flat = any(not f.smooth for f in edge.link_faces)
+            edge.smooth = not flat and len(edge.link_faces) == 2 and edge.calc_face_angle() <= limit
         bm.to_mesh(me)
         bm.free()
         me.validate()
         ob = bpy.data.objects.new(name, me)
         bpy.context.scene.collection.objects.link(ob)
+        if any(self.smooth):
+            modifier = ob.modifiers.new("WeightedNormal", "WEIGHTED_NORMAL")
+            modifier.mode = "FACE_AREA"
+            modifier.weight = NORMAL_WEIGHT
+            modifier.keep_sharp = True
+            with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+                bpy.ops.object.modifier_apply(modifier=modifier.name)
         if parent:
             ob.parent = parent
             ob.location = origin - _ORIGINS[parent.name]
@@ -313,7 +462,7 @@ def render_preview(root, path, scale=None, lift=0.0, wall=False):
 
     def extra(name, size, center):
         m = Mesh()
-        m.box(size, center, "panel_grey")
+        m.box(size, center, "panel_grey", bevel=0.0)
         ob = m.obj(name)
         ob.data.materials.clear()
         ob.data.materials.append(grey)

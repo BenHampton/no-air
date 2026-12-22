@@ -1,10 +1,10 @@
-"""Airlock door: frame with chamfered opening, hinged pressure leaf with porthole and hand wheel."""
+"""Airlock door: frame with rounded opening, hinged pressure leaf with porthole and hand wheel."""
 import os
 import sys
 
 sys.dont_write_bytecode = True  # keep __pycache__ out of the repo
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from common import Mesh, R, T, octagon, run  # noqa: E402,F401
+from common import Mesh, R, T, door_frame, rounded_rect, run  # noqa: E402
 
 META = {
     "order": 4,
@@ -26,15 +26,11 @@ HW, Z0, Z1 = 0.5, 0.1, 1.95   # opening half-width, bottom, top
 
 def build():
     m = Mesh()
+    c = 0.16                              # corner radius of the rounded-square opening
+    m.prism(door_frame(0.7, 2.1, HW, Z1, c, sill=Z0), 0.3, "panel_grey")
     for sx in (-1, 1):
-        m.box((0.2, 0.3, 2.1), (sx * 0.6, 0, 1.05), "panel_grey")
         m.box((0.06, 0.012, 1.3), (sx * 0.6, 0.154, 1.0), "warning")
-    m.box((1.0, 0.3, 0.15), (0, 0, 2.025), "panel_grey")
-    m.box((1.0, 0.3, 0.1), (0, 0, 0.05), "dark_grey")
-    c = 0.16
-    for sx in (-1, 1):                    # corner gussets give the rounded-square opening
-        for z, sz in ((Z0, 1), (Z1, -1)):
-            m.prism([(sx * HW, z), (sx * (HW - c), z), (sx * HW, z + sz * c)], 0.3, "panel_grey")
+    m.box((2 * (HW - c), 0.3, Z0), (0, 0, Z0 / 2), "dark_grey", bevel=0.0)
     for z in (0.5, 1.55):                 # hinges
         m.box((0.08, 0.06, 0.16), (-HW - 0.01, 0.08, z), "dark_grey")
     m.box((0.3, 0.02, 0.09), (0, 0.155, 2.025), "charcoal")
@@ -47,25 +43,24 @@ def build():
     leaf = Mesh()
     lw, lz0, lz1 = HW - 0.015, Z0 + 0.015, Z1 - 0.015
     zc = (lz0 + lz1) / 2
-    leaf.prism(octagon(2 * lw, lz1 - lz0, c - 0.01), 0.1, "hull_white", xf=T(0, 0, zc))
+    leaf.prism(rounded_rect(2 * lw, lz1 - lz0, c - 0.01), 0.1, "hull_white", xf=T(0, 0, zc))
     for side in (1, -1):
-        leaf.prism(octagon(0.74, 1.5, 0.1), 0.03, "panel_grey", xf=T(0, side * 0.06, zc))
-        leaf.cyl(0.15, 0.03, (0, side * 0.08, 1.5), "dark_grey", axis="Y", segs=8)
-        leaf.cyl(0.11, 0.03, (0, side * 0.085, 1.5), "glass_dark", axis="Y", segs=8)
+        leaf.prism(rounded_rect(0.74, 1.5, 0.1), 0.03, "panel_grey", xf=T(0, side * 0.06, zc))
+        leaf.cyl(0.15, 0.03, (0, side * 0.08, 1.5), "dark_grey", axis="Y")
+        leaf.cyl(0.11, 0.03, (0, side * 0.085, 1.5), "glass_dark", axis="Y")
         leaf.box((0.6, 0.012, 0.1), (0, side * 0.078, 0.42), "warning")
     leaf.box((0.86, 0.03, 0.06), (0, 0.085, 1.0), "dark_grey")    # latch bars
     leaf.box((0.06, 0.03, 0.8), (0, 0.085, 0.9), "dark_grey")
-    leaf.cyl(0.07, 0.05, (0, 0.1, 1.0), "charcoal", axis="Y", segs=8)
+    leaf.cyl(0.07, 0.05, (0, 0.1, 1.0), "charcoal", axis="Y")
     leaf.box((0.04, 0.05, 0.3), (0.3, -0.09, 1.0), "charcoal")    # outer pull handle
     leaf_ob = leaf.obj("Leaf", root, origin=(-lw, 0, lz0))
 
     wheel = Mesh()
-    ring = [(0.17, -0.015), (0.2, -0.015), (0.2, 0.015), (0.17, 0.015), (0.17, -0.015)]
     wxf = T(0, 0.15, 1.0) @ R("X", -90)
-    wheel.lathe(ring, "warning", segs=8, xf=wxf)
+    wheel.torus(0.185, 0.015, "warning", xf=wxf)
     for a in (0, 60, 120):
         wheel.box((0.36, 0.02, 0.03), (0, 0.15, 1.0), "metal_light", rot=(0, a, 0))
-    wheel.cyl(0.04, 0.05, (0, 0.14, 1.0), "metal_light", axis="Y", segs=8)
+    wheel.cyl(0.04, 0.05, (0, 0.14, 1.0), "metal_light", axis="Y")
     wheel.obj("Wheel", leaf_ob, origin=(0, 0.15, 1.0))
     return root
 

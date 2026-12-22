@@ -7,7 +7,7 @@ from mathutils import Vector
 
 sys.dont_write_bytecode = True  # keep __pycache__ out of the repo
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from common import Mesh, R, T, octagon, run  # noqa: E402
+from common import Mesh, R, T, rounded_rect, run  # noqa: E402
 
 META = {
     "order": 4,
@@ -40,9 +40,9 @@ HIP_X = 0.11
 
 NECK_Z = 1.495
 HELMET_LEAN = 10.0          # degrees the helmet tips forward
-TORSO_SEGS = 12
-LIMB_SEGS = 6
-VISOR_FACETS = (0, 1, 2, 10, 11)   # the five front facets of the 12-sided helmet: a 150 degree wrap
+TORSO_SEGS = 24
+VISOR_FACETS = (0, 1, 2, 3, 4, 20, 21, 22, 23)   # the nine front facets of the 24-sided helmet: a 135 degree wrap
+HELMET_FINE = 3             # rows the helmet is rounded with, per row of HELMET
 
 # (z, half width, half depth, y centre) sections, bottom to top
 PELVIS = [(0.83, 0.09, 0.085, 0.0), (0.88, 0.168, 0.115, 0.0), (0.96, 0.178, 0.12, 0.0), (1.03, 0.16, 0.112, 0.0)]
@@ -56,7 +56,8 @@ HELMET = [
     (0.01, 0.112, 0.118, 0.005), (0.045, 0.136, 0.165, 0.02), (0.12, 0.15, 0.2, 0.034),
     (0.21, 0.15, 0.2, 0.03), (0.285, 0.124, 0.162, 0.012), (0.325, 0.068, 0.09, 0.0), (0.337, 0.0, 0.0, 0.0),
 ]
-SUN_VISOR_Z = (0.14, 0.21, 0.285)   # helmet-frame heights the gold visor covers
+SUN_VISOR_Z = (0.14, 0.285)         # helmet-frame heights the gold visor covers, bottom and top
+SUN_VISOR_ROWS = 7
 
 
 def _angle(k, segs):
@@ -73,6 +74,23 @@ def section_at(sections, z):
             return tuple(a[i] + (b[i] - a[i]) * t for i in (1, 2, 3))
     edge = sections[0] if z < sections[0][0] else sections[-1]
     return edge[1:]
+
+
+def rounded(sections, fine):
+    """The same sections with `fine` rows per row, on a smooth curve through the originals."""
+    def point(i):
+        return sections[min(max(i, 0), len(sections) - 1)]
+
+    out = []
+    for i in range(len(sections) - 1):
+        p0, p1, p2, p3 = point(i - 1), point(i), point(i + 1), point(i + 2)
+        for j in range(fine):
+            t = j / fine
+            out.append(tuple(
+                0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
+                for a, b, c, d in zip(p0, p1, p2, p3)))
+    out.append(sections[-1])
+    return out
 
 
 def surface_point(sections, z, angle, offset=0.0):
@@ -140,20 +158,6 @@ def shell(m, outer, inner, mat, wrap=False, xf=None):
     m.add(verts, faces, mat, xf)
 
 
-def ball(m, center, r, mat, segs=LIMB_SEGS, bands=3):
-    profile = [(r * math.sin(math.pi * j / bands), -r * math.cos(math.pi * j / bands)) for j in range(bands + 1)]
-    profile[0], profile[-1] = (0.0, -r), (0.0, r)
-    m.lathe(profile, mat, segs=segs, xf=T(*center))
-
-
-def hose(m, points, r, mat):
-    """Tube through the points; each run overshoots its ends a little so the bends stay closed."""
-    points = [Vector(p) for p in points]
-    for a, b in zip(points, points[1:]):
-        over = (b - a).normalized() * r * 0.5
-        m.tube(a - over, b + over, r, mat, segs=6)
-
-
 def build_body():
     m = Mesh()
     loft(m, PELVIS, ["suit_tan", "hull_white", "hull_white"])
@@ -161,40 +165,43 @@ def build_body():
     m.box((0.07, 0.03, 0.05), (0, 0.118, 1.02), "metal_light")                                  # buckle
     loft(m, TORSO, ["suit_tan"] * 4 + ["hull_white"] * 4)                                       # soft waist, hard chest
     for sx in (-1, 1):
-        m.cyl(0.066, 0.07, (sx * 0.195, 0, SHOULDER_Z), "metal_light", axis="X", segs=8)   # shoulder bearing
+        m.cyl(0.066, 0.07, (sx * 0.195, 0, SHOULDER_Z), "metal_light", axis="X")   # shoulder bearing
 
     # chest slate, high on the left chest, and the air inlet low on the right
     slate = T(-0.078, 0.128, 1.335) @ R("Z", 20) @ R("X", -8)
     m.box((0.14, 0.05, 0.105), (0, -0.005, 0), "dark_grey", xf=slate)
     m.box((0.105, 0.016, 0.07), (-0.008, 0.024, 0.006), "glass_dark", xf=slate)
     m.box((0.018, 0.016, 0.018), (0.056, 0.024, 0.03), "emit_green", xf=slate)
-    m.cyl(0.032, 0.05, (0.158, 0.035, 1.17), "metal_light", axis="X", segs=LIMB_SEGS)
-    hose(m, [(0.186, 0.035, 1.17), (0.19, -0.06, 1.12), (0.13, -0.15, 1.09)], 0.02, "charcoal")
+    m.cyl(0.032, 0.05, (0.158, 0.035, 1.17), "metal_light", axis="X")
+    m.pipe([(0.186, 0.035, 1.17), (0.19, -0.06, 1.12), (0.13, -0.15, 1.09)], 0.02, "charcoal")
 
     # backpack: slim, tapered to the rear, worn low
-    m.prism(octagon(0.3, 0.42, 0.06), 0.18, "panel_grey", taper=0.84, xf=T(0, -0.18, 1.19) @ R("Z", 180))
-    m.cyl(0.048, 0.25, (0, -0.165, 1.42), "metal_light", axis="X", segs=LIMB_SEGS)             # top tank
+    m.prism(rounded_rect(0.3, 0.42, 0.06), 0.18, "panel_grey", taper=0.84, xf=T(0, -0.18, 1.19) @ R("Z", 180))
+    m.cyl(0.048, 0.25, (0, -0.165, 1.42), "metal_light", axis="X")             # top tank
     m.box((0.17, 0.02, 0.17), (0, -0.272, 1.15), "dark_grey")                                   # radiator panel
     for z in (1.115, 1.185):
         m.box((0.13, 0.02, 0.022), (0, -0.282, z), "charcoal")
-    hose(m, [(0.085, -0.2, 1.42), (0.11, -0.245, 1.53), (0.045, -0.2, 1.6)], 0.02, "charcoal")
+    m.pipe([(0.085, -0.2, 1.42), (0.11, -0.245, 1.53), (0.045, -0.2, 1.6)], 0.02, "charcoal")
 
     # helmet: long, tipped forward, wrap-around visor with the gold sun visor half down
     head = T(0, 0, NECK_Z) @ R("X", -HELMET_LEAN)
     m.cyl(0.128, 0.04, (0, 0.004, 0.0), "metal_light", segs=TORSO_SEGS, xf=head)                # neck ring
-    loft(m, HELMET, lambda band, facet: "glass_dark" if band in (1, 2) and facet in VISOR_FACETS else "hull_white",
-         xf=head)
-    columns = [_angle(k, TORSO_SEGS) for k in range(-2, 4)]
-    shell(m, [[surface_point(HELMET, z, a, 0.016) for a in columns] for z in SUN_VISOR_Z],
-          [[surface_point(HELMET, z, a, 0.002) for a in columns] for z in SUN_VISOR_Z], "visor_gold", xf=head)
+    helmet = rounded(HELMET, HELMET_FINE)
+    loft(m, helmet, lambda band, facet: ("glass_dark" if band // HELMET_FINE in (1, 2) and facet in VISOR_FACETS
+                                         else "hull_white"), xf=head)
+    columns = [_angle(k, TORSO_SEGS) for k in range(-4, 6)]
+    low, high = SUN_VISOR_Z
+    rows = [low + (high - low) * j / (SUN_VISOR_ROWS - 1) for j in range(SUN_VISOR_ROWS)]
+    shell(m, [[surface_point(helmet, z, a, 0.016) for a in columns] for z in rows],
+          [[surface_point(helmet, z, a, 0.002) for a in columns] for z in rows], "visor_gold", xf=head)
     m.box((0.13, 0.05, 0.1), (0, -0.165, 0.1), "panel_grey", xf=head)                           # rear vent
-    m.cyl(0.04, 0.03, (0.15, 0.03, 0.17), "metal_light", axis="X", segs=LIMB_SEGS, xf=head)     # visor pivot
+    m.cyl(0.04, 0.03, (0.15, 0.03, 0.17), "metal_light", axis="X", xf=head)     # visor pivot
 
     # scope pod on the left of the helmet
     m.box((0.04, 0.06, 0.05), (-0.168, 0.03, 0.195), "dark_grey", xf=head)
-    m.tube((-0.2, -0.05, 0.215), (-0.2, 0.12, 0.215), 0.03, "dark_grey", segs=8, xf=head)
-    m.tube((-0.2, 0.12, 0.215), (-0.2, 0.165, 0.215), 0.038, "metal_light", segs=8, xf=head)
-    m.tube((-0.2, 0.15, 0.215), (-0.2, 0.171, 0.215), 0.028, "glass_dark", segs=8, xf=head)
+    m.tube((-0.2, -0.05, 0.215), (-0.2, 0.12, 0.215), 0.03, "dark_grey", xf=head)
+    m.tube((-0.2, 0.12, 0.215), (-0.2, 0.165, 0.215), 0.038, "metal_light", xf=head)
+    m.tube((-0.2, 0.15, 0.215), (-0.2, 0.171, 0.215), 0.028, "glass_dark", xf=head)
     m.box((0.035, 0.05, 0.035), (-0.192, 0.085, 0.16), "panel_grey", xf=head)                   # range lamp
     m.box((0.022, 0.014, 0.022), (-0.192, 0.113, 0.16), "emit_amber", xf=head)
 
@@ -218,7 +225,7 @@ def build_markings(root, satchel):
             outer[row].append(surface_point(TORSO, z + dz, a, 0.01))
             inner[row].append(surface_point(TORSO, z + dz, a, -0.02))
     shell(m, outer, inner, "crew_teal", wrap=True)
-    m.tube((-0.16, -0.02, 1.14), satchel @ Vector((0.01, 0.03, 0.08)), 0.02, "crew_teal", segs=4)   # satchel strap
+    m.tube((-0.16, -0.02, 1.14), satchel @ Vector((0.01, 0.03, 0.08)), 0.02, "crew_teal")   # satchel strap
     m.box((0.095, 0.2, 0.025), (0, 0, 0.09), "crew_teal", xf=satchel)                           # satchel flap
     m.box((0.02, 0.2, 0.09), (-0.045, 0, 0.045), "crew_teal", xf=satchel)
     m.box((0.262, 0.02, 0.055), (0, -0.267, 1.33), "crew_teal")                                 # backpack band
@@ -228,19 +235,19 @@ def build_markings(root, satchel):
 def build_arm(root, sx, side):
     x = sx * SHOULDER_X
     arm = Mesh()
-    ball(arm, (x, 0, SHOULDER_Z), 0.072, "hull_white", segs=8, bands=4)
+    arm.sphere(0.072, (x, 0, SHOULDER_Z), "hull_white")
     arm.lathe(
         [(0.056, 1.37), (0.066, 1.345), (0.055, 1.32), (0.061, 1.315), (0.055, 1.16), (0.05, 1.15), (0.061, 1.125),
          (0.05, 1.1)],
-        ["suit_tan"] * 2 + ["hull_white"] * 2 + ["suit_tan"] * 3, segs=LIMB_SEGS, xf=T(x, 0, 0))
-    ball(arm, (x, 0, ELBOW_Z), 0.054, "suit_tan")
+        ["suit_tan"] * 2 + ["hull_white"] * 2 + ["suit_tan"] * 3, xf=T(x, 0, 0))
+    arm.sphere(0.054, (x, 0, ELBOW_Z), "suit_tan")
     arm_ob = arm.obj("Arm" + side, root, origin=(x, 0, SHOULDER_Z))
 
     fore = Mesh()
     fore.lathe(
         [(0.05, 1.1), (0.06, 1.075), (0.05, 1.05), (0.056, 1.045), (0.048, 0.875), (0.046, 0.85), (0.04, 0.815)],
-        ["suit_tan"] * 2 + ["crew_teal"] * 2 + ["dark_grey"] * 2, segs=LIMB_SEGS, xf=T(x, 0, 0))
-    fore.cyl(0.054, 0.03, (x, 0, 0.862), "metal_light", segs=LIMB_SEGS)                         # wrist ring
+        ["suit_tan"] * 2 + ["crew_teal"] * 2 + ["dark_grey"] * 2, xf=T(x, 0, 0))
+    fore.cyl(0.054, 0.03, (x, 0, 0.862), "metal_light")                         # wrist ring
     fore.box((0.046, 0.086, 0.085), (x, 0.006, 0.785), "dark_grey")                             # palm
     fore.box((0.04, 0.08, 0.075), (x - sx * 0.008, 0.012, 0.715), "charcoal", rot=(8, sx * 12, 0))   # mitt
     fore.box((0.03, 0.035, 0.065), (x - sx * 0.012, 0.058, 0.768), "charcoal", rot=(24, 0, 0))  # thumb
@@ -253,11 +260,11 @@ def build_arm(root, sx, side):
 def build_leg(root, sx, side):
     x = sx * HIP_X
     leg = Mesh()
-    ball(leg, (x, 0, HIP_Z), 0.09, "suit_tan")
+    leg.sphere(0.09, (x, 0, HIP_Z), "suit_tan")
     leg.lathe(
         [(0.09, 0.905), (0.092, 0.85), (0.087, 0.845), (0.072, 0.575), (0.065, 0.565), (0.077, 0.535), (0.064, 0.5)],
-        ["suit_tan"] + ["hull_white"] * 2 + ["suit_tan"] * 3, segs=LIMB_SEGS, xf=T(x, 0, 0))
-    ball(leg, (x, 0, KNEE_Z), 0.068, "suit_tan")
+        ["suit_tan"] + ["hull_white"] * 2 + ["suit_tan"] * 3, xf=T(x, 0, 0))
+    leg.sphere(0.068, (x, 0, KNEE_Z), "suit_tan")
     if sx > 0:
         leg.box((0.03, 0.095, 0.13), (x + 0.07, 0, 0.72), "suit_tan", rot=(0, -3, 0))           # thigh pocket
     leg_ob = leg.obj("Leg" + side, root, origin=(x, 0, HIP_Z))
@@ -266,7 +273,7 @@ def build_leg(root, sx, side):
     shin.lathe(
         [(0.064, 0.5), (0.076, 0.47), (0.064, 0.44), (0.07, 0.435), (0.072, 0.36), (0.055, 0.17), (0.064, 0.15),
          (0.055, 0.125)],
-        ["suit_tan"] * 2 + ["hull_white"] * 3 + ["suit_tan"] * 2, segs=LIMB_SEGS, xf=T(x, 0, 0))
+        ["suit_tan"] * 2 + ["hull_white"] * 3 + ["suit_tan"] * 2, xf=T(x, 0, 0))
     shin.box((0.072, 0.03, 0.1), (x, 0.057, 0.385), "crew_teal", rot=(-2, 0, 0))                # knee patch
     boot = T(x, 0, 0)
     shin.prism([(-0.078, 0.03), (0.165, 0.03), (0.182, 0.065), (0.13, 0.105), (0.065, 0.135), (-0.078, 0.135)],

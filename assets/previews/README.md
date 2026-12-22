@@ -14,7 +14,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/ship_interior/air_generator.glb` (source `assets/source/ship_interior/air_generator.blend`, script `tools/blender/ship_interior/air_generator.py`)
 - Dimensions: 1.60 x 1.01 x 2.01 m
-- Triangles: 918
+- Triangles: 4310
 - Based on: ISS Oxygen Generation System rack (a 2.0 x 1.05 x 0.86 m standard payload rack holding an electrolysis cell stack in a pressure dome, plumbing and a power supply), laid out as a skid-mounted industrial unit with a hand pump pedestal
 - Separate child objects: `AlarmLight`, `Button`, `GaugeFill`, `StatusLight`
 - Notes: `Button` moves down along its local Z. `GaugeFill` has its origin at the bottom of the bar, so scaling it on Z shows charge. `StatusLight` and `AlarmLight` are emissive and can be recoloured.
@@ -29,7 +29,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/ship_interior/control_console.glb` (source `assets/source/ship_interior/control_console.blend`, script `tools/blender/ship_interior/control_console.py`)
 - Dimensions: 1.54 x 0.77 x 1.05 m
-- Triangles: 368
+- Triangles: 1236
 - Based on: Soyuz descent-module cosmonaut console (Neptun family): one front panel carrying multifunction displays above rows of keys and guarded switches, here widened into a two-seat cockpit desk
 - Separate child objects: `Screen`
 - Notes: The operator stands or sits on the +Y side. `Screen` is the centre display (the ship computer terminal).
@@ -44,7 +44,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/ship_interior/pilot_seat.glb` (source `assets/source/ship_interior/pilot_seat.blend`, script `tools/blender/ship_interior/pilot_seat.py`)
 - Dimensions: 0.70 x 0.78 x 1.43 m
-- Triangles: 312
+- Triangles: 1808
 - Based on: Soyuz Kazbek shock-absorbing couch (a rigid shell with raised sides and head wings holding a body-moulded liner, mounted on a damper strut), set upright as a cockpit seat
 - Notes: The occupant faces +Y.
 - References:
@@ -58,7 +58,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/ship_interior/airlock_door.glb` (source `assets/source/ship_interior/airlock_door.blend`, script `tools/blender/ship_interior/airlock_door.py`)
 - Dimensions: 1.40 x 0.33 x 2.10 m
-- Triangles: 564
+- Triangles: 3028
 - Based on: ISS common hatch (about 1.27 m square opening with rounded corners, a viewport and a rotating latch handle) and the Apollo lunar module hatches, stretched to the ship's 1.4 x 2.1 m doorway
 - Separate child objects: `Leaf`, `Wheel`, `StatusLight`
 - Notes: Fits the greybox doorways (1.4 x 2.1 m; the bulkhead doorway is 1.2 m wide, so scale or rebuild for that one). `Leaf` pivots about its local Z at the hinge edge; `Wheel` (child of `Leaf`) spins about its local Y; `StatusLight` is emissive.
@@ -73,7 +73,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/ship_interior/emergency_light.glb` (source `assets/source/ship_interior/emergency_light.blend`, script `tools/blender/ship_interior/emergency_light.py`)
 - Dimensions: 0.25 x 0.10 x 0.15 m
-- Triangles: 240
+- Triangles: 656
 - Based on: oval caged marine bulkhead light (real fittings run about 175 x 130 x 100 mm to 254 x 118 mm): cast back plate, lens dome and a wire guard
 - Separate child objects: `Lens`
 - Notes: Wall-mounted, so the origin is the centre of the mounting face (the back, on the XZ plane) and the fitting projects along +Y. The preview shows it on a stand-in wall panel. `Lens` is emissive.
@@ -87,7 +87,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/ship_interior/storage_crate.glb` (source `assets/source/ship_interior/storage_crate.blend`, script `tools/blender/ship_interior/storage_crate.py`)
 - Dimensions: 0.84 x 0.52 x 0.43 m
-- Triangles: 228
+- Triangles: 836
 - Based on: ISS Cargo Transfer Bag sizing (a single CTB is about 0.50 x 0.42 x 0.25 m; this is roughly a double) built as a ribbed hard-shell transit case
 - Separate child objects: `Lid`
 - Notes: `Lid` pivots about its local X at the back hinge line.
@@ -101,7 +101,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/ship_interior/interior_dressing.glb` (source `assets/source/ship_interior/interior_dressing.blend`, script `tools/blender/ship_interior/interior_dressing.py`)
 - Dimensions: 5.40 x 11.50 x 3.03 m
-- Triangles: 5298
+- Triangles: 18370
 - Based on: Spacecraft and submarine interiors after a casualty: exposed frames and ceiling beams, pipe and conduit runs, a dropped air duct, pulled wall panels, a blown junction box and a suit rack with one suit gone (ISS module racks and standoffs, flooded-compartment photographs)
 - Notes: Visual dressing only, written in the coordinates of `scenes/ship/ship.tscn` (x along the ship, nose at -x; y up; the airlock on the +z side) for the interior x -5.7..5.7, y 0.05..3.0, z -2.7..2.7. The nose is at +Y, so the scene turns it to face -X, like the exterior. Nothing is emissive: the wreck is dead apart from the scene's lights and spark points. The airlock chamber, both doorways and the walking routes are left clear, and nothing overhead hangs below 2.1 m where the player can walk. The archway to the aft corridor in the end wall (1.2 wide, 2.1 high) is framed and left open. The suit rack, the fallen duct and the toppled locker get collision boxes in the scene.
 - References:
@@ -115,7 +115,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/ship_interior/section_door.glb` (source `assets/source/ship_interior/section_door.blend`, script `tools/blender/ship_interior/section_door.py`)
 - Dimensions: 1.40 x 0.26 x 2.10 m
-- Triangles: 672
+- Triangles: 2040
 - Based on: Hinged joiner and watertight doors between ship compartments: a steel leaf with pressed stiffening panels, a small sight glass, a lever latch and one dogging bar, lighter than the airlock hatch and worn from use
 - Separate child objects: `Frame`, `Leaf`, `StatusLight`
 - Notes: Fits a 1.4 x 2.1 m doorway in a 0.2 m partition, with a 1.0 m clear opening and no sill. The front is +Y (the corridor side). `Frame`, `Leaf` and `StatusLight` are children of the root; `Leaf` pivots about its local Z at the hinge edge (its origin, on the floor at the -X jamb); `StatusLight` is emissive and shows on both faces of the header.
@@ -129,7 +129,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/ship_interior/fuse_box.glb` (source `assets/source/ship_interior/fuse_box.blend`, script `tools/blender/ship_interior/fuse_box.py`)
 - Dimensions: 0.47 x 0.23 x 0.53 m
-- Triangles: 452
+- Triangles: 756
 - Based on: Open-fronted marine distribution boards and fused knife-switch disconnects: a steel tray with a clip holder for one large cartridge fuse, a throw lever, breakers and a pilot lamp
 - Separate child objects: `Box`, `Lever`, `Socket`, `StatusLight`
 - Notes: Wall-mounted, so the origin is the centre of the mounting face (the back, on the XZ plane) and the box projects along +Y. `Box`, `Socket`, `Lever` and `StatusLight` are children of the root. `Socket` is the empty fuse holder; its origin is where the base of `equipment/fuse` goes, with the fuse upright. `Lever` is modelled down (off) and pivots about its local X at its origin. `StatusLight` is emissive.
@@ -144,7 +144,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/ship_interior/keypad.glb` (source `assets/source/ship_interior/keypad.blend`, script `tools/blender/ship_interior/keypad.py`)
 - Dimensions: 0.23 x 0.05 x 0.33 m
-- Triangles: 220
+- Triangles: 380
 - Based on: Surface-mounted access control keypads (about 120 x 75 mm on a real door), enlarged to read at arm's length in first person: a sealed housing, a 3 x 4 key grid and a one-line display
 - Separate child objects: `Body`, `Screen`
 - Notes: Wall-mounted, so the origin is the centre of the mounting face (the back, on the XZ plane) and the keypad projects along +Y. `Body` and `Screen` are children of the root; `Screen` is emissive.
@@ -158,7 +158,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/ship_interior/aft_dressing.glb` (source `assets/source/ship_interior/aft_dressing.blend`, script `tools/blender/ship_interior/aft_dressing.py`)
 - Dimensions: 5.41 x 11.70 x 2.95 m
-- Triangles: 8516
+- Triangles: 36652
 - Based on: The working spaces behind a small ship's main compartment: a framed passage with a grating walkway, a berthing space of narrow bunks and lockers, a machinery space of pipe runs, gas racks and a switchboard, and a sample laboratory with benches, core tubes, transport cases and one steel examination table (submarine berthing, ISS crew quarters, core repositories)
 - Notes: Visual dressing only, written in the coordinates of `scenes/ship/ship.tscn` like `interior_dressing` and instanced with the same transform (the nose is at +Y). It covers the corridor (x 6..13, z -1..1), crew quarters (z 1.2..2.7), engineering (z -2.7..-1.2) and the survey lab (x 13.2..17.7). Nothing is emissive. The three doorways, the fuse box and keypad positions and a 0.9 m walking strip in every room are left clear, and nothing overhead hangs below 2.1 m where the player can walk. Furniture gets collision boxes in the scene.
 - References:
@@ -174,8 +174,8 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 ![oxygen_tank](equipment/oxygen_tank.png)
 
 - Model: `assets/models/equipment/oxygen_tank.glb` (source `assets/source/equipment/oxygen_tank.blend`, script `tools/blender/equipment/oxygen_tank.py`)
-- Dimensions: 0.17 x 0.16 x 0.60 m
-- Triangles: 348
+- Dimensions: 0.17 x 0.17 x 0.60 m
+- Triangles: 928
 - Based on: 6.8 litre 300 bar composite SCBA breathing cylinder (about 155 to 162 mm diameter and 550 to 650 mm long with its valve)
 - References:
   - <https://survitecgroup.com/media/346490/s_compositecylinders_datasheets.pdf>
@@ -188,7 +188,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/equipment/toolbox.glb` (source `assets/source/equipment/toolbox.blend`, script `tools/blender/equipment/toolbox.py`)
 - Dimensions: 0.55 x 0.21 x 0.25 m
-- Triangles: 360
+- Triangles: 760
 - Based on: 5-tray steel cantilever toolbox, 530 x 200 x 200 mm closed (two lidded top trays over two trays and a base tub, linked by pivot arms on each end)
 - References:
   - <https://lasertools.co.uk/Product/1310/Tool-Box-5-Tray-525mm-22inch>
@@ -201,7 +201,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/equipment/wrench.glb` (source `assets/source/equipment/wrench.blend`, script `tools/blender/equipment/wrench.py`)
 - Dimensions: 0.08 x 0.30 x 0.02 m
-- Triangles: 116
+- Triangles: 580
 - Based on: 12 inch (300 mm) adjustable wrench: about 300 to 311 mm long, 38 to 44 mm jaw capacity, head about 80 mm wide and 17 mm thick
 - Notes: Below the usual triangle range because the item is tiny in view.
 - References:
@@ -215,7 +215,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/equipment/power_cell.glb` (source `assets/source/equipment/power_cell.blend`, script `tools/blender/equipment/power_cell.py`)
 - Dimensions: 0.31 x 0.18 x 0.40 m
-- Triangles: 308
+- Triangles: 772
 - Based on: spacesuit and station battery modules (the EMU Long Life lithium-ion battery and ISS battery replacement units): a sealed cell block in a handling frame with a carry handle and one connector. No published dimensions were found, so the size is set for one-handed carrying
 - Separate child objects: `ChargeIndicator`
 - Notes: `ChargeIndicator` is four emissive bars on the front.
@@ -240,8 +240,8 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 ![fuse](equipment/fuse.png)
 
 - Model: `assets/models/equipment/fuse.glb` (source `assets/source/equipment/fuse.blend`, script `tools/blender/equipment/fuse.py`)
-- Dimensions: 0.07 x 0.07 x 0.20 m
-- Triangles: 172
+- Dimensions: 0.08 x 0.08 x 0.20 m
+- Triangles: 252
 - Based on: Industrial high-rupturing-capacity cartridge fuses (large ferrule types run 50 to 80 mm across and up to 200 mm long): a ceramic barrel between two metal end caps, with an indicator window
 - Notes: Stands upright so it drops into the `Socket` of `ship_interior/fuse_box` at that object's origin. Below the usual triangle range because the item is tiny in view.
 - References:
@@ -254,8 +254,8 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 ![escape_pod](surface/escape_pod.png)
 
 - Model: `assets/models/surface/escape_pod.glb` (source `assets/source/surface/escape_pod.blend`, script `tools/blender/surface/escape_pod.py`)
-- Dimensions: 2.40 x 2.25 x 3.15 m
-- Triangles: 920
+- Dimensions: 2.39 x 2.27 x 3.15 m
+- Triangles: 5776
 - Based on: Soyuz descent module (a 2.2 m diameter, 2.1 m tall 'headlight' capsule: shallow heat shield, bell-shaped hull narrowing to a top hatch, small portholes), stood on landing legs over a launch engine
 - Separate child objects: `Beacon`, `Hatch`, `PowerSocket`, `SocketLight`
 - Notes: `Hatch` pivots about its local Z-ish hinge edge (the hull leans 10 degrees there). `PowerSocket` is where the power cell is installed; `SocketLight` and `Beacon` are emissive.
@@ -269,8 +269,8 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 ![antenna_dish](surface/antenna_dish.png)
 
 - Model: `assets/models/surface/antenna_dish.glb` (source `assets/source/surface/antenna_dish.blend`, script `tools/blender/surface/antenna_dish.py`)
-- Dimensions: 1.50 x 1.32 x 2.47 m
-- Triangles: 532
+- Dimensions: 1.51 x 1.33 x 2.47 m
+- Triangles: 3452
 - Based on: Apollo erectable S-band antenna (a 3 m parabolic dish on a tripod, set up beside the lunar module) and the lunar module's steerable S-band dish, at about half the erectable's size
 - Separate child objects: `Dish`, `StatusLight`
 - Notes: `Dish` (reflector, feed and struts) has its origin at the gimbal on top of the mast and is exported aimed 40 degrees above the horizon along +Y; rotate it to steer. `StatusLight` is emissive.
@@ -285,7 +285,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/surface/ship_exterior.glb` (source `assets/source/surface/ship_exterior.blend`, script `tools/blender/surface/ship_exterior.py`)
 - Dimensions: 18.75 x 31.56 x 6.00 m
-- Triangles: 2336
+- Triangles: 9262
 - Based on: Lifting-body shuttles and dropships (Dream Chaser, HL-20): a blunt nose under a hooded cockpit window, a high wing, a dorsal fin and a block of engine bells, here after a belly landing: nose dug in, one wing torn off, panels missing, and the comet strike that brought it down burnt into the aft flank
 - Separate child objects: `BrokenWing`, `ExteriorLight`
 - Notes: A visual shell only: it wraps the interior box in `scenes/ship/ship.tscn` (x -6..18, y -0.2..3.3, z -3..3 there) and leaves the cockpit window and the airlock doorway open. The nose is at +Y, so the scene turns it to face -X. The geometry is written in the ship scene's coordinates. `ExteriorLight` is the emissive lamp over the airlock door; `BrokenWing` lies on the ground on the side away from the door. The strike wound is on the upper flank of that side at x 14..17; it is surface damage only and does not open into the survey lab behind it.
@@ -313,7 +313,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/surface/ship_flight.glb` (source `assets/source/surface/ship_flight.blend`, script `tools/blender/surface/ship_flight.py`)
 - Dimensions: 14.40 x 31.30 x 5.55 m
-- Triangles: 1600
+- Triangles: 7630
 - Based on: The same lifting-body shuttle as `ship_exterior` (Dream Chaser, HL-20), before the crash: both wings, every plate in place, the nose and the engine bells straight
 - Separate child objects: `ExteriorLight`, `TornWing`
 - Notes: For the intro only (`scenes/intro/crash_intro.tscn`). Same coordinates and size as `ship_exterior`, so the nose is at +Y. The hull is plugged with a dark box, so the cockpit window reads as glass and nothing shows through. `TornWing` is the wing the crash tears off, a separate object with its origin at the wing root; `ExteriorLight` is the lamp over the airlock door.
@@ -357,8 +357,8 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 ![pilot_suit](story/pilot_suit.png)
 
 - Model: `assets/models/story/pilot_suit.glb` (source `assets/source/story/pilot_suit.blend`, script `tools/blender/story/pilot_suit.py`)
-- Dimensions: 0.84 x 1.68 x 0.99 m
-- Triangles: 538
+- Dimensions: 0.83 x 1.66 x 0.99 m
+- Triangles: 5410
 - Based on: Apollo A7L-type extravehicular suit: bubble helmet with a dark outer visor, chest control unit, and a backpack sized like the Apollo PLSS (66 x 46 x 25 cm) with the oxygen purge unit on top, posed sitting as the story's static suit on the ridge
 - Separate child objects: `ChestDisplay`
 - Notes: Faces +Y; the backpack is meant to rest against a rock. `ChestDisplay` is emissive (the suit clock).
@@ -373,7 +373,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/story/crew_suit.glb` (source `assets/source/story/crew_suit.blend`, script `tools/blender/story/crew_suit.py`)
 - Dimensions: 0.78 x 0.61 x 1.85 m
-- Triangles: 598
+- Triangles: 5918
 - Based on: The same Apollo A7L-type suit as `pilot_suit` (bubble helmet with a dark visor, chest control unit, PLSS-sized backpack), worn and upright, with the red commander's stripes NASA added from Apollo 13 on done in the game's one warning colour
 - Separate child objects: `ArmLeft`, `ForearmLeft`, `ArmRight`, `ForearmRight`, `CommandStripe`, `LegLeft`, `ShinLeft`, `LegRight`, `ShinRight`
 - Notes: Faces +Y, 1.84 m tall. No armature: `ArmLeft`, `ArmRight`, `LegLeft` and `LegRight` have their origins at the shoulder and hip, and `ForearmLeft`, `ForearmRight`, `ShinLeft` and `ShinRight` are their children with origins at the elbow and knee; rotate them to pose the figure. `CommandStripe` is the captain's marking (helmet crest, shoulder caps, chest and backpack bands); hide it for any other crew member.
@@ -388,7 +388,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/story/suit_captain.glb` (source `assets/source/story/suit_captain.blend`, script `tools/blender/story/suit_captain.py`)
 - Dimensions: 0.81 x 0.67 x 2.14 m
-- Triangles: 2484
+- Triangles: 10872
 - Based on: An Apollo A7L-era suit crossed with the hard upper torso and waist ring of the later EMU: bubble helmet under a rear shell, chest control unit, a squared PLSS-sized backpack with an antenna mast, and the commander's stripes NASA added from Apollo 13 on, in the game's warning orange
 - Separate child objects: `ArmLeft`, `ForearmLeft`, `MarkingsArmLeft`, `ArmRight`, `ForearmRight`, `MarkingsArmRight`, `LegLeft`, `MarkingsLegLeft`, `ShinLeft`, `LegRight`, `MarkingsLegRight`, `ShinRight`, `Markings`
 - Notes: The captain. Faces +Y, 1.94 m to the helmet crest, antenna mast to 2.14 m. No armature: `ArmLeft`, `ArmRight`, `LegLeft` and `LegRight` have their origins at the shoulder and hip, and `ForearmLeft`, `ForearmRight`, `ShinLeft` and `ShinRight` are their children with origins at the elbow and knee; rotate them to pose the figure. `Markings` holds the command stripes fixed to the body (helmet crest, shoulder caps, backpack stripe); the bands on the upper arms and thighs are `MarkingsArmLeft`, `MarkingsArmRight`, `MarkingsLegLeft` and `MarkingsLegRight`, children of the limbs so they follow a pose.
@@ -403,8 +403,8 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 ![suit_surveyor](story/suit_surveyor.png)
 
 - Model: `assets/models/story/suit_surveyor.glb` (source `assets/source/story/suit_surveyor.blend`, script `tools/blender/story/suit_surveyor.py`)
-- Dimensions: 0.68 x 0.56 x 1.83 m
-- Triangles: 2470
+- Dimensions: 0.69 x 0.57 x 1.83 m
+- Triangles: 9414
 - Based on: A light planetary walking suit in the line of NASA's Mark III and Z-2 prototypes and the Apollo A7LB: a hard upper torso over soft limbs with convoluted (bellows) joints, a low slim backpack, and the Apollo lunar visor assembly's gold sun visor pulled half down over the pressure visor; the survey fittings (helmet scope, chest slate, hip sample case) are the game's own
 - Separate child objects: `ArmLeft`, `ForearmLeft`, `ArmRight`, `ForearmRight`, `LegLeft`, `ShinLeft`, `LegRight`, `ShinRight`, `Markings`
 - Notes: Faces +Y, 1.83 m tall, the slimmest of the three crew suits. No armature: `ArmLeft`, `ArmRight`, `LegLeft` and `LegRight` have their origins at the shoulder and hip, and `ForearmLeft`, `ForearmRight`, `ShinLeft` and `ShinRight` are their children with origins at the elbow and knee; rotate them to pose the figure. `Markings` holds the surveyor's teal on the body (chest sash and satchel strap, satchel flap, backpack band); the teal forearm sleeves and knee patches are faces of the forearm and shin objects so that they follow the joints. The scope, satchel and wrist unit are all on the figure's left.
@@ -419,7 +419,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/story/suit_engineer.glb` (source `assets/source/story/suit_engineer.blend`, script `tools/blender/story/suit_engineer.py`)
 - Dimensions: 0.80 x 0.71 x 1.80 m
-- Triangles: 2204
+- Triangles: 12548
 - Based on: A worn maintenance robot in the proportions of a heavy work suit: the exposed pivot discs, box limbs and actuator struts of industrial arms and humanoid test rigs such as Robonaut 2 and Valkyrie, a flat sensor head with an optic bar on a bare neck actuator, three-digit grippers, pad feet, and a rear power and air plant with pipework, a valve wheel and a hand pump
 - Separate child objects: `ArmLeft`, `ForearmLeft`, `ArmRight`, `ForearmRight`, `LegLeft`, `ShinLeft`, `LegRight`, `ShinRight`, `Markings`
 - Notes: Faces +Y, 1.8 m tall. Same rig as `crew_suit`: no armature; `ArmLeft`, `ArmRight`, `LegLeft` and `LegRight` have their origins at the shoulder and hip, and `ForearmLeft`, `ForearmRight`, `ShinLeft` and `ShinRight` are their children with origins at the elbow and knee; rotate them to pose the figure. `Markings` holds the engineer's ochre on the body (head band, chest rails, pelvis band, backpack frame); the ochre forearm and shin plates are part of the limb meshes so that they move with them. The lamp is on the figure's right (+X).
@@ -441,8 +441,8 @@ Built by `tools/blender/creatures/creature.py` on its own (not part of `build_al
 ![creature silhouette](creatures/creature_silhouette.png)
 
 - Model: `assets/models/creatures/creature.glb` (source `assets/source/creatures/creature.blend`, script `tools/blender/creatures/creature.py`)
-- Dimensions: 0.86 x 0.43 x 2.70 m
-- Triangles: 360
+- Dimensions: 0.86 x 0.45 x 2.70 m
+- Triangles: 2308
 - Based on: "the shape" in docs/STORY.md, an invented form and not a copy of any film or game creature: an upright biped that passes for a person at a glance and is wrong on a second look. 2.7 m tall (one and a half times the player), narrow, legs 58% of its height, arms hanging past the knees and not quite the same length, a small head sunk between raised shoulders with no neck, no face, standing on points. Biology borrowed from: tripod fish (a blind animal that stands motionless on stilts), sea spiders (a trunk too small for its organs, so the limbs carry them), cave animals (no eyes or pigment, elongated appendages), stick insects (catalepsy: holding a rigid pose for hours), the equine stay apparatus (standing on locked joints at no effort) and tardigrade tuns (a sealed, featureless body)
 - Notes: Faces -Y in Blender, so +Z in Godot (`Vector3.MODEL_FRONT`); use `look_at(target, Vector3.UP, true)`. Static pose, no armature, one material (`mat_creature_hide`), no emission. `creature_night.png` is the view from 40 m at eye height 1.6 m with a 75 degree vertical field of view; `creature_silhouette.png` is the front outline.
 - References:

@@ -19,9 +19,10 @@ patch, blob, stroke, clamps = _dressing.patch, _dressing.blob, _dressing.stroke,
 Vector = _dressing.Vector
 
 
-def cable(m, points, r, mat, segs=3):
-    """As interior_dressing.cable, but three-sided by default: there are many more of them here."""
-    _dressing.cable(m, points, r, mat, segs)
+def cable(m, points, r, mat):
+    """As interior_dressing.cable, but without the balls at the bends: there are many more of them here."""
+    for a, b in zip(points, points[1:]):
+        seg(m, a, b, r, mat)
 
 META = {
     "order": 11,
@@ -91,7 +92,7 @@ def zpanel(m, at, sign, x, y, rng, state=""):
         gbox(m, x, y, (at, at + sign * 0.008), "charcoal")
         for k, mat in enumerate(("warning", "metal_light", "dark_grey")):
             py = y[0] + (y[1] - y[0]) * (0.25 + 0.25 * k)
-            seg(m, (x[0], py, at + sign * 0.035), (x[1], py, at + sign * 0.035), 0.018, mat, 5)
+            seg(m, (x[0], py, at + sign * 0.035), (x[1], py, at + sign * 0.035), 0.018, mat)
         gbox(m, (cx - 0.03, cx + 0.03), y, (at, at + sign * 0.05), "dark_grey")
         return
     mat = "hull_white" if state == "white" else ("panel_grey" if rng.random() < 0.65 else "hull_white")
@@ -108,7 +109,7 @@ def zpanel(m, at, sign, x, y, rng, state=""):
         verts = [P(*p) for p in corners + back + [apex]]
         faces = [(k, (k + 1) % 4, 8) for k in range(4)]
         faces += [(k, (k + 1) % 4, 4 + (k + 1) % 4, 4 + k) for k in range(4)] + [(4, 5, 6, 7)]
-        m.add(verts, faces, mat)
+        m.add(verts, faces, mat, smooth=False)
         return
     gbox(m, x, y, (at, face), mat)
 
@@ -146,9 +147,9 @@ def case(m, x, y, z, size=(0.5, 0.26, 0.34), turn=0.0, mat="hull_white"):
 
 def core_tube(m, a, b, mat, r=0.045):
     """A core-sample tube from a to b, capped at b."""
-    seg(m, a, b, r, mat, 6)
+    seg(m, a, b, r, mat)
     start = tuple(b[k] + (a[k] - b[k]) * 0.14 for k in range(3))
-    seg(m, start, b, r + 0.008, "metal_light", 6)
+    seg(m, start, b, r + 0.008, "metal_light")
 
 
 # ---------------------------------------------------------------- corridor
@@ -175,14 +176,14 @@ def corridor(m, rng):
         gbox(m, (X1 - 0.02, X1), y, (-0.94, -0.76), "warning")
 
     # services overhead
-    seg(m, (X0, 2.8, -0.8), (X1, 2.8, -0.8), 0.04, "metal_light", 6)
-    seg(m, (X0, 2.84, 0.8), (X1, 2.84, 0.8), 0.03, "charcoal", 6)
-    seg(m, (X0, 2.74, 0.88), (X1, 2.74, 0.88), 0.02, "metal_light", 5)
+    seg(m, (X0, 2.8, -0.8), (X1, 2.8, -0.8), 0.04, "metal_light")
+    seg(m, (X0, 2.84, 0.8), (X1, 2.84, 0.8), 0.03, "charcoal")
+    seg(m, (X0, 2.74, 0.88), (X1, 2.74, 0.88), 0.02, "metal_light")
     clamps(m, (7.9, 10.8), 2.8, -0.8, 0.04)
     clamps(m, (7.9, 10.8), 2.84, 0.8, 0.03)
     # the feed to the fuse box: along the wall, then down to the top of the box
-    seg(m, (X0, 2.6, -0.955), (10.0, 2.6, -0.955), 0.025, "warning", 6)
-    seg(m, (10.0, 2.6, -0.955), (10.0, 1.5, -0.955), 0.025, "warning", 6)
+    seg(m, (X0, 2.6, -0.955), (10.0, 2.6, -0.955), 0.025, "warning")
+    seg(m, (10.0, 2.6, -0.955), (10.0, 1.5, -0.955), 0.025, "warning")
     gbox(m, (9.96, 10.04), (1.9, 1.96), (-1.0, -0.915), "charcoal")
     # cables: a loop sagging between two beams, one along the wall, one pulled down by the lab door
     cable(m, [(6.66, 2.9, 0.3), (7.3, 2.62, 0.34), (7.95, 2.46, 0.36), (8.6, 2.6, 0.34), (9.24, 2.9, 0.3)],
@@ -190,7 +191,7 @@ def corridor(m, rng):
     cable(m, [(9.36, 2.9, -0.35), (10.1, 2.58, -0.4), (10.8, 2.36, -0.42), (11.5, 2.55, -0.4), (12.24, 2.9, -0.35)],
           0.012, "charcoal")
     cable(m, [(12.36, 2.9, 0.5), (12.55, 2.62, 0.54), (12.66, 2.38, 0.56), (12.68, 2.22, 0.55)], 0.014, "charcoal")
-    seg(m, (12.68, 2.22, 0.55), (12.685, 2.18, 0.55), 0.007, "metal_light", 4)
+    seg(m, (12.68, 2.22, 0.55), (12.685, 2.18, 0.55), 0.007, "metal_light")
     cable(m, [(12.4, 2.9, 0.62), (12.5, 2.7, 0.66), (12.52, 2.5, 0.68)], 0.011, "warning")
 
     # floor: a grating walkway down the middle, plate either side
@@ -216,8 +217,8 @@ def corridor(m, rng):
 
     # left where it was dropped: an equipment case against the wall, a canister on its bracket
     case(m, 12.62, FLOOR, -0.8, (0.5, 0.24, 0.3), 4, "panel_grey")
-    seg(m, (9.0, 0.95, 0.9), (9.0, 1.4, 0.9), 0.07, "warning", 8)
-    seg(m, (9.0, 1.4, 0.9), (9.0, 1.48, 0.9), 0.03, "charcoal", 6)
+    seg(m, (9.0, 0.95, 0.9), (9.0, 1.4, 0.9), 0.07, "warning")
+    seg(m, (9.0, 1.4, 0.9), (9.0, 1.48, 0.9), 0.03, "charcoal")
     gbox(m, (8.9, 9.1), (1.1, 1.16), (0.9, 0.97), "dark_grey")
 
 
@@ -289,10 +290,10 @@ def crew_quarters(m, rng):
     gbox(m, (X0, X0 + 0.02), (0.12, top - 0.04), (ROOM, 1.72), "charcoal")
     gbox(m, (X0, x_face), (0.12, top - 0.04), (ROOM, ROOM + 0.025), "panel_grey")
     gbox(m, (X0 + 0.02, x_face - 0.02), (1.3, 1.325), (ROOM + 0.025, 1.72), "dark_grey")             # shelf
-    seg(m, (X0 + 0.2, 1.22, ROOM + 0.025), (X0 + 0.2, 1.22, 1.72), 0.012, "metal_light", 5)           # rail
+    seg(m, (X0 + 0.2, 1.22, ROOM + 0.025), (X0 + 0.2, 1.22, 1.72), 0.012, "metal_light")           # rail
     for z in (1.4, 1.52):                                                                            # bare hangers
-        seg(m, (X0 + 0.2, 1.21, z), (X0 + 0.2, 1.05, z), 0.006, "metal_light", 4)
-        seg(m, (X0 + 0.08, 1.02, z), (X0 + 0.32, 1.02, z), 0.006, "metal_light", 4)
+        seg(m, (X0 + 0.2, 1.21, z), (X0 + 0.2, 1.05, z), 0.006, "metal_light")
+        seg(m, (X0 + 0.08, 1.02, z), (X0 + 0.32, 1.02, z), 0.006, "metal_light")
     sbox(m, (0.26, 0.12, 0.1), move(X0 + 0.2, 0.18, 1.5) @ rot("Y", 25), "dark_grey")                # one boot
     door = move(x_face, FLOOR + 0.07, ROOM + 0.03) @ rot("Y", -9)
     sbox(m, (0.47, top - 0.15, 0.015), door @ move(0.235, (top - 0.15) / 2, 0), "hull_white")
@@ -310,14 +311,14 @@ def crew_quarters(m, rng):
     a, b = BUNK_X[0], BUNK_X[1]
     sbox(m, (0.16, 0.2, 0.03), move(a + 0.8, shelf + 0.1, 2.63) @ rot("X", -12), "dark_grey")        # photo frame
     sbox(m, (0.12, 0.16, 0.004), move(a + 0.8, shelf + 0.1, 2.612) @ rot("X", -12), "glass_dark")
-    seg(m, (a + 1.2, shelf, 2.6), (a + 1.2, shelf + 0.1, 2.6), 0.04, "hull_white", 6)                # mug
+    seg(m, (a + 1.2, shelf, 2.6), (a + 1.2, shelf + 0.1, 2.6), 0.04, "hull_white")                # mug
     for k, mat in enumerate(("rust", "accent_dark", "warning")):                                     # books
         gbox(m, (a + 1.45 + k * 0.05, a + 1.49 + k * 0.05), (shelf, shelf + 0.2 - k * 0.02), (2.54, SIDE - 0.02), mat)
     sbox(m, (0.3, 0.05, 0.26), move(a + 1.45, 0.59, 2.4) @ rot("Y", 6), "hull_white")                # folded clothes
     sbox(m, (0.28, 0.04, 0.24), move(a + 1.46, 0.635, 2.4) @ rot("Y", -4), "accent_dark")
     sbox(m, (0.24, 0.014, 0.17), move(b + 1.25, 0.572, 2.36) @ rot("Y", -18), "glass_dark")          # a slate
     sbox(m, (0.26, 0.018, 0.19), move(b + 1.25, 0.566, 2.36) @ rot("Y", -18), "dark_grey")
-    seg(m, (b + 0.75, shelf, 2.6), (b + 0.75, shelf + 0.16, 2.6), 0.035, "metal_light", 6)           # flask
+    seg(m, (b + 0.75, shelf, 2.6), (b + 0.75, shelf + 0.16, 2.6), 0.035, "metal_light")           # flask
     gbox(m, (b + 1.0, b + 1.3), (shelf, shelf + 0.05), (2.55, SIDE - 0.03), "rust")                  # a book, flat
     sbox(m, (0.03, 0.5, 0.34), move(BUNK_X[1] - 0.095, 1.45, 2.38), "warning")                       # jacket on a hook
     sbox(m, (0.032, 0.06, 0.34), move(BUNK_X[1] - 0.096, 1.5, 2.38), "hull_white")
@@ -327,7 +328,7 @@ def crew_quarters(m, rng):
     c = BUNK_X[2]
     sbox(m, (0.2, 0.04, 0.14), move(c + 1.5, 0.46, 2.3) @ rot("Y", 35), "rust")
     sbox(m, (0.16, 0.2, 0.03), move(c + 0.95, FLOOR + 0.02, 1.5) @ rot("X", 90) @ rot("Z", 40), "dark_grey")
-    seg(m, (c + 1.6, FLOOR + 0.04, 1.95), (c + 1.7, FLOOR + 0.04, 1.98), 0.04, "hull_white", 6)       # mug on its side
+    seg(m, (c + 1.6, FLOOR + 0.04, 1.95), (c + 1.7, FLOOR + 0.04, 1.98), 0.04, "hull_white")       # mug on its side
 
     # fold-down table at the far end, with a stool pushed under it
     tz = (2.0, SIDE - 0.02)
@@ -336,16 +337,16 @@ def crew_quarters(m, rng):
         solid_bracket = [(X1 - 0.02, 0.74, z), (X1 - 0.02, 0.4, z), (12.56, 0.74, z)]
         verts = [P(*p) for p in solid_bracket] + [P(x, y, zz + 0.03) for x, y, zz in solid_bracket]
         m.add(verts, [(0, 1, 2), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)], "dark_grey")
-    seg(m, (12.72, FLOOR, 2.42), (12.72, 0.44, 2.42), 0.03, "metal_light", 6)
-    seg(m, (12.72, 0.44, 2.42), (12.72, 0.5, 2.42), 0.15, "accent_dark", 8)
-    seg(m, (12.72, FLOOR, 2.42), (12.72, FLOOR + 0.03, 2.42), 0.14, "dark_grey", 8)
-    seg(m, (12.86, 0.78, 2.56), (12.86, 0.88, 2.56), 0.04, "hull_white", 6)                           # mug
+    seg(m, (12.72, FLOOR, 2.42), (12.72, 0.44, 2.42), 0.03, "metal_light")
+    seg(m, (12.72, 0.44, 2.42), (12.72, 0.5, 2.42), 0.15, "accent_dark")
+    seg(m, (12.72, FLOOR, 2.42), (12.72, FLOOR + 0.03, 2.42), 0.14, "dark_grey")
+    seg(m, (12.86, 0.78, 2.56), (12.86, 0.88, 2.56), 0.04, "hull_white")                           # mug
     sbox(m, (0.09, 0.012, 0.06), move(12.62, 0.786, 2.5) @ rot("Y", 20), "hull_white")               # cards, mid-hand
     sbox(m, (0.09, 0.012, 0.06), move(12.7, 0.786, 2.56) @ rot("Y", -35), "hull_white")
     sbox(m, (0.09, 0.02, 0.06), move(12.82, 0.79, 2.3) @ rot("Y", 8), "accent_dark")
 
     # overhead
-    seg(m, (X0, 2.8, ROOM + 0.12), (X1, 2.8, ROOM + 0.12), 0.03, "charcoal", 6)
+    seg(m, (X0, 2.8, ROOM + 0.12), (X1, 2.8, ROOM + 0.12), 0.03, "charcoal")
     cable(m, [(9.36, 2.9, 1.7), (10.2, 2.66, 1.74), (10.9, 2.52, 1.76), (11.6, 2.66, 1.74), (12.24, 2.9, 1.7)],
           0.012, "charcoal")
     seams(m, X0 + 0.4, X1, ROOM, BUNK_Z)
@@ -355,8 +356,8 @@ def crew_quarters(m, rng):
 
 def valve(m, x, y, z):
     """Handwheel on a short stem, facing the room."""
-    seg(m, (x, y, z), (x, y, z + 0.1), 0.02, "metal_light", 5)
-    seg(m, (x, y, z + 0.1), (x, y, z + 0.125), 0.075, "warning", 8)
+    seg(m, (x, y, z), (x, y, z + 0.1), 0.02, "metal_light")
+    seg(m, (x, y, z + 0.1), (x, y, z + 0.125), 0.075, "warning")
 
 
 def engineering(m, rng):
@@ -369,16 +370,16 @@ def engineering(m, rng):
 
     # pipe runs: the two that come through from the generator, and a lagged main above them
     wall = -SIDE + 0.14
-    seg(m, (X0, 2.58, wall), (12.75, 2.58, wall), 0.05, "metal_light", 6)
-    seg(m, (X0, 2.4, wall - 0.02), (9.0, 2.4, wall - 0.02), 0.032, "warning", 6)
-    seg(m, (X0, 2.8, wall + 0.02), (X1, 2.8, wall + 0.02), 0.09, "hull_white", 8)
+    seg(m, (X0, 2.58, wall), (12.75, 2.58, wall), 0.05, "metal_light")
+    seg(m, (X0, 2.4, wall - 0.02), (9.0, 2.4, wall - 0.02), 0.032, "warning")
+    seg(m, (X0, 2.8, wall + 0.02), (X1, 2.8, wall + 0.02), 0.09, "hull_white")
     for x in (7.5, 10.2, 11.5):
-        seg(m, (x - 0.04, 2.8, wall + 0.02), (x + 0.04, 2.8, wall + 0.02), 0.1, "dark_grey", 8)
+        seg(m, (x - 0.04, 2.8, wall + 0.02), (x + 0.04, 2.8, wall + 0.02), 0.1, "dark_grey")
     clamps(m, (10.5,), 2.58, wall, 0.05)
     for y, r in ((2.58, 0.075), (2.4, 0.055), (2.8, 0.115)):                                         # flanges
-        seg(m, (X0 + PANEL, y, wall), (X0 + PANEL + 0.04, y, wall), r, "dark_grey", 6)
-    seg(m, (X0, 2.66, -ROOM - 0.1), (X1, 2.66, -ROOM - 0.1), 0.035, "metal_light", 6)
-    seg(m, (X0, 2.54, -ROOM - 0.08), (X1, 2.54, -ROOM - 0.08), 0.02, "charcoal", 5)
+        seg(m, (X0 + PANEL, y, wall), (X0 + PANEL + 0.04, y, wall), r, "dark_grey")
+    seg(m, (X0, 2.66, -ROOM - 0.1), (X1, 2.66, -ROOM - 0.1), 0.035, "metal_light")
+    seg(m, (X0, 2.54, -ROOM - 0.08), (X1, 2.54, -ROOM - 0.08), 0.02, "charcoal")
     clamps(m, (8.0, 12.0), 2.66, -ROOM - 0.1, 0.035)
 
     # gas rack: four bays, one empty with its strap undone
@@ -392,23 +393,23 @@ def engineering(m, rng):
         x = 6.4 + k * 0.45
         gbox(m, (x - 0.2, x + 0.2), (0.14, 0.17), (-SIDE + 0.03, -2.25), "charcoal")
         if mat is None:
-            cable(m, [(x - 0.19, 1.05, -2.27), (x - 0.2, 0.8, -2.24), (x - 0.17, 0.6, -2.22)], 0.014, "warning", 4)
+            cable(m, [(x - 0.19, 1.05, -2.27), (x - 0.2, 0.8, -2.24), (x - 0.17, 0.6, -2.22)], 0.014, "warning")
             continue
-        seg(m, (x, 0.17, rz), (x, 1.32, rz), 0.16, mat, 8)
-        m.tube(P(x, 1.32, rz), P(x, 1.44, rz), 0.16, mat, segs=8, r2=0.06)
-        seg(m, (x, 1.44, rz), (x, 1.54, rz), 0.045, "dark_grey", 6)
+        seg(m, (x, 0.17, rz), (x, 1.32, rz), 0.16, mat)
+        m.tube(P(x, 1.32, rz), P(x, 1.44, rz), 0.16, mat, r2=0.06)
+        seg(m, (x, 1.44, rz), (x, 1.54, rz), 0.045, "dark_grey")
         gbox(m, (x - 0.17, x + 0.17), (1.02, 1.08), (-2.3, -2.27), "warning")                        # strap
     # manifold between the rack and the bench: a header, three valves, drops to the low pipe
-    seg(m, (X0, 0.25, wall), (9.3, 0.25, wall), 0.05, "metal_light", 6)
-    seg(m, (8.15, 1.25, wall), (9.3, 1.25, wall), 0.045, "metal_light", 6)
-    seg(m, (8.15, 1.25, wall), (8.15, 2.58, wall), 0.035, "metal_light", 6)
-    seg(m, (9.0, 2.4, wall - 0.02), (9.0, 1.25, wall), 0.032, "warning", 6)
+    seg(m, (X0, 0.25, wall), (9.3, 0.25, wall), 0.05, "metal_light")
+    seg(m, (8.15, 1.25, wall), (9.3, 1.25, wall), 0.045, "metal_light")
+    seg(m, (8.15, 1.25, wall), (8.15, 2.58, wall), 0.035, "metal_light")
+    seg(m, (9.0, 2.4, wall - 0.02), (9.0, 1.25, wall), 0.032, "warning")
     for x in (8.4, 8.7, 9.1):
-        seg(m, (x, 1.25, wall), (x, 0.25, wall), 0.03, "metal_light", 6)
+        seg(m, (x, 1.25, wall), (x, 0.25, wall), 0.03, "metal_light")
         valve(m, x, 0.85, wall)
     gbox(m, (8.5, 8.9), (1.5, 1.8), (-SIDE, -SIDE + 0.06), "dark_grey")                              # gauge board
     for x in (8.6, 8.8):
-        seg(m, (x, 1.65, -SIDE + 0.06), (x, 1.65, -SIDE + 0.08), 0.07, "glass_dark", 8)
+        seg(m, (x, 1.65, -SIDE + 0.06), (x, 1.65, -SIDE + 0.08), 0.07, "glass_dark")
     patch(m, "floor", FLOOR, blob(rng, 8.7, -2.35, 0.45, 0.28), "rust")
     patch(m, "floor", FLOOR, blob(rng, 8.6, -2.42, 0.25, 0.16, 6), "stain", off=0.01)
     patch(m, "wall_z", -SIDE, [(8.66, 0.8), (8.76, 0.8), (8.75, 0.08), (8.68, 0.08)], "rust", off=0.004)
@@ -426,7 +427,7 @@ def engineering(m, rng):
     gbox(m, (bx[0], bx[0] + 0.22), (BENCH, BENCH + 0.1), (-2.38, -2.2), "accent_dark")               # vice
     gbox(m, (bx[0] + 0.03, bx[0] + 0.19), (BENCH + 0.1, BENCH + 0.2), (-2.36, -2.3), "accent_dark")
     gbox(m, (bx[0] + 0.03, bx[0] + 0.19), (BENCH + 0.1, BENCH + 0.2), (-2.27, -2.21), "accent_dark")
-    seg(m, (bx[0] + 0.11, BENCH + 0.07, -2.2), (bx[0] + 0.11, BENCH + 0.07, -2.08), 0.012, "metal_light", 5)
+    seg(m, (bx[0] + 0.11, BENCH + 0.07, -2.2), (bx[0] + 0.11, BENCH + 0.07, -2.08), 0.012, "metal_light")
     board = -SIDE + 0.02
     gbox(m, (9.6, 12.1), (1.1, 1.9), (-SIDE, board), "accent_dark")
     for x, w, h in ((9.8, 0.06, 0.4), (10.0, 0.05, 0.3), (10.45, 0.2, 0.2), (10.9, 0.05, 0.5), (11.3, 0.26, 0.12),
@@ -434,11 +435,11 @@ def engineering(m, rng):
         gbox(m, (x, x + w), (1.72 - h, 1.72), (board, board + 0.004), "charcoal")
     gbox(m, (10.9, 10.95), (1.22, 1.72), (board + 0.004, board + 0.02), "metal_light")               # one still there
     gbox(m, (10.86, 10.99), (1.64, 1.72), (board + 0.004, board + 0.022), "metal_light")
-    seg(m, (12.08, BENCH, -2.58), (12.08, BENCH + 0.45, -2.58), 0.015, "charcoal", 5)                # lamp
-    seg(m, (12.08, BENCH + 0.45, -2.58), (11.9, BENCH + 0.62, -2.42), 0.015, "charcoal", 5)
-    m.tube(P(11.9, BENCH + 0.62, -2.42), P(11.84, BENCH + 0.54, -2.36), 0.05, "dark_grey", segs=6, r2=0.1)
+    seg(m, (12.08, BENCH, -2.58), (12.08, BENCH + 0.45, -2.58), 0.015, "charcoal")                # lamp
+    seg(m, (12.08, BENCH + 0.45, -2.58), (11.9, BENCH + 0.62, -2.42), 0.015, "charcoal")
+    m.tube(P(11.9, BENCH + 0.62, -2.42), P(11.84, BENCH + 0.54, -2.36), 0.05, "dark_grey", r2=0.1)
     sbox(m, (0.2, 0.03, 0.12), move(11.1, FLOOR + 0.345, -2.4) @ rot("Y", 15), "metal_light")        # under the bench
-    seg(m, (10.5, 0.33, -2.45), (10.5, 0.6, -2.45), 0.09, "warning", 8)
+    seg(m, (10.5, 0.33, -2.45), (10.5, 0.6, -2.45), 0.09, "warning")
 
     # dead switchboard across the far end
     sx = X1 - 0.25
@@ -447,8 +448,8 @@ def engineering(m, rng):
     gbox(m, (sx - 0.006, sx), (1.2, 2.08), (-2.54, -1.46), "accent_dark")
     for k in range(3):                                                                               # dead meters
         z = -2.36 + k * 0.36
-        seg(m, (sx - 0.006, 1.86, z), (sx - 0.03, 1.86, z), 0.11, "metal_light", 8)
-        seg(m, (sx - 0.03, 1.86, z), (sx - 0.034, 1.86, z), 0.09, "glass_dark", 8)
+        seg(m, (sx - 0.006, 1.86, z), (sx - 0.03, 1.86, z), 0.11, "metal_light")
+        seg(m, (sx - 0.03, 1.86, z), (sx - 0.034, 1.86, z), 0.09, "glass_dark")
     gbox(m, (sx - 0.014, sx - 0.006), (1.6, 1.66), (-2.44, -1.56), "glass_dark")                     # dark pilot lamps
     for k in range(6):                                                                               # breakers, all dropped
         z = -2.42 + k * 0.168
@@ -465,7 +466,7 @@ def engineering(m, rng):
     cable(m, [(sx - 0.01, 0.9, -2.3), (sx - 0.12, 0.7, -2.26), (sx - 0.16, 0.45, -2.3), (sx - 0.14, 0.28, -2.36)],
           0.013, "charcoal")
     cable(m, [(sx - 0.01, 0.72, -2.0), (sx - 0.1, 0.5, -1.96), (sx - 0.14, 0.36, -1.98)], 0.011, "warning")
-    seg(m, (sx - 0.14, 0.36, -1.98), (sx - 0.145, 0.32, -1.98), 0.006, "metal_light", 4)
+    seg(m, (sx - 0.14, 0.36, -1.98), (sx - 0.145, 0.32, -1.98), 0.006, "metal_light")
     cover = move(12.4, FLOOR + 0.43, -SIDE + 0.22) @ rot("X", -14) @ rot("Z", 5)
     sbox(m, (0.76, 0.8, 0.02), cover, "panel_grey")
     patch(m, "wall_x", sx - 0.006, blob(rng, -2.1, 1.28, 0.3, 0.12, 6), "glass_dark", sign=-1.0, off=0.001)
@@ -506,10 +507,10 @@ def specimen_table(m, rng):
         gbox(m, (x, x + 0.03), (BENCH, BENCH + 0.03), (-TABLE_Z + 0.03, TABLE_Z - 0.03), "dark_grey")
     gbox(m, (cx - 0.05, cx + 0.05), (BENCH, BENCH + 0.003), (-0.85, 0.85), "panel_grey")             # drain channel
     # examination lamp over the table, knocked off level
-    seg(m, (cx, CEILING, 0.0), (cx, 2.5, 0.0), 0.03, "dark_grey", 6)
-    seg(m, (cx, 2.5, 0.0), (cx + 0.18, 2.38, 0.2), 0.025, "dark_grey", 6)
-    m.tube(P(cx + 0.18, 2.42, 0.2), P(cx + 0.21, 2.3, 0.23), 0.2, "dark_grey", segs=8, r2=0.36)
-    m.tube(P(cx + 0.21, 2.3, 0.23), P(cx + 0.212, 2.292, 0.232), 0.3, "glass_dark", segs=8)
+    seg(m, (cx, CEILING, 0.0), (cx, 2.5, 0.0), 0.03, "dark_grey")
+    seg(m, (cx, 2.5, 0.0), (cx + 0.18, 2.38, 0.2), 0.025, "dark_grey")
+    m.tube(P(cx + 0.18, 2.42, 0.2), P(cx + 0.21, 2.3, 0.23), 0.2, "dark_grey", r2=0.36)
+    m.tube(P(cx + 0.21, 2.3, 0.23), P(cx + 0.212, 2.292, 0.232), 0.3, "glass_dark")
 
 
 def lab(m, rng):
@@ -532,9 +533,9 @@ def lab(m, rng):
     # airlock-side bench: instruments, a rack of cores, cases; and cases on the shelf over it
     bench(m, 1, (13.7, 17.1), [(13.7, 14.6), (16.2, 17.1)])
     gbox(m, (13.85, 14.25), (BENCH, BENCH + 0.06), (2.25, 2.6), "dark_grey")                         # scope
-    seg(m, (13.95, BENCH + 0.06, 2.52), (13.95, BENCH + 0.42, 2.52), 0.035, "panel_grey", 6)
+    seg(m, (13.95, BENCH + 0.06, 2.52), (13.95, BENCH + 0.42, 2.52), 0.035, "panel_grey")
     gbox(m, (13.93, 14.2), (BENCH + 0.36, BENCH + 0.44), (2.47, 2.57), "panel_grey")
-    seg(m, (14.14, BENCH + 0.36, 2.52), (14.14, BENCH + 0.2, 2.52), 0.03, "charcoal", 6)
+    seg(m, (14.14, BENCH + 0.36, 2.52), (14.14, BENCH + 0.2, 2.52), 0.03, "charcoal")
     gbox(m, (16.5, 17.0), (BENCH, BENCH + 0.05), (2.36, 2.6), "dark_grey")                           # core rack
     gbox(m, (16.5, 17.0), (BENCH + 0.2, BENCH + 0.22), (2.36, 2.6), "dark_grey")
     for k, mat in enumerate(("regolith", "ice", "rust", None, "regolith")):
@@ -599,16 +600,16 @@ def lab(m, rng):
     specimen_table(m, rng)
 
     # a stool standing in the corner by the door
-    seg(m, (13.5, FLOOR, 1.5), (13.5, 0.44, 1.5), 0.03, "metal_light", 8)
-    seg(m, (13.5, 0.44, 1.5), (13.5, 0.5, 1.5), 0.16, "accent_dark", 8)
-    seg(m, (13.5, FLOOR, 1.5), (13.5, FLOOR + 0.03, 1.5), 0.15, "dark_grey", 8)
+    seg(m, (13.5, FLOOR, 1.5), (13.5, 0.44, 1.5), 0.03, "metal_light")
+    seg(m, (13.5, 0.44, 1.5), (13.5, 0.5, 1.5), 0.16, "accent_dark")
+    seg(m, (13.5, FLOOR, 1.5), (13.5, FLOOR + 0.03, 1.5), 0.15, "dark_grey")
 
     # overhead
-    seg(m, (LAB_X0, 2.8, SIDE - 0.14), (LAB_X1, 2.8, SIDE - 0.14), 0.04, "metal_light", 6)
-    seg(m, (LAB_X0, 2.66, SIDE - 0.12), (LAB_X1, 2.66, SIDE - 0.12), 0.02, "charcoal", 5)
-    seg(m, (LAB_X0, 2.8, -SIDE + 0.14), (15.0, 2.8, -SIDE + 0.14), 0.04, "metal_light", 6)
-    seg(m, (15.0, 2.8, -SIDE + 0.14), (15.5, 2.6, -SIDE + 0.3), 0.04, "metal_light", 6)               # sheared
-    seg(m, (16.2, 2.74, -SIDE + 0.2), (LAB_X1, 2.8, -SIDE + 0.14), 0.04, "metal_light", 6)
+    seg(m, (LAB_X0, 2.8, SIDE - 0.14), (LAB_X1, 2.8, SIDE - 0.14), 0.04, "metal_light")
+    seg(m, (LAB_X0, 2.66, SIDE - 0.12), (LAB_X1, 2.66, SIDE - 0.12), 0.02, "charcoal")
+    seg(m, (LAB_X0, 2.8, -SIDE + 0.14), (15.0, 2.8, -SIDE + 0.14), 0.04, "metal_light")
+    seg(m, (15.0, 2.8, -SIDE + 0.14), (15.5, 2.6, -SIDE + 0.3), 0.04, "metal_light")               # sheared
+    seg(m, (16.2, 2.74, -SIDE + 0.2), (LAB_X1, 2.8, -SIDE + 0.14), 0.04, "metal_light")
     cable(m, [(16.56, 2.9, -1.9), (16.8, 2.6, -2.0), (16.95, 2.35, -2.1), (17.0, 2.18, -2.12)], 0.014, "charcoal")
     cable(m, [(14.46, 2.9, 1.0), (15.0, 2.66, 1.04), (15.45, 2.56, 1.05), (15.9, 2.66, 1.04), (16.44, 2.9, 1.0)],
           0.013, "charcoal")

@@ -7,7 +7,7 @@ from mathutils import Vector
 
 sys.dont_write_bytecode = True  # keep __pycache__ out of the repo
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from common import Mesh, R, T, octagon, run  # noqa: E402,F401
+from common import Mesh, R, T, arc, run  # noqa: E402
 
 META = {
     "order": 1,
@@ -24,6 +24,31 @@ META = {
 }
 
 
+BODY_ROUND = 0.07     # corner radius of the torso, hips and backpack blocks
+BODY_SEGS = 3
+LIMB_ROUND = 0.045    # how far the ends of the limb segments are rounded
+LIMB_SEGS = 3
+
+
+def block(m, size, center, mat, xf=None):
+    """One of the big rounded blocks of the body."""
+    m.box(size, center, mat, xf=xf, bevel=BODY_ROUND, bevel_segs=BODY_SEGS)
+
+
+def limb(m, p1, p2, r, r2):
+    """A limb segment, rounded off at both ends."""
+    m.tube(p1, p2, r, "hull_white", r2=r2, bevel=LIMB_ROUND, bevel_segs=LIMB_SEGS)
+
+
+def helmet(m, z, crown, xf):
+    """Bubble helmet with its neck at height z and a crown `crown` high, and the visor set into its front."""
+    m.lathe(arc(0.045, z + 0.08, -90, 0, 4, centre=0.13, height=0.08) + arc(0.175, z + 0.2, 0, 90, 8, height=crown),
+            "hull_white", xf=xf)
+    visor = (arc(0.04, z + 0.095, -90, 0, 4, centre=0.125, height=0.05)
+             + arc(0.045, z + 0.205, 0, 90, 4, centre=0.12, height=0.055))
+    m.lathe(visor, "glass_dark", xf=xf @ T(0, 0.05, 0))
+
+
 def build():
     m = Mesh()
     lean = T(0, -0.3, 0.14) @ R("X", 14)       # torso frame: origin at the hips, +Z up the spine
@@ -31,30 +56,29 @@ def build():
     def at(x, y, z):
         return lean @ Vector((x, y, z))
 
-    m.box((0.4, 0.3, 0.2), (0, -0.28, 0.11), "hull_white")                           # hips
-    m.box((0.44, 0.27, 0.46), (0, 0, 0.27), "hull_white", xf=lean)                   # torso
+    block(m, (0.4, 0.3, 0.2), (0, -0.28, 0.11), "hull_white")                                   # hips
+    block(m, (0.44, 0.27, 0.46), (0, 0, 0.27), "hull_white", xf=lean)                           # torso
     m.box((0.22, 0.07, 0.16), (0, 0.16, 0.3), "panel_grey", xf=lean)                 # chest control unit
     m.box((0.05, 0.03, 0.05), (0.06, 0.2, 0.33), "warning", xf=lean)
-    m.cyl(0.15, 0.05, (0, 0.01, 0.52), "dark_grey", segs=8, xf=lean)                 # neck ring
-    m.lathe([(0.13, 0.54), (0.175, 0.62), (0.175, 0.74), (0.12, 0.84), (0.0, 0.87)], "hull_white",
-            segs=8, xf=lean @ T(0, 0.01, 0))
-    m.lathe([(0.125, 0.585), (0.165, 0.635), (0.165, 0.745), (0.12, 0.8)], "glass_dark",
-            segs=8, xf=lean @ T(0, 0.06, 0))                                         # visor
-    m.box((0.46, 0.25, 0.66), (0, -0.25, 0.3), "panel_grey", xf=lean)                # backpack
-    m.box((0.46, 0.2, 0.2), (0, -0.225, 0.73), "hull_white", xf=lean)                # purge unit
+    m.cyl(0.15, 0.05, (0, 0.01, 0.52), "dark_grey", xf=lean)                 # neck ring
+    helmet(m, 0.54, 0.13, lean @ T(0, 0.01, 0))
+    block(m, (0.46, 0.25, 0.66), (0, -0.25, 0.3), "panel_grey", xf=lean)                        # backpack
+    block(m, (0.46, 0.2, 0.2), (0, -0.225, 0.73), "hull_white", xf=lean)                        # purge unit
     m.box((0.47, 0.02, 0.06), (0, -0.37, 0.45), "warning", xf=lean)
-    m.tube(at(0.12, 0.2, 0.26), at(0.25, -0.2, 0.2), 0.022, "charcoal", segs=6)      # hose
+    m.tube(at(0.12, 0.2, 0.26), at(0.25, -0.2, 0.2), 0.022, "charcoal")      # hose
     for sx in (-1, 1):
         shoulder, elbow = at(sx * 0.27, 0.0, 0.42), Vector((sx * 0.36, -0.18, 0.2))
         hand = Vector((sx * 0.25, 0.1, 0.2))
-        m.tube(shoulder, elbow, 0.075, "hull_white", segs=6, r2=0.065)
-        m.tube(elbow, hand, 0.065, "hull_white", segs=6, r2=0.055)
-        m.cyl(0.062, 0.03, hand, "warning", axis="Y", segs=6)                        # wrist ring
-        m.box((0.1, 0.13, 0.07), hand + Vector((0, 0.07, -0.01)), "dark_grey")       # glove
+        limb(m, shoulder, elbow, 0.075, 0.065)
+        limb(m, elbow, hand, 0.065, 0.055)
+        m.cyl(0.062, 0.03, hand, "warning", axis="Y")                        # wrist ring
+        m.box((0.1, 0.13, 0.07), hand + Vector((0, 0.07, -0.01)), "dark_grey",
+              bevel=0.03, bevel_segs=3)                                              # glove
         hip, knee, ankle = Vector((sx * 0.11, -0.2, 0.12)), Vector((sx * 0.13, 0.28, 0.13)), Vector((sx * 0.14, 0.7, 0.09))
-        m.tube(hip, knee, 0.095, "hull_white", segs=6, r2=0.085)
-        m.tube(knee, ankle, 0.08, "hull_white", segs=6, r2=0.068)
-        m.box((0.14, 0.13, 0.3), (sx * 0.14, 0.76, 0.15), "panel_grey", rot=(0, 0, -sx * 12))   # boot
+        limb(m, hip, knee, 0.095, 0.085)
+        limb(m, knee, ankle, 0.08, 0.068)
+        m.box((0.14, 0.13, 0.3), (sx * 0.14, 0.76, 0.15), "panel_grey", rot=(0, 0, -sx * 12),
+              bevel=0.045, bevel_segs=3)                                             # boot
         m.box((0.14, 0.03, 0.3), (sx * 0.14, 0.83, 0.15), "charcoal", rot=(0, 0, -sx * 12))     # sole
     root = m.obj("PilotSuit")
 

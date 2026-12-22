@@ -4,7 +4,7 @@ import sys
 
 sys.dont_write_bytecode = True  # keep __pycache__ out of the repo
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from common import Mesh, R, T, octagon, run  # noqa: E402,F401
+from common import Mesh, R, T, run  # noqa: E402,F401
 
 META = {
     "order": 4,
@@ -34,8 +34,8 @@ def build():
         m.box((0.018, 0.02, 0.22), (-0.08 + i * 0.04, -0.08, 0.17), "dark_grey")
     m.box((0.17, 0.012, 0.2), (0.015, 0.079, 0.17), "glass_dark")    # indicator window
     m.box((0.03, 0.012, 0.2), (-0.095, 0.079, 0.17), "warning")
-    m.cyl(0.04, 0.03, (0.14, 0, 0.17), "metal_light", axis="X", segs=8)   # connector
-    m.cyl(0.028, 0.012, (0.156, 0, 0.17), "charcoal", axis="X", segs=8)
+    m.cyl(0.04, 0.03, (0.14, 0, 0.17), "metal_light", axis="X")   # connector
+    m.cyl(0.028, 0.012, (0.156, 0, 0.17), "charcoal", axis="X")
     root = m.obj("PowerCell")
 
     c = Mesh()

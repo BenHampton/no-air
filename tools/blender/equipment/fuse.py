@@ -4,7 +4,7 @@ import sys
 
 sys.dont_write_bytecode = True  # keep __pycache__ out of the repo
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from common import Mesh, R, T, octagon, run  # noqa: E402,F401
+from common import Mesh, R, T, run  # noqa: E402,F401
 
 META = {
     "order": 6,
@@ -27,7 +27,7 @@ def build():
                (BODY_R, 0.085), (BODY_R, 0.115), (BODY_R, LENGTH - CAP), (CAP_R, LENGTH - CAP),
                (CAP_R, LENGTH - 0.006), (CAP_R - 0.006, LENGTH), (0.0, LENGTH)]
     mats = ["metal_light"] * 4 + ["hull_white", "warning", "hull_white"] + ["metal_light"] * 4
-    m.lathe(profile, mats, segs=8)
+    m.lathe(profile, mats)
     m.box((0.022, 0.008, 0.03), (0, BODY_R - 0.004, 0.14), "glass_dark")      # indicator window
     return m.obj("Fuse")
 

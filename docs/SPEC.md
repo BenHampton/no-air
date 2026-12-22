@@ -6,7 +6,7 @@ Working title "No Air" (alternative: "Last Breath"). Check Steam for name clashe
 
 You are an astronaut in a crashed ship on an airless moon. The air generator is damaged and only runs while you pump it by hand. Pump it full and you buy yourself a short window to leave it, find parts, and repair the ship. Stay away too long and the air runs out.
 
-- First-person, single-player, low-poly
+- First-person, single-player, stylised medium-poly with flat colours
 - One sitting: 30 to 60 minutes
 - Tone: tense, lonely survival with a horror element
 - Engine: Godot 4, GDScript

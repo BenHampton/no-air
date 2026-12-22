@@ -4,7 +4,7 @@ import sys
 
 sys.dont_write_bytecode = True  # keep __pycache__ out of the repo
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from common import Mesh, R, T, octagon, run  # noqa: E402,F401
+from common import Mesh, T, door_frame, rounded_rect, run  # noqa: E402
 
 META = {
     "order": 8,
@@ -31,17 +31,15 @@ GAP = 0.012
 def build():
     m = Mesh()
     for z in (0.45, 1.0, 1.55):               # hinge barrels, on the corridor side
-        m.cyl(0.022, 0.16, (-HW + 0.004, DEPTH / 2 + 0.012, z), "metal_light", axis="Z", segs=6)
+        m.cyl(0.022, 0.16, (-HW + 0.004, DEPTH / 2 + 0.012, z), "metal_light", axis="Z")
     root = m.obj("SectionDoor")
 
     f = Mesh()
+    f.prism(door_frame(0.7, 2.1, HW, TOP, 0.09), DEPTH, "dark_grey")
     for sx in (-1, 1):
-        f.box((0.2, DEPTH, 2.1), (sx * 0.6, 0, 1.05), "dark_grey")
         f.box((0.05, 0.008, 0.9), (sx * 0.6, DEPTH / 2 + 0.004, 1.05), "warning")
         f.box((0.05, 0.008, 0.9), (sx * 0.6, -DEPTH / 2 - 0.004, 1.05), "warning")
-        f.prism([(sx * HW, TOP), (sx * (HW - 0.09), TOP), (sx * HW, TOP - 0.09)], DEPTH, "dark_grey")   # gussets
         f.box((0.012, 0.05, TOP - 0.1), (sx * (HW - 0.006), -0.06, (TOP - 0.1) / 2), "charcoal")        # seal
-    f.box((1.0, DEPTH, 0.15), (0, 0, 2.025), "dark_grey")
     f.box((1.0 - 0.18, 0.05, 0.012), (0, -0.06, TOP - 0.006), "charcoal")
     for side in (1, -1):
         f.box((0.32, 0.012, 0.085), (0, side * (DEPTH / 2 + 0.006), 2.025), "charcoal")                  # lamp plate
@@ -57,11 +55,11 @@ def build():
     lw = HW - GAP
     z0, z1 = 0.012, TOP - GAP
     zc = (z0 + z1) / 2
-    leaf.prism(octagon(2 * lw, z1 - z0, 0.085), LEAF_T, "panel_grey", xf=T(0, 0, zc))
+    leaf.prism(rounded_rect(2 * lw, z1 - z0, 0.085), LEAF_T, "panel_grey", xf=T(0, 0, zc))
     for side in (1, -1):
         y = side * (LEAF_T / 2 + 0.009)
-        leaf.prism(octagon(0.78, 0.6, 0.06), 0.018, "hull_white", xf=T(0, y, 1.5))        # pressed panels
-        leaf.prism(octagon(0.78, 0.62, 0.06), 0.018, "hull_white", xf=T(0, y, 0.72))
+        leaf.prism(rounded_rect(0.78, 0.6, 0.06), 0.018, "hull_white", xf=T(0, y, 1.5))        # pressed panels
+        leaf.prism(rounded_rect(0.78, 0.62, 0.06), 0.018, "hull_white", xf=T(0, y, 0.72))
         leaf.box((0.34, 0.03, 0.2), (0, side * (LEAF_T / 2 + 0.018), 1.52), "dark_grey")   # sight glass
         leaf.box((0.27, 0.034, 0.13), (0, side * (LEAF_T / 2 + 0.018), 1.52), "glass_dark")
         leaf.box((0.86, 0.008, 0.2), (0, side * (LEAF_T / 2 + 0.004), 0.14), "metal_light")  # kick plate

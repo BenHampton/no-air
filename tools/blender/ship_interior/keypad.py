@@ -4,7 +4,7 @@ import sys
 
 sys.dont_write_bytecode = True  # keep __pycache__ out of the repo
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from common import Mesh, R, T, octagon, run  # noqa: E402,F401
+from common import Mesh, R, T, rounded_rect, run  # noqa: E402,F401
 
 META = {
     "order": 10,
@@ -32,7 +32,7 @@ def build():
     root = m.obj("Keypad")
 
     b = Mesh()
-    b.prism(octagon(W, H, 0.02), D - 0.008, "dark_grey", xf=T(0, 0.008 + (D - 0.008) / 2, 0))
+    b.prism(rounded_rect(W, H, 0.02), D - 0.008, "dark_grey", xf=T(0, 0.008 + (D - 0.008) / 2, 0))
     b.box((0.17, 0.006, 0.07), (0, D + 0.003, 0.095), "charcoal")             # display bezel
     b.box((0.17, 0.004, 0.215), (0, D + 0.002, -0.0525), "accent_dark")       # key field
     for row in range(4):
