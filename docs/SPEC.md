@@ -6,7 +6,7 @@ Working title "No Air" (alternative: "Last Breath"). Check Steam for name clashe
 
 You are an astronaut in a crashed ship on an airless moon. The air generator is damaged and only runs while you pump it by hand. Pump it full and you buy yourself a short window to leave it, find parts, and repair the ship. Stay away too long and the air runs out.
 
-- First-person, single-player, stylised medium-poly with flat colours
+- First-person, single-player, stylised medium-poly with flat base colours, grounded by realistic lighting and procedural surface detail (see "Look")
 - One sitting: 30 to 60 minutes
 - Tone: tense, lonely survival with a horror element
 - Engine: Godot 4, GDScript
@@ -197,6 +197,40 @@ Radio lines, shown in the HUD's subtitle style at 1.2, 4.3, 6.8 and 9.4 s, with 
 
 Every duration, time and line above is an `@export` on the intro scene's root or on the shot it belongs to.
 
+### Look
+
+The models stay stylised medium-poly with flat base colours. What carries the realism is light and surface: a grounded, atmospheric look, not photoreal. The lighting stays in service of the horror: night outside and a dead ship stay properly dark.
+
+Lighting:
+
+- Bounced light from global illumination (SDFGI), so sunlight off the regolith fills shadows and the ship's lights spill onto the walls around them. Every light stays dynamic, because charge dims and flickers them.
+- Ambient occlusion (SSAO) and screen-space indirect light (SSIL), so props sit on the floor and corners darken.
+- Glow on emissive parts only (gauges, screens, lamps, the generator button), not on sunlit surfaces.
+- AgX tonemapping and 4x MSAA.
+- A faint haze inside the pressurised ship only, so lamps and the flashlight show a cone. None outside: vacuum has no haze. The haze is a neutral grey, so the emergency lighting does not wash everything orange.
+- No auto-exposure. It lifted the night outside and the dark ship until they stopped being frightening.
+- The flat ambient light drops a long way, since bounced light now does its job.
+
+Surfaces, from shaders in `assets/shaders/` made from generated noise only, in world space, so they need no UVs and no texture files:
+
+- Regolith (terrain, crash-scar mounds and berms): dark, slightly warm grey, mottled at the metre scale, with fine grain and small shallow pits as bump detail that catches a low sun. Rocks use it lighter and stay faceted.
+- Hull wear (the ship exterior and wreck debris), on top of each part's flat colour: a slight tint per panel, regolith dust up the lower hull and on top faces, vertical grime streaks, the odd patch of chipped paint showing bare metal, and scorching at the nose and the engines. Glass and emissive parts are left alone.
+
+| Value | Default |
+| --- | --- |
+| Ambient light, day / night | 0.06 / 0.03 |
+| Sun shadow blur | 0.15 |
+| Sun angular size | 0.5 degrees |
+| SSAO radius / intensity | 1.2 m / 2.5 |
+| Glow intensity / HDR threshold | 0.7 / 1.2 |
+| Interior haze density | 0.05 |
+| Regolith base colour | sRGB (0.36, 0.355, 0.35) |
+| Hull dust height above the ground | 1.4 m |
+
+- Every value above is an `@export` or a shader uniform.
+- Before the Steam milestone, GI, SSIL and the haze get quality settings in the settings menu.
+- Later, and only if it is still needed after this pass: crash damage in the ship exterior model (dents, torn and buckled plating at the nose, scorched nozzles). Making the wreck read as crashed is geometry work, not material work.
+
 ## Milestones
 
 | # | Milestone | Contents |
@@ -207,7 +241,7 @@ Every duration, time and line above is an `@export` on the intro scene's root or
 | 3 | Surface | Points of interest, airlock, final terrain layout |
 | 4 | Night and horror | Day/night cycle, cold, night sounds and creature glimpses, hypoxia effects |
 | 5 | Story | Logs, radio, ending |
-| 6 | Polish | Low-poly models replace greybox, audio, menus, settings, save |
+| 6 | Polish | Low-poly models replace greybox, audio, menus, settings, save, lighting and surface shaders (see "Look") |
 | 7 | Steam | GodotSteam, achievements, store page, builds |
 
 ## Out of scope for the base game
