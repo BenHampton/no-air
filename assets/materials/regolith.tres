@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/regolith.gdshader" id="1_regolith"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_mottle"]
+frequency = 0.004
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_mottle"]
+width = 1024
+height = 1024
+seamless = true
+noise = SubResource("FastNoiseLite_mottle")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_detail"]
+frequency = 0.02
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_detail"]
+width = 1024
+height = 1024
+seamless = true
+noise = SubResource("FastNoiseLite_detail")
+
+[resource]
+shader = ExtResource("1_regolith")
+shader_parameter/mottle_noise = SubResource("NoiseTexture2D_mottle")
+shader_parameter/detail_noise = SubResource("NoiseTexture2D_detail")

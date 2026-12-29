@@ -59,7 +59,7 @@ Project facts:
 
 - World scale is 1 unit = 1 metre. The player is 1.8 m tall with eyes at 1.6 m
 - Level geometry is greyboxed with CSG nodes (`use_collision = true`) until real low-poly models replace it
-- Art direction: stylised medium-poly: round things are round and hard edges are lightly bevelled, smooth shaded with hard edges above 50 degrees (`common.py`). Rocks, wreck debris and terrain stay faceted. Models carry flat colours; surface detail (regolith, hull wear) comes from noise-only world-space shaders in Godot, never texture files ("Look" in the spec)
+- Art direction: stylised medium-poly: round things are round and hard edges are lightly bevelled, smooth shaded with hard edges above 50 degrees (`common.py`). Rocks, wreck debris and terrain stay faceted. Models carry flat colours; surface detail (regolith, hull wear) comes from noise shaders in Godot, never image files ("Look" in the spec)
 
 ## Assets
 

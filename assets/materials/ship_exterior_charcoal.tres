@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/hull_wear.gdshader" id="1_hull_wear"]
+
+[resource]
+shader = ExtResource("1_hull_wear")
+shader_parameter/paint_color = Color(0.133, 0.145, 0.165, 1)

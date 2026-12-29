@@ -30,6 +30,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/suit/radio_voice_2.wav" id="28_radio_voice_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/suit/radio_voice_3.wav" id="29_radio_voice_3"]
 [ext_resource type="Script" path="res://scripts/intro/eject_shot.gd" id="30_eject_shot"]
+[ext_resource type="ShaderMaterial" path="res://assets/materials/regolith.tres" id="31_regolith"]
+[ext_resource type="ShaderMaterial" path="res://assets/materials/rock.tres" id="32_rock"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("2_sky")
@@ -44,14 +46,14 @@ ambient_light_source = 2
 ambient_light_color = Color(0.35, 0.4, 0.5, 1)
 ambient_light_energy = 0.3
 tonemap_mode = 2
-
-[sub_resource type="StandardMaterial3D" id="Material_regolith"]
-albedo_color = Color(0.45, 0.45, 0.47, 1)
-roughness = 1.0
-
-[sub_resource type="StandardMaterial3D" id="Material_rock"]
-albedo_color = Color(0.33, 0.33, 0.35, 1)
-roughness = 1.0
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 2.5
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.05
+glow_blend_mode = 1
+glow_hdr_threshold = 1.2
 
 [sub_resource type="StandardMaterial3D" id="Material_trench"]
 albedo_color = Color(0.24, 0.24, 0.26, 1)
@@ -152,7 +154,7 @@ radial_segments = 6
 rings = 3
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
-material = SubResource("Material_regolith")
+material = ExtResource("31_regolith")
 size = Vector2(4000, 4000)
 
 [sub_resource type="BoxMesh" id="BoxMesh_trench"]
@@ -160,7 +162,7 @@ material = SubResource("Material_trench")
 size = Vector3(5.5, 0.06, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_rock"]
-material = SubResource("Material_rock")
+material = ExtResource("32_rock")
 size = Vector3(0.7, 0.45, 0.55)
 
 [sub_resource type="BoxMesh" id="BoxMesh_lens_plate"]

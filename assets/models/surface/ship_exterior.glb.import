@@ -39,7 +39,40 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"mat_charcoal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/ship_exterior_charcoal.tres",
+"use_external/path": "res://assets/materials/ship_exterior_charcoal.tres"
+},
+"mat_dark_grey": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/ship_exterior_dark_grey.tres",
+"use_external/path": "res://assets/materials/ship_exterior_dark_grey.tres"
+},
+"mat_hull_white": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/ship_exterior_hull_white.tres",
+"use_external/path": "res://assets/materials/ship_exterior_hull_white.tres"
+},
+"mat_metal_light": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/ship_exterior_metal_light.tres",
+"use_external/path": "res://assets/materials/ship_exterior_metal_light.tres"
+},
+"mat_panel_grey": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/ship_exterior_panel_grey.tres",
+"use_external/path": "res://assets/materials/ship_exterior_panel_grey.tres"
+},
+"mat_warning": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/ship_exterior_warning.tres",
+"use_external/path": "res://assets/materials/ship_exterior_warning.tres"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1

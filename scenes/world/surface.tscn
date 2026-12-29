@@ -11,11 +11,15 @@
 [ext_resource type="PackedScene" path="res://scenes/world/heat_source.tscn" id="10_heat_source"]
 [ext_resource type="PackedScene" path="res://assets/models/story/pilot_suit.glb" id="11_pilot_suit"]
 [ext_resource type="PackedScene" path="res://assets/models/surface/regolith_mound.glb" id="12_regolith_mound"]
+[ext_resource type="Shader" path="res://assets/shaders/hull_wear.gdshader" id="13_hull_wear"]
 
-[sub_resource type="StandardMaterial3D" id="Material_wreckage"]
-albedo_color = Color(0.22, 0.23, 0.25, 1)
-metallic = 0.3
-roughness = 0.8
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wreckage"]
+shader = ExtResource("13_hull_wear")
+shader_parameter/paint_color = Color(0.22, 0.23, 0.25, 1)
+shader_parameter/paint_roughness = 0.8
+shader_parameter/metallic = 0.3
+shader_parameter/dust_height = 0.3
+shader_parameter/scorch_strength = 0.0
 
 [sub_resource type="StandardMaterial3D" id="Material_target"]
 albedo_color = Color(1, 0.7, 0.15, 1)
@@ -200,7 +204,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 25)
 
 [node name="Plate" type="MeshInstance3D" parent="DebrisField/HullPlate"]
 transform = Transform3D(0.966, -0.259, 0, 0.259, 0.966, 0, 0, 0, 1, 0, 0.3, 0)
-material_override = SubResource("Material_wreckage")
+material_override = SubResource("ShaderMaterial_wreckage")
 mesh = SubResource("BoxMesh_hull_plate")
 
 [node name="Collision" type="CollisionShape3D" parent="DebrisField/HullPlate"]
@@ -212,7 +216,7 @@ transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 2.6, 0, -1.4)
 
 [node name="Beam" type="MeshInstance3D" parent="DebrisField/Strut"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
-material_override = SubResource("Material_wreckage")
+material_override = SubResource("ShaderMaterial_wreckage")
 mesh = SubResource("BoxMesh_strut")
 
 [node name="Collision" type="CollisionShape3D" parent="DebrisField/Strut"]
@@ -232,7 +236,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, 14)
 
 [node name="Block" type="MeshInstance3D" parent="RidgeFoot/Wreckage"]
 transform = Transform3D(0.966, -0.259, 0, 0.259, 0.966, 0, 0, 0, 1, 0, 0.3, 0)
-material_override = SubResource("Material_wreckage")
+material_override = SubResource("ShaderMaterial_wreckage")
 mesh = SubResource("BoxMesh_wreckage")
 
 [node name="Collision" type="CollisionShape3D" parent="RidgeFoot/Wreckage"]

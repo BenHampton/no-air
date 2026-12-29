@@ -199,35 +199,41 @@ Every duration, time and line above is an `@export` on the intro scene's root or
 
 ### Look
 
-The models stay stylised medium-poly with flat base colours. What carries the realism is light and surface: a grounded, atmospheric look, not photoreal. The lighting stays in service of the horror: night outside and a dead ship stay properly dark.
+The models stay stylised medium-poly with flat base colours. What carries the realism is light and surface: a clean, crisp, grounded look, not photoreal and not grimy. The lighting stays in service of the horror: night outside and a dead ship stay properly dark.
+
+Image:
+
+- 4x MSAA with SMAA on top, debanding, 16x anisotropic filtering, and 8192 shadow maps with high-quality soft-shadow filtering (`project.godot`).
 
 Lighting:
 
 - Bounced light from global illumination (SDFGI), so sunlight off the regolith fills shadows and the ship's lights spill onto the walls around them. Every light stays dynamic, because charge dims and flickers them.
 - Ambient occlusion (SSAO) and screen-space indirect light (SSIL), so props sit on the floor and corners darken.
 - Glow on emissive parts only (gauges, screens, lamps, the generator button), not on sunlit surfaces.
-- AgX tonemapping and 4x MSAA.
-- A faint haze inside the pressurised ship only, so lamps and the flashlight show a cone. None outside: vacuum has no haze. The haze is a neutral grey, so the emergency lighting does not wash everything orange.
+- Filmic tonemapping with a fixed exposure lift. AgX was tried and dropped: it turned the red emergency lighting orange-brown.
+- A very faint haze inside the pressurised ship only, so lamps and the flashlight show a cone. None outside: vacuum has no haze.
 - No auto-exposure. It lifted the night outside and the dark ship until they stopped being frightening.
-- The flat ambient light drops a long way, since bounced light now does its job.
+- The flat ambient light drops, since bounced light now does its job.
 
-Surfaces, from shaders in `assets/shaders/` made from generated noise only, in world space, so they need no UVs and no texture files:
+Surfaces, from shaders in `assets/shaders/` with no image files: the regolith reads tiling noise textures that Godot generates at load (so they get mipmaps and anisotropic filtering and stay sharp at grazing angles), and hull wear uses hash noise in the shader. Both work in world or model space, so models need no UVs:
 
-- Regolith (terrain, crash-scar mounds and berms): dark, slightly warm grey, mottled at the metre scale, with fine grain and small shallow pits as bump detail that catches a low sun. Rocks use it lighter and stay faceted.
-- Hull wear (the ship exterior and wreck debris), on top of each part's flat colour: a slight tint per panel, regolith dust up the lower hull and on top faces, vertical grime streaks, the odd patch of chipped paint showing bare metal, and scorching at the nose and the engines. Glass and emissive parts are left alone.
+- Regolith (terrain, crash-scar mounds and berms, the intro's ground): dark grey, mottled at the metre scale and grainy up close, with low ripples and a scatter of small shallow pits of varied size as bump detail that catches a low sun. Rocks use it lighter, without pits, and stay faceted.
+- Hull wear (the ship exterior and wreck debris), on top of each part's flat colour, kept clean: a slight tint per panel, regolith dust up the lower hull and on top faces, and scorching at the nose and the engines. Glass, ice and emissive parts are left alone. The ship exterior's materials are swapped in on import (`ship_exterior.glb.import`), so rebuilding the model keeps them.
 
 | Value | Default |
 | --- | --- |
-| Ambient light, day / night | 0.06 / 0.03 |
+| Ambient light, day / night | 0.12 / 0.03 |
+| Tonemap exposure | 1.4 |
 | Sun shadow blur | 0.15 |
 | Sun angular size | 0.5 degrees |
 | SSAO radius / intensity | 1.2 m / 2.5 |
 | Glow intensity / HDR threshold | 0.7 / 1.2 |
-| Interior haze density | 0.05 |
+| Interior haze density | 0.015 |
 | Regolith base colour | sRGB (0.36, 0.355, 0.35) |
-| Hull dust height above the ground | 1.4 m |
+| Regolith ripple / pit depth | 6 mm / 15 mm |
+| Hull dust height above the base | 1.4 m |
 
-- Every value above is an `@export` or a shader uniform.
+- Every value above is an `@export`, a shader uniform or a property in the scene that owns it (`main.tscn` for the environment and sun, `ship.tscn` for the haze).
 - Before the Steam milestone, GI, SSIL and the haze get quality settings in the settings menu.
 - Later, and only if it is still needed after this pass: crash damage in the ship exterior model (dents, torn and buckled plating at the nose, scorched nozzles). Making the wreck read as crashed is geometry work, not material work.
 

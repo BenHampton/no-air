@@ -265,6 +265,9 @@ The pod is 75 m out. From the airlock, ahead and left, past the debris field.
 Pump to full. After dusk pull the cell, carry it to the pod and fit it."
 min_repairs = 4
 
+[sub_resource type="FogMaterial" id="FogMaterial_haze"]
+density = 0.015
+
 [node name="Ship" type="Node3D"]
 script = ExtResource("1_ship")
 
@@ -519,6 +522,11 @@ mesh = SubResource("BoxMesh_air_gauge")
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.6, 2.05, 2.68)
 pixel_size = 0.003
 text = "DAYLIGHT"
+
+[node name="InteriorHaze" type="FogVolume" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.525, 0)
+size = Vector3(23.4, 2.95, 5.4)
+material = SubResource("FogMaterial_haze")
 
 [node name="MainBayLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.6, 0)

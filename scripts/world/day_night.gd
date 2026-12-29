@@ -21,8 +21,8 @@ signal day_started
 ## the shadows long.
 @export_range(5.0, 85.0) var noon_elevation_degrees: float = 55.0
 @export var sun_energy: float = 2.0
-@export var day_ambient_energy: float = 0.25
-@export var night_ambient_energy: float = 0.08
+@export var day_ambient_energy: float = 0.12
+@export var night_ambient_energy: float = 0.03
 
 ## Seconds since the last sunrise. Night starts at day_length.
 var time: float = 0.0

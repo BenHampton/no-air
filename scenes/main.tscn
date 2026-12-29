@@ -29,6 +29,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/suit/radio_voice_2.wav" id="27_radio_voice_2"]
 [ext_resource type="AudioStream" path="res://assets/audio/suit/radio_voice_3.wav" id="28_radio_voice_3"]
 [ext_resource type="PackedScene" path="res://scenes/ui/keypad_panel.tscn" id="29_keypad_panel"]
+[ext_resource type="ShaderMaterial" path="res://assets/materials/regolith.tres" id="30_regolith"]
+[ext_resource type="ShaderMaterial" path="res://assets/materials/rock.tres" id="31_rock"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("5_sky")
@@ -41,16 +43,25 @@ background_mode = 2
 sky = SubResource("Sky_space")
 ambient_light_source = 2
 ambient_light_color = Color(0.35, 0.4, 0.5, 1)
-ambient_light_energy = 0.25
+ambient_light_energy = 0.12
 tonemap_mode = 2
-
-[sub_resource type="StandardMaterial3D" id="Material_regolith"]
-albedo_color = Color(0.45, 0.45, 0.47, 1)
-roughness = 1.0
-
-[sub_resource type="StandardMaterial3D" id="Material_rock"]
-albedo_color = Color(0.33, 0.33, 0.35, 1)
-roughness = 1.0
+tonemap_exposure = 1.4
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 2.5
+ssil_enabled = true
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+sdfgi_bounce_feedback = 0.6
+sdfgi_min_cell_size = 0.15
+sdfgi_energy = 1.2
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.05
+glow_blend_mode = 1
+glow_hdr_threshold = 1.2
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0
 
 [sub_resource type="Resource" id="Resource_radio_are_you_there"]
 script = ExtResource("24_radio_line")
@@ -116,17 +127,18 @@ environment = SubResource("Environment_space")
 [node name="Sun" type="DirectionalLight3D" parent="DayNight"]
 transform = Transform3D(0.766, -0.2198, 0.604, 0, 0.9397, 0.342, -0.6428, -0.262, 0.7198, 0, 20, 0)
 light_energy = 2.0
+light_angular_distance = 0.5
 shadow_enabled = true
-shadow_blur = 0.5
+shadow_blur = 0.15
 directional_shadow_max_distance = 160.0
 
 [node name="Terrain" type="StaticBody3D" parent="."]
 script = ExtResource("3_terrain")
-material = SubResource("Material_regolith")
+material = ExtResource("30_regolith")
 
 [node name="Rocks" type="StaticBody3D" parent="Terrain"]
 script = ExtResource("4_rocks")
-material = SubResource("Material_rock")
+material = ExtResource("31_rock")
 
 [node name="Ship" parent="." instance=ExtResource("2_ship")]
 
