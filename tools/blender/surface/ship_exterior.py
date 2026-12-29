@@ -47,14 +47,16 @@ PANEL_ROWS = [(1.1, 2.2), (2.2, ROOF_Y)]
 SKIRT_TOP = 1.1
 DOOR_COLUMN = 4                  # index into PANEL_COLUMNS of the column the airlock door is in
 DOOR_X = (2.28, 3.72)
-# (side, column, row) of the plates that were torn off: side is +1 for the door side, -1 for the other
-MISSING_PANELS = {(-1, 1, 0), (-1, 3, 1), (-1, 4, 0), (1, 0, 1), (1, 2, 0), (1, 8, 0), (-1, 7, 0)}
-SCORCHED_PANELS = {(-1, 11, 0), (-1, 9, 1), (1, 11, 1)}
-BUCKLED_PANELS = {(1, 6, 1), (1, 9, 0), (1, 10, 1), (-1, 6, 1), (-1, 8, 0), (-1, 10, 0)}
+# (side, column, row) of the damaged plates: side is +1 for the door side, -1 for the other. The damage is
+# kept to the nose, which took the impact, and around the comet strike, so the rest of the hull reads clean.
+MISSING_PANELS = {(-1, 1, 0), (-1, 3, 1), (1, 0, 1), (1, 2, 0)}
+SCORCHED_PANELS = {(-1, 9, 1), (-1, 11, 0)}
+BUCKLED_PANELS = {(1, 1, 1), (-1, 2, 1), (-1, 8, 0)}
 RADIATOR_PANELS = {(1, 7, 1), (1, 8, 1)}
 STRIKE_PANELS = {(-1, 10, 1), (-1, 11, 1)}    # replaced by the strike wound
 STRIKE_X = (14.0, 18.0)
 ENGINE_X = TAIL_X - 6.0          # the engine block was written for a hull that ended at x 6
+HULL_BEVEL = 0.06                # rounding on the long edges of the hull lofts, so they catch a highlight
 
 
 def P(x, y, z):
@@ -69,9 +71,10 @@ def gbox(m, x, y, z, mat):
     m.box(size, center, mat, bevel_segs=1)
 
 
-def solid(m, sections, mat, xf=None):
-    """Closed loft through sections of equal point count, each a list of ship-scene points. Lofts stay
-    faceted: the hull is flat plating, and the wreckage and ice are broken pieces."""
+def solid(m, sections, mat, xf=None, bevel=0.0):
+    """Closed loft through sections of equal point count, each a list of ship-scene points. Faceted unless
+    given a bevel: the intact hull pieces round their edges by `bevel` metres; wreckage and ice stay
+    broken and sharp."""
     n = len(sections[0])
     verts = []
     for section in sections:
@@ -84,7 +87,10 @@ def solid(m, sections, mat, xf=None):
         faces += [(a + k, a + (k + 1) % n, b + (k + 1) % n, b + k) for k in range(n)]
     faces.append(tuple(range(n)))
     faces.append(tuple(range((len(sections) - 1) * n, len(sections) * n)))
-    m.add(verts, faces, mat, smooth=False)
+    if bevel > 0.0:
+        m.add(verts, faces, mat, bevel=bevel)
+    else:
+        m.add(verts, faces, mat, smooth=False)
 
 
 def at_x(x, profile):
@@ -105,6 +111,9 @@ def side_plating(m, side, rng, intact=False):
                 continue                                             # the airlock doorway
             y = (y0 + PANEL_GAP, y1 - PANEL_GAP)
             z = sorted((side * (HALF_WIDTH - 0.02), side * SIDE))
+            # a dark backing behind the whole bay, so the gaps between plates read as clean seams
+            gbox(m, (PANEL_COLUMNS[col], PANEL_COLUMNS[col + 1]), (y0, y1),
+                 sorted((side * (HALF_WIDTH - 0.04), side * (HALF_WIDTH - 0.02))), "dark_grey")
             if not intact and (side, col, row) in MISSING_PANELS:
                 gbox(m, x, y, sorted((side * (HALF_WIDTH - 0.02), side * (HALF_WIDTH + 0.012))), "charcoal")
                 for k in range(4):                                   # the ribs the plate was fixed to
@@ -116,7 +125,7 @@ def side_plating(m, side, rng, intact=False):
             if not intact and (side, col, row) in SCORCHED_PANELS:
                 mat = "charcoal"
             else:
-                mat = "panel_grey" if rng.random() < 0.3 else "hull_white"
+                mat = "hull_white"
             if (side, col, row) in RADIATOR_PANELS:
                 gbox(m, x, y, z, "dark_grey")
                 for k in range(7):                                   # fins
@@ -214,7 +223,7 @@ def skirt(m, side, x0, x1):
     """Lower hull: flares out below the waist and runs into the ground."""
     profile = [(side * (HALF_WIDTH + 0.02), SKIRT_TOP), (side * 3.55, 0.4), (side * 3.55, -0.25),
                (side * (HALF_WIDTH + 0.02), -0.25)]
-    solid(m, [at_x(x0, profile), at_x(x1, profile)], "panel_grey")
+    solid(m, [at_x(x0, profile), at_x(x1, profile)], "panel_grey", bevel=HULL_BEVEL)
 
 
 def mirrored(sections):
@@ -273,7 +282,7 @@ def build(intact=False):
         at_x(NOSE_X - 0.02, [(-SIDE, -0.25), (SIDE, -0.25), (SIDE, 1.25), (-SIDE, 1.25)]),
         at_x(-8.4, nose[0]),
         at_x(-10.6, nose[1]),
-    ], "hull_white")
+    ], "hull_white", bevel=HULL_BEVEL)
     gbox(m, (-6.6, -6.02), (1.25, 1.31), (-1.9, 1.9), "dark_grey")              # sill under the window
     for z in (-2.5, 2.5):                                                       # thruster blocks
         gbox(m, (-7.3, -6.7), (0.95, 1.3), (z - 0.25, z + 0.25), "dark_grey")
@@ -286,9 +295,9 @@ def build(intact=False):
         at_x(FRONT, full),
         at_x(AFT, full),
         at_x(e + 7.4, [(-2.5, 3.0), (2.5, 3.0), (1.4, 3.4), (-1.4, 3.4)]),
-    ], "hull_white")
+    ], "hull_white", bevel=HULL_BEVEL)
     fin = [(e + 2.5, 3.9), (e + 5.8, 3.9), (e + 6.3, 5.3), (e + 5.3, 5.3)]
-    solid(m, [at_z(-0.08, fin), at_z(0.08, fin)], "panel_grey")                 # dorsal fin
+    solid(m, [at_z(-0.08, fin), at_z(0.08, fin)], "panel_grey", bevel=0.03)     # dorsal fin
     gbox(m, (6.6, 13.6), (3.93, 4.12), (-0.28, 0.28), "panel_grey")             # service spine over the aft rooms
     for x in (7.6, 10.1, 12.6):
         gbox(m, (x, x + 0.5), (4.12, 4.2), (-0.2, 0.2), "dark_grey")
@@ -318,13 +327,13 @@ def build(intact=False):
     wing = [at_z(HALF_WIDTH + 0.02, root),
             at_z(5.6, [(2.2, 2.42), (5.7, 2.42), (5.7, 2.66), (2.2, 2.66)]),
             at_z(7.2, [(3.6, 2.05), (5.5, 2.05), (5.5, 2.18), (3.6, 2.18)])]
-    solid(m, wing, "hull_white")
+    solid(m, wing, "hull_white", bevel=HULL_BEVEL)
     if intact:
         # what the window, the doorway and the open belly would otherwise show through to
         gbox(m, (NOSE_X, TAIL_X), (FLOOR_Y - 0.04, ROOF_Y), (-HALF_WIDTH, HALF_WIDTH), "glass_dark")
         root_ob = m.obj("ShipFlight")
         torn = Mesh()
-        solid(torn, mirrored(wing), "hull_white")
+        solid(torn, mirrored(wing), "hull_white", bevel=HULL_BEVEL)
         torn.obj("TornWing", root_ob, origin=P(3.2, 2.6, -HALF_WIDTH))
     else:
         solid(m, [at_z(-HALF_WIDTH - 0.02, root),

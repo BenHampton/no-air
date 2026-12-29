@@ -284,8 +284,8 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 ![ship_exterior](surface/ship_exterior.png)
 
 - Model: `assets/models/surface/ship_exterior.glb` (source `assets/source/surface/ship_exterior.blend`, script `tools/blender/surface/ship_exterior.py`)
-- Dimensions: 18.75 x 31.56 x 6.00 m
-- Triangles: 9262
+- Dimensions: 18.75 x 31.56 x 5.99 m
+- Triangles: 9996
 - Based on: Lifting-body shuttles and dropships (Dream Chaser, HL-20): a blunt nose under a hooded cockpit window, a high wing, a dorsal fin and a block of engine bells, here after a belly landing: nose dug in, one wing torn off, panels missing, and the comet strike that brought it down burnt into the aft flank
 - Separate child objects: `BrokenWing`, `ExteriorLight`
 - Notes: A visual shell only: it wraps the interior box in `scenes/ship/ship.tscn` (x -6..18, y -0.2..3.3, z -3..3 there) and leaves the cockpit window and the airlock doorway open. The nose is at +Y, so the scene turns it to face -X. The geometry is written in the ship scene's coordinates. `ExteriorLight` is the emissive lamp over the airlock door; `BrokenWing` lies on the ground on the side away from the door. The strike wound is on the upper flank of that side at x 14..17; it is surface damage only and does not open into the survey lab behind it.
@@ -313,7 +313,7 @@ Dimensions are width (X) x depth (Y) x height (Z) in metres. The grey block in a
 
 - Model: `assets/models/surface/ship_flight.glb` (source `assets/source/surface/ship_flight.blend`, script `tools/blender/surface/ship_flight.py`)
 - Dimensions: 14.40 x 31.30 x 5.55 m
-- Triangles: 7630
+- Triangles: 8898
 - Based on: The same lifting-body shuttle as `ship_exterior` (Dream Chaser, HL-20), before the crash: both wings, every plate in place, the nose and the engine bells straight
 - Separate child objects: `ExteriorLight`, `TornWing`
 - Notes: For the intro only (`scenes/intro/crash_intro.tscn`). Same coordinates and size as `ship_exterior`, so the nose is at +Y. The hull is plugged with a dark box, so the cockpit window reads as glass and nothing shows through. `TornWing` is the wing the crash tears off, a separate object with its origin at the wing root; `ExteriorLight` is the lamp over the airlock door.

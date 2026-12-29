@@ -196,7 +196,12 @@ class Mesh:
         self.mats = []
         self.smooth = []
 
-    def add(self, verts, faces, mats, xf=None, smooth=True):
+    def add(self, verts, faces, mats, xf=None, smooth=True, bevel=0.0, bevel_segs=2):
+        """Raw faces, with one palette key or one per face. A closed solid with a single key can have
+        every edge sharper than SHARP_ANGLE rounded inwards by `bevel` metres, as box() does."""
+        if bevel > 0.0:
+            assert isinstance(mats, str), "a bevelled solid takes a single palette key"
+            verts, faces = _bevelled(verts, faces, bevel, bevel_segs)
         base = len(self.verts)
         for v in verts:
             v = Vector(v)
